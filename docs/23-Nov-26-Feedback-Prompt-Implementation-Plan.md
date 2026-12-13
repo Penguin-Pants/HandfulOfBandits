@@ -10,10 +10,10 @@ While playing, the user writes one feedback note. The app turns it into one Mark
 
 | Phase | Status | Pull request | Notes |
 | --- | --- | --- | --- |
-| 1 | Merged | [#147](https://github.com/Penguin-Pants/HandfullOfBandits/pull/147) | Prompt builder (server, pure). Review done. Waiting for the go-ahead for Phase 2 |
-| 2 | Merged | [#148](https://github.com/Penguin-Pants/HandfullOfBandits/pull/148) | Client diagnostics buffer. Review done. Waiting for the go-ahead for Phase 3 |
-| 3 | Merged | [#150](https://github.com/Penguin-Pants/HandfullOfBandits/pull/150) | UI: "Report to Claude" in the note bar. Review done |
-| 4 | Merged | [#151](https://github.com/Penguin-Pants/HandfullOfBandits/pull/151) | Replay record, `replayFile` with options and variant, tester docs. Review done |
+| 1 | Merged | [#147](https://github.com/Penguin-Pants/HandfulOfBandits/pull/147) | Prompt builder (server, pure). Review done. Waiting for the go-ahead for Phase 2 |
+| 2 | Merged | [#148](https://github.com/Penguin-Pants/HandfulOfBandits/pull/148) | Client diagnostics buffer. Review done. Waiting for the go-ahead for Phase 3 |
+| 3 | Merged | [#150](https://github.com/Penguin-Pants/HandfulOfBandits/pull/150) | UI: "Report to Claude" in the note bar. Review done |
+| 4 | Merged | [#151](https://github.com/Penguin-Pants/HandfulOfBandits/pull/151) | Replay record, `replayFile` with options and variant, tester docs. Review done |
 
 ## Requirements (source of truth)
 
@@ -142,4 +142,4 @@ While playing, the user writes one feedback note. The app turns it into one Mark
 
 ## Resume here
 
-All four phases are complete and merged ([#147](https://github.com/Penguin-Pants/HandfullOfBandits/pull/147), [#148](https://github.com/Penguin-Pants/HandfullOfBandits/pull/148), [#150](https://github.com/Penguin-Pants/HandfullOfBandits/pull/150), [#151](https://github.com/Penguin-Pants/HandfullOfBandits/pull/151)). Phase 4: the prompt has a "Replay record" section with the `sim replay` command and the expected state hash (AC6.1, AC6.2); above 60 KB the record moves to `replay-<session>.json`, which the endpoint returns and the dialog downloads (AC6.3); `replayFile` applies the record's options and variant and warns on another package hash; `docs/tester/HOW-TO-PLAY.md` section 6 is "Report a problem". The two-pass review is done, all Codex threads are resolved and `make test` is green (1930 tests, Node 24). No work is open in this plan. Risk 1 has one open part (an unpushed commit gets no warning); the user chose to leave it open.
+All four phases are complete and merged ([#147](https://github.com/Penguin-Pants/HandfulOfBandits/pull/147), [#148](https://github.com/Penguin-Pants/HandfulOfBandits/pull/148), [#150](https://github.com/Penguin-Pants/HandfulOfBandits/pull/150), [#151](https://github.com/Penguin-Pants/HandfulOfBandits/pull/151)). Phase 4: the prompt has a "Replay record" section with the `sim replay` command and the expected state hash (AC6.1, AC6.2); above 60 KB the record moves to `replay-<session>.json`, which the endpoint returns and the dialog downloads (AC6.3); `replayFile` applies the record's options and variant and warns on another package hash; `docs/tester/HOW-TO-PLAY.md` section 6 is "Report a problem". The two-pass review is done, all Codex threads are resolved and `make test` is green (1930 tests, Node 24). No work is open in this plan. Risk 1 has one open part (an unpushed commit gets no warning); the user chose to leave it open.

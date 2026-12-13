@@ -27,7 +27,7 @@ export interface FeedbackInput {
   readonly limits?: { readonly log?: number; readonly commands?: number; readonly errors?: number };
 }
 
-const REPOSITORY = "https://github.com/Penguin-Pants/HandfullOfBandits";
+const REPOSITORY = "https://github.com/Penguin-Pants/HandfulOfBandits";
 const RULE_FILES = ["AGENTS.md", "docs/rules/prototype-rules.md"];
 
 const quoted = (text: string): string => text.split("\n").map((line) => `> ${line}`).join("\n");
