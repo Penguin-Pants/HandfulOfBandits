@@ -45,7 +45,7 @@ describe("feedbackPrompt", () => {
 
   it("names the repository, commit, code fingerprint and rule files (AC2.2)", () => {
     const prompt = text(input);
-    expect(prompt).toContain("Repository: https://github.com/Penguin-Pants/HandfullOfBandits");
+    expect(prompt).toContain("Repository: https://github.com/Penguin-Pants/HandfulOfBandits");
     expect(prompt).toContain("Check out commit `c0ffee`.");
     expect(prompt).toContain("Code fingerprint: `f1`.");
     expect(prompt).toContain("Read first: `AGENTS.md`, `docs/rules/prototype-rules.md`.");

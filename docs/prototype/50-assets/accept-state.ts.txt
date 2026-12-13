@@ -1,7 +1,7 @@
 // One-off screen: one JSON line per seed with winner, State decision ms list and S-FLOW paths. Not in the repo.
-import { engine, ruleset } from "/home/user/HandfullOfBandits/sim/test/board.ts";
-import { runGame } from "/home/user/HandfullOfBandits/sim/src/cli/game-runner.ts";
-import { resolvePlayer } from "/home/user/HandfullOfBandits/sim/src/cli/player-registry.ts";
+import { engine, ruleset } from "/home/user/HandfulOfBandits/sim/test/board.ts";
+import { runGame } from "/home/user/HandfulOfBandits/sim/src/cli/game-runner.ts";
+import { resolvePlayer } from "/home/user/HandfulOfBandits/sim/src/cli/player-registry.ts";
 const [state, pkk, from, to] = process.argv.slice(2);
 for (let seed = Number(from); seed <= Number(to); seed++) {
   let winner: string | null = null; let reason = ""; let last = ""; const ms: number[] = []; const paths: Record<string, number> = {}; let fallbacks = 0; let status = "";

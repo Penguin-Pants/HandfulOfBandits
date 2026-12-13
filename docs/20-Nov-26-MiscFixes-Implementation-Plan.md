@@ -6,11 +6,11 @@ Source: the requirements agreed in the session of 2026-11-20 (R1 to R5 below). S
 
 | Phase | Status | Pull request | Notes |
 | --- | --- | --- | --- |
-| 1 | ✅ Done | Penguin-Pants/HandfullOfBandits#137 | CI green, Codex review clean. See "Phase 1 outcome" |
-| 2 | ✅ Done | Penguin-Pants/HandfullOfBandits#138 | CI green, Codex review clean. See "Phase 2 outcome" |
-| 3 | ✅ Done | Penguin-Pants/HandfullOfBandits#139 | See "Phase 3 outcome" |
-| 4 | ✅ Done | Penguin-Pants/HandfullOfBandits#140 | User picked variant B. See "Phase 4 outcome" |
-| 5 | ✅ Done | Penguin-Pants/HandfullOfBandits#142 | See "Phase 5 outcome" |
+| 1 | ✅ Done | Penguin-Pants/HandfulOfBandits#137 | CI green, Codex review clean. See "Phase 1 outcome" |
+| 2 | ✅ Done | Penguin-Pants/HandfulOfBandits#138 | CI green, Codex review clean. See "Phase 2 outcome" |
+| 3 | ✅ Done | Penguin-Pants/HandfulOfBandits#139 | See "Phase 3 outcome" |
+| 4 | ✅ Done | Penguin-Pants/HandfulOfBandits#140 | User picked variant B. See "Phase 4 outcome" |
+| 5 | ✅ Done | Penguin-Pants/HandfulOfBandits#142 | See "Phase 5 outcome" |
 | 6 | Next | – | Start here. Node 24 is required (`sim/package.json` engines) |
 
 ## Requirements (source of truth)

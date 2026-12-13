@@ -122,4 +122,4 @@ Audit section 6.7. The tools are built (doc 44); these choices set how to read t
 
 ## Not a rules question, but needs you
 
-24. **Repository visibility.** The GitHub API reports `Penguin-Pants/HandfullOfBandits` as public (checked 2026-11-12). The request expected a private repository. You chose to push the audit as it is. Open point: do you want the repository made private?
+24. **Repository visibility.** The GitHub API reports `Penguin-Pants/HandfulOfBandits` as public (checked 2026-11-12). The request expected a private repository. You chose to push the audit as it is. Open point: do you want the repository made private?
