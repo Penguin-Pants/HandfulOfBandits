@@ -50,6 +50,7 @@ Status (2026-11-20): Phases 1 and 2 complete. Phases 3a to 3c built; their desig
 | [54-state-bot-strength.md](54-state-bot-strength.md) | Stronger State bot: screen of three candidates, acceptance against S-CON@4 and designer options |
 | [55-iran-proposal.md](55-iran-proposal.md) | Proposal: Iran's historical role, the Iran box as a limited camp, new and changed cards by priority |
 | [56-iran-requirements.md](56-iran-requirements.md) | Requirements for the Iran change: map, engine, 6 cards and the DK-100 fix, rules text, UI, bots and one balance run (DEC-103 to DEC-106) |
+| [57-iran-build-plan.md](57-iran-build-plan.md) | Build plan for the Iran change: failing tests, data, engine, cards, UI, bots, regeneration and two balance runs |
 
 ## Method
 
