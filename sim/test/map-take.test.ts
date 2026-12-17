@@ -44,6 +44,21 @@ describe("Rally takes from the map (DEC-103)", () => {
     expect(codes(pkk, rally({ hakkari: { option: "base", take: [{ piece: "pkkBase", space: "puk-zone" }] } }))).toContain("takeAbsent");
   });
 
+  it("rechecks a later Rally space on the board an earlier take leaves", () => {
+    // Mardin holds 2 Guerrillas. Hakkari takes 1 of them, so Mardin's base option no longer has 2 to replace.
+    const board = pool(setPieces(setPieces(turnOf("pkk"), "mardin", "guerrilla", 2), "mardin", "guerrilla", 0, "active"), "guerrilla", 0);
+    const command = rally({ hakkari: { option: "place", count: 1, take: [{ piece: "guerrilla", space: "mardin" }] }, mardin: { option: "base" } });
+    expect(codes(board, command)).toContain("rallyBaseGuerrillas");
+  });
+
+  it("rechecks a later Train space on the board an earlier take leaves", () => {
+    // Elazığ holds 2 Police and State Control. Diyarbakır City takes 1, so Elazığ's base option no longer has 2 to replace.
+    const s = setPieces(setPieces(setPieces(turnOf("state"), "elazig", "police", 2), "elazig", "troops", 3), "elazig", "guerrilla", 0);
+    const board = pool(s, "police", 0);
+    const command = op("state", "opOnly", { op: "state.train", locations: ["diyarbakir-city", "elazig"], perLocation: { "diyarbakir-city": { option: "place", troops: 0, police: 1, take: [{ piece: "police", space: "elazig" }] }, elazig: { option: "base" } } });
+    expect(codes(board, command)).toContain("trainBasePolice");
+  });
+
   it("refuses a take while the type is still Available", () => {
     const stocked = pool(pkk, "pkkBase", 1);
     expect(codes(stocked, rally({ hakkari: { option: "base", take: [{ piece: "pkkBase", space: "kdp-zone" }] } }))).toEqual(["takeUnused"]);
@@ -101,7 +116,7 @@ describe("Event placement takes from the map (DEC-103)", () => {
 
 describe("remainingSources (DEC-103)", () => {
   it("subtracts what a placement took, so a second placement never takes more than drafted", () => {
-    const taken = [{ kind: "EffectApplied" as const, stateSeq: 0, ruleRef: null, assumptionRef: null, data: { taken: true, space: "mardin", count: 2 } }];
+    const taken = [{ kind: "EffectApplied" as const, stateSeq: 0, ruleRef: null, assumptionRef: null, data: { effect: "movePieces", taken: true, from: "mardin", to: "hakkari", count: 2 } }];
     expect(remainingSources([{ space: "mardin", state: null, count: 3 }, { space: "sirnak", state: null, count: 1 }], taken)).toEqual([{ space: "mardin", state: null, count: 1 }, { space: "sirnak", state: null, count: 1 }]);
     expect(remainingSources([{ space: "mardin", state: null, count: 2 }], taken)).toEqual([]);
   });

@@ -2,6 +2,7 @@
 // piece of that type from a map space. Never Village Guards. Never from the target space. External
 // boxes and spaces selected in the same Operation may be sources. One module holds the rule for
 // engine, server, UI and bots.
+import { createExec, type Exec } from "../../core/exec.ts";
 import type { GameState, JsonObject, LogEntry, PieceSource, Ruleset, Violation } from "../../core/types.ts";
 import { at } from "./action.ts";
 import { count } from "./common.ts";
@@ -101,10 +102,32 @@ export function takeProjectionViolations(part: { readonly locations: readonly st
  */
 export function remainingSources(sources: readonly PieceSource[], entries: readonly LogEntry[]): PieceSource[] {
   const used = new Map<string, number>();
-  for (const e of entries) if (e.kind === "EffectApplied" && e.data["taken"] === true && typeof e.data["space"] === "string" && typeof e.data["count"] === "number") used.set(e.data["space"], (used.get(e.data["space"]) ?? 0) + e.data["count"]);
+  for (const e of entries) if (e.kind === "EffectApplied" && e.data["taken"] === true && typeof e.data["from"] === "string" && typeof e.data["count"] === "number") used.set(e.data["from"], (used.get(e.data["from"]) ?? 0) + e.data["count"]);
   return sources.flatMap((src) => {
     const n = Math.min(src.count, used.get(src.space) ?? 0);
     used.set(src.space, (used.get(src.space) ?? 0) - n);
     return src.count - n > 0 ? [{ ...src, count: src.count - n }] : [];
   });
+}
+
+type Part = { readonly locations: readonly string[]; readonly perLocation: Readonly<Record<string, JsonObject>> };
+
+/**
+ * Dry run of a placing plan, location by location (DEC-103). A take can empty a space that a later
+ * location of the same plan selects, so each later location is checked again on the board the earlier
+ * ones leave (`recheck`). Then every drafted take must have happened. `placeOne` resolves one location for free.
+ */
+export function takeRun(ruleset: Ruleset, state: GameState, part: Part, recheck: (board: GameState, loc: string) => Violation[], placeOne: (ctx: Exec, loc: string) => void): { readonly run: Exec; readonly violations: Violation[] } {
+  const run = createExec(ruleset, state, true);
+  const violations: Violation[] = [];
+  for (const loc of part.locations) {
+    if (run.state !== state) violations.push(...recheck(run.state, loc));
+    placeOne(run, loc);
+  }
+  return { run, violations: [...violations, ...takeProjectionViolations(part, run.entries)] };
+}
+
+/** Whether any location drafts a take (DEC-103). Plans with none keep the single dry run. */
+export function draftsTakes(part: Part): boolean {
+  return part.locations.some((loc) => (readTakes(part.perLocation[loc]) ?? []).length > 0);
 }

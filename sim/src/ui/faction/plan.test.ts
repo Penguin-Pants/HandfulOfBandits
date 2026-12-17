@@ -151,12 +151,14 @@ describe("take fields (DEC-103)", () => {
   const take = { key: "take:pkkBase", label: "Take from map", kind: "take" as const, piece: "pkkBase", options: ["kdp-zone", "hakkari"] };
 
   it("packs the source space and count into the take list", () => {
-    expect(perLocation([take], { "take:pkkBase": "kdp-zone" }, [], "hakkari")).toEqual({ take: [{ piece: "pkkBase", space: "kdp-zone", count: 1 }] });
-    expect(perLocation([take], { "take:pkkBase": "kdp-zone", "take:pkkBase:count": "2" }, [], "hakkari")).toEqual({ take: [{ piece: "pkkBase", space: "kdp-zone", count: 2 }] });
+    expect(perLocation([take], { "take:pkkBase": "kdp-zone=1" }, [], "hakkari")).toEqual({ take: [{ piece: "pkkBase", space: "kdp-zone", count: 1 }] });
+    // Several sources for one type (Codex review on #218).
+    expect(perLocation([take], { "take:pkkBase": "kdp-zone=1,puk-zone=2" }, [], "hakkari")).toEqual({ take: [{ piece: "pkkBase", space: "kdp-zone", count: 1 }, { piece: "pkkBase", space: "puk-zone", count: 2 }] });
   });
 
   it("never sends the target space as a source, and sends nothing when unset", () => {
-    expect(perLocation([take], { "take:pkkBase": "hakkari" }, [], "hakkari")).toEqual({});
+    expect(perLocation([take], { "take:pkkBase": "hakkari=1" }, [], "hakkari")).toEqual({});
+    expect(perLocation([take], { "take:pkkBase": "kdp-zone=0" }, [], "hakkari")).toEqual({});
     expect(perLocation([take], {}, [], "hakkari")).toEqual({});
   });
 });

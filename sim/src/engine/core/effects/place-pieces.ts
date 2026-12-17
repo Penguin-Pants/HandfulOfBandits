@@ -1,5 +1,7 @@
 // placePieces (04 s5): Available pieces onto a face. Places what supply and stacking allow (05 s7).
 // DEC-103: when Available cannot cover the count, `takeFrom` names map spaces to take pieces from.
+// A taken piece is logged as a move from its source to the target, so log readers show what happened.
+import { logEntry } from "../log.ts";
 import { SINGLE_FACE } from "../state.ts";
 import type { GameState, LogEntry, Ruleset } from "../types.ts";
 import { addToPool, addToSpace, checkFace, entry, find, sourceFaces, stackingRoom, type EffectOf, type EffectResult } from "./common.ts";
@@ -32,7 +34,7 @@ export function placePieces(ruleset: Ruleset, state: GameState, effect: EffectOf
         const n = Math.min(want, here);
         if (n === 0) continue;
         next = addToSpace(addToSpace(next, source.space, "pieces", piece.id, from, -n), effect.space, "pieces", piece.id, face, n);
-        entries.push(entry(state, effect, "EffectApplied", { piece: piece.id, space: source.space, face: from, count: n, taken: true, to: effect.space, arrive: face }));
+        entries.push(logEntry(state, "EffectApplied", { effect: "movePieces", piece: piece.id, from: source.space, to: effect.space, face: from, arrive: face, count: n, taken: true }, effect.ruleRef, effect.assumptionRef));
         want -= n;
         left -= n;
         roomLeft -= n;

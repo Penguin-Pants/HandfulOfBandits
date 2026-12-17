@@ -76,6 +76,8 @@ describe("fallbacks, folding, filtering", () => {
     expect(one(entry("Mystery", { x: 1 }))).toBe("Mystery.");
     expect(one(entry("EffectApplied", { effect: "teleportPieces" }))).toBe("Teleport Pieces applied.");
     expect(one(entry("EffectApplied", { effect: "placePieces", piece: "drone", space: "mars-base", face: "default", count: 1 }), null)).toBe("Placed 1 Drone in Mars Base.");
+    // DEC-103: a piece taken from the map reads as a move from its source to the target, never a placement in the source.
+    expect(one(entry("EffectApplied", { effect: "movePieces", piece: "guerrilla", from: "mardin", to: "hakkari", face: "active", arrive: "underground", count: 1, taken: true }))).toMatch(/from Mardin to Hakkari, now Underground/);
     expect(one(entry("EffectApplied", {}, { data: "{broken" }))).toBe("Effect applied.");
     expect(one(entry("EffectSkipped", {}))).toBe("Effect skipped.");
   });

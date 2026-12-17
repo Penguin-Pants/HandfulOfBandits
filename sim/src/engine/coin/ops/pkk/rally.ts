@@ -12,7 +12,7 @@ import { adjustEurope, count, europeCap, hasTag, isTerrain, markers, pay, space 
 import { rallyBaseOpen, rallyGuerrillasOpen } from "../common-pkk.ts";
 import { EUROPE_SPACE, FACE, FACTION, MARKER, PIECE, TAG, TERRAIN, TRACK } from "../ids.ts";
 import { asCount, asString } from "../plan.ts";
-import { readTakes, remainingSources, sourcesFor, takenTotal, takeProjectionViolations, takeViolations } from "../take.ts";
+import { draftsTakes, readTakes, remainingSources, sourcesFor, takenTotal, takeRun, takeViolations } from "../take.ts";
 import { agitationCost, agitationExecute, agitationViolations, canAgitate, readAgitation, type AgitationSpend } from "./agitation.ts";
 
 const ruleRef = "06 s4.1";
@@ -160,13 +160,9 @@ export function agitateViolations(ruleset: Ruleset, placed: GameState, part: Act
 }
 
 export function rallyPlacement(ruleset: Ruleset, state: GameState, part: ActionPart, options: ActionOptions): GameState {
-  return placementRun(ruleset, state, part, options).state;
-}
-
-function placementRun(ruleset: Ruleset, state: GameState, part: ActionPart, options: ActionOptions): Exec {
   const placed = createExec(ruleset, state, true);
   placeAll(placed, part, { ...options, free: true });
-  return placed;
+  return placed.state;
 }
 
 export const rally: ActionHandler = {
@@ -189,8 +185,8 @@ export const rally: ActionHandler = {
       basing += d.bases;
     }
     out.push(...supplyViolations(state, part, placing, basing));
-    // DEC-103: every drafted take must happen on the simulated placement.
-    if (out.length === 0) out.push(...takeProjectionViolations(part, placementRun(ruleset, state, part, options).entries));
+    // DEC-103: with drafted takes, each later space is checked again on the board earlier takes leave.
+    if (out.length === 0 && draftsTakes(part)) out.push(...takeRun(ruleset, state, part, (board, loc) => rallySpaceViolations(ruleset, board, part, loc), (ctx, loc) => { placeAll(ctx, { locations: [loc], perLocation: part.perLocation }, { ...options, free: true }); }).violations);
     const agits = agitations(options);
     if (agits.length > modifierLimit(state, MOD.extraAgitate, "maxSpaces", 1) || new Set(agits.map(a => a.space)).size !== agits.length || options.subActions.length > agits.length) out.push(at(null, "rallySubAction", "Choose different Agitate spaces within the current limit.", ruleRef));
     // Agitate runs after the placements, so check it on that board (only when the spaces pass).

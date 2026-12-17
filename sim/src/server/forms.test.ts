@@ -91,15 +91,18 @@ it("offers every receptionTarget city of the loaded map for Village Clearance, n
 describe("take fields (DEC-103)", () => {
   const empty = (piece: string) => { const s = turnOf("pkk"); return { ...s, pools: { ...s.pools, [piece]: { ...s.pools[piece], outOfPlay: s.pools[piece]?.outOfPlay ?? 0, available: 0 } } }; };
 
-  it("adds a take field only for a placed type with none Available and a map source", () => {
-    expect(takeFields(kurdish.ruleset, turnOf("pkk"), "pkk.rally")).toEqual([]);
+  it("adds a take field per placed type with a map source, with the Available count", () => {
+    // A draft can need more than is Available, so the field exists at any supply (Codex review on #218).
+    const stocked = takeFields(kurdish.ruleset, turnOf("pkk"), "pkk.rally");
+    expect(stocked.map((f) => f.piece)).toEqual(["guerrilla", "pkkBase"]);
+    expect(stocked.find((f) => f.piece === "guerrilla")?.available).toBeGreaterThan(0);
     const fields = takeFields(kurdish.ruleset, empty("pkkBase"), "pkk.rally");
-    expect(fields.map((f) => [f.kind, f.piece])).toEqual([["take", "pkkBase"]]);
-    expect(fields[0]?.options).toContain("sirnak");
+    expect(fields.find((f) => f.piece === "pkkBase")).toMatchObject({ kind: "take", available: 0 });
+    expect(fields.find((f) => f.piece === "pkkBase")?.options).toContain("sirnak");
     expect(formsFor(kurdish.ruleset, empty("pkkBase")).find((f) => f.id === "pkk.rally")?.fields.some((f) => f.kind === "take")).toBe(true);
   });
 
   it("never offers Village Guards", () => {
-    expect(takeFields(kurdish.ruleset, empty("guards"), "state.train")).toEqual([]);
+    expect(takeFields(kurdish.ruleset, empty("guards"), "state.train").map((f) => f.piece)).not.toContain("guards");
   });
 });

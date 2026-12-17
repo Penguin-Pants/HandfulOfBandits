@@ -5,7 +5,7 @@ import type { BoardView, FormField, RallyOptionFlag, RallyOptionsResult, RallySp
 import { words } from "../common/names.ts";
 import { Stepper } from "../common/Stepper.tsx";
 import { Tip } from "../common/Tip.tsx";
-import { dragMode, shown, takeCountKey, type PlanEvent, type PlanState, type Side, type Values } from "./plan.ts";
+import { dragMode, readTakeValue, shown, takeValue, type PlanEvent, type PlanState, type Side, type Values } from "./plan.ts";
 
 /**
  * Choice buttons for a fixed list of options; the pressed one is the value. A press on the pressed
@@ -53,11 +53,7 @@ export function Fields({ fields, values, onChange, at, loc, rally }: { readonly 
             <Stepper key={f.key} label={f.label} name={name(f.label)} value={values[f.key] ?? f.default ?? ""} onChange={(v) => { onChange(f.key, v); }} {...(f.blank === undefined ? {} : { blank: f.blank })} />
           )
         ) : f.kind === "take" ? (
-          // DEC-103: none of this type is Available; pick a map space to take it from (never this space).
-          <span key={f.key} className="take-field">
-            <Choice label={`${f.label}: ${words(f.piece ?? "")}`} name={name(`Take ${words(f.piece ?? "")} from`)} options={(f.options ?? []).filter((o) => o !== loc)} value={values[f.key] ?? ""} onChange={(v) => { onChange(f.key, v); }} />
-            {(values[f.key] ?? "") !== "" && <Stepper label="Pieces" name={name(`Take ${words(f.piece ?? "")} count`)} value={values[takeCountKey(f)] ?? "1"} min={1} onChange={(v) => { onChange(takeCountKey(f), v); }} />}
-          </span>
+          <TakeField key={f.key} field={f} value={values[f.key] ?? ""} open={values[`${f.key}:open`] === "1"} loc={loc} name={name} onChange={onChange} />
         ) : null,
       )}
       {lines.length > 0 && (
@@ -66,6 +62,34 @@ export function Fields({ fields, values, onChange, at, loc, rally }: { readonly 
         </span>
       )}
     </>
+  );
+}
+
+/**
+ * DEC-103 source picker: map spaces to take pieces of one type from, each with a count, never this space.
+ * Open at once when none is Available; otherwise behind a "Take from map" button, for a draft that needs more.
+ */
+function TakeField({ field, value, open, loc, name, onChange }: { readonly field: FormField; readonly value: string; readonly open: boolean; readonly loc?: string | undefined; readonly name: (label: string) => string; readonly onChange: (key: string, value: string) => void }) {
+  const what = words(field.piece ?? "");
+  const picked = readTakeValue(value);
+  const count = (space: string): number => picked.find(([s]) => s === space)?.[1] ?? 0;
+  const set = (space: string, n: number): void => {
+    const rest = picked.filter(([s]) => s !== space);
+    onChange(field.key, takeValue(n > 0 ? [...rest, [space, n]] : rest));
+  };
+  if (!open && (field.available ?? 0) > 0 && picked.length === 0) {
+    return <button type="button" onClick={() => { onChange(`${field.key}:open`, "1"); }}>Take {what} from map</button>;
+  }
+  return (
+    <span className="take-field choice" role="group" aria-label={name(`Take ${what} from`)}>
+      <span className="stepper-label">{field.label}: {what}</span>
+      {(field.options ?? []).filter((o) => o !== loc).map((o) => (
+        <span key={o}>
+          <button type="button" aria-pressed={count(o) > 0} onClick={() => { set(o, count(o) > 0 ? 0 : 1); }}>{words(o)}</button>
+          {count(o) > 0 && <Stepper label="Pieces" name={name(`Take ${what} from ${words(o)} count`)} value={String(count(o))} min={1} onChange={(v) => { set(o, Number(v)); }} />}
+        </span>
+      ))}
+    </span>
   );
 }
 

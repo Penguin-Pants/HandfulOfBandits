@@ -23,6 +23,8 @@ export interface FormField {
   readonly blankIsMax?: boolean;
   /** `take` fields: the piece type to take from the map (DEC-103). `options` lists the spaces that hold it. */
   readonly piece?: string;
+  /** `take` fields: how many of `piece` are Available now. The UI opens the field when none is (DEC-103). */
+  readonly available?: number;
 }
 
 export interface ActionForm {
@@ -73,14 +75,14 @@ const PLACES: Readonly<Record<string, readonly string[]>> = {
 };
 
 /**
- * DEC-103: one `take` field per placed type with none Available and a map source. The UI hides the
- * target space from the options; the server judges the draft.
+ * DEC-103: one `take` field per placed type with a map source. A draft may need more than is
+ * Available, so the field is offered at any supply, with the Available count. The UI hides the target
+ * space from the options; the server judges the draft.
  */
 export function takeFields(ruleset: Ruleset, state: GameState, action: string): FormField[] {
   return (PLACES[action] ?? []).flatMap((piece) => {
-    if ((state.pools[piece]?.available ?? 0) > 0) return [];
     const options = takeSources(ruleset, state, piece, "");
-    return options.length === 0 ? [] : [{ key: `take:${piece}`, label: "Take from map", kind: "take" as const, piece, options, notAt: ["europe"] }];
+    return options.length === 0 ? [] : [{ key: `take:${piece}`, label: "Take from map", kind: "take" as const, piece, options, available: state.pools[piece]?.available ?? 0, notAt: ["europe"] }];
   });
 }
 

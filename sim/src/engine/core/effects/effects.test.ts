@@ -61,7 +61,8 @@ describe("piece primitives", () => {
     expect(at(state, "city", "soldier")).toBe(2);
     expect(at(state, "hills", "soldier")).toBe(4);
     expect(state.pools["soldier"]?.available).toBe(0);
-    expect(entries[0]).toMatchObject({ kind: "EffectApplied", data: { effect: "placePieces", space: "hills", taken: true, count: 2, to: "city" } });
+    // Logged as a move, so the log, bot review and the no-effect rule read source and target (DEC-95).
+    expect(entries[0]).toMatchObject({ kind: "EffectApplied", data: { effect: "movePieces", from: "hills", to: "city", taken: true, count: 2 } });
   });
 
   it("placePieces uses Available first and takes only the rest (DEC-103)", () => {
