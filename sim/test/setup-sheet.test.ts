@@ -44,7 +44,11 @@ describe("rule 10.2 is the package start position (P4-2)", () => {
 
   it("joins ordinal tracks in runs, drops shared name words and lists absent start markers", () => {
     const [tracks] = section(sheet(null));
-    expect(tracks).toBe("Set State Resources 12, PKK Resources 5, Legitimacy 10, Europe 1 and Campaign C1. Emergency Rule is Martial Law. Syria is Host, KDP Host and PUK Tolerant. Legal Space is Absent and Ceasefire None. There are no Harm, Coercion, Reception, Displacement, Covert or Office markers.");
+    expect(tracks).toBe("Set State Resources 12, PKK Resources 5, Legitimacy 10, Europe 1 and Campaign C1. Emergency Rule is Martial Law. Syria is Host, KDP Host, PUK Tolerant and Iran Restricted. Legal Space is Absent and Ceasefire None. There are no Harm, Coercion, Reception, Displacement, Covert or Office markers.");
+  });
+
+  it("lists Iran as an empty box row and its posture (doc 56 IR-53)", () => {
+    expect(sheet(null)).toContain("| Iran | — | — |");
   });
 
   it("drops a marker type from the absent list when the scenario places one, and writes short space names", () => {

@@ -28,6 +28,8 @@ it("runs ten full campaign games, swaps policies with paired seeds and emits rou
   expect(report.games.every(g => g.rounds > 0 && g.rounds <= 5)).toBe(true);
   expect(report.csv.split("\n")[0]).toContain("state_strategy,pkk_strategy");
   expect(report.csv).toContain("state_score,pkk_score");
+  // Doc 56 IR-53: the Iran posture column follows the other host postures.
+  expect(report.csv.split("\n")[0]).toContain("syria,kdp,puk,iran,winner");
   expect(report.summary.join("\n")).toContain("State:");
   expect(report.summary.join("\n")).toContain("PKK:");
 });
@@ -41,7 +43,7 @@ it("flags eight-or-more wins in ten and records the early winning round with ful
   expect(report.summary[0]).toContain("FLAG:");
   expect(report.csv.trim().split("\n")).toHaveLength(21);
   for (const line of report.csv.trim().split("\n").slice(1).filter(row => row.split(",")[5] === "2")) expect(line.split(",").slice(13,15)).toEqual(["0","0"]);
-  for (const line of report.csv.trim().split("\n").slice(1)) expect(line.split(",").slice(7,23).every(cell => cell !== "")).toBe(true);
+  for (const line of report.csv.trim().split("\n").slice(1)) expect(line.split(",").slice(7,24).every(cell => cell !== "")).toBe(true);
 });
 it("rejects invalid batch requests before starting a game", () => {
   for (const games of [0,-1,1.5,Number.NaN]) expect(() => runBatch(engine,ruleset,{games,strategies: ["scripted","scripted"],swapSeats: false})).toThrow(/games/);

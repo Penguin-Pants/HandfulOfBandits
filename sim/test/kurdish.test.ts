@@ -11,13 +11,13 @@ const { data, ruleset } = result;
 
 // Research 03 s4.1 printed adjacency list, typed from the table (domestic and special links).
 const printed: Record<string, string[]> = {
-  hakkari: ["sirnak", "van-rural", "van-city", "kdp-zone"],
+  hakkari: ["sirnak", "van-rural", "van-city", "kdp-zone", "iran"],
   sirnak: ["hakkari", "siirt", "mardin", "van-rural", "kdp-zone"],
   siirt: ["sirnak", "batman-rural", "van-rural", "bitlis"],
   "batman-rural": ["siirt", "mardin", "bitlis", "mus", "diyarbakir-rural", "batman-city"],
   "batman-city": ["batman-rural"],
   mardin: ["sirnak", "batman-rural", "diyarbakir-rural", "sanliurfa", "syria-bekaa"],
-  "van-rural": ["hakkari", "sirnak", "siirt", "bitlis", "agri-igdir", "van-city"],
+  "van-rural": ["hakkari", "sirnak", "siirt", "bitlis", "agri-igdir", "van-city", "iran"],
   "van-city": ["van-rural", "hakkari"],
   bitlis: ["siirt", "batman-rural", "van-rural", "mus", "agri-igdir"],
   mus: ["batman-rural", "bitlis", "bingol-tunceli", "diyarbakir-rural", "agri-igdir"],
@@ -27,12 +27,13 @@ const printed: Record<string, string[]> = {
   "diyarbakir-city": ["diyarbakir-rural"],
   sanliurfa: ["mardin", "diyarbakir-rural", "adiyaman", "syria-bekaa"],
   adiyaman: ["diyarbakir-rural", "sanliurfa"],
-  "agri-igdir": ["van-rural", "bitlis", "mus"],
+  "agri-igdir": ["van-rural", "bitlis", "mus", "iran"],
   "western-cities": [],
   "kdp-zone": ["hakkari", "sirnak", "puk-zone"],
   "puk-zone": ["kdp-zone"],
   "syria-bekaa": ["mardin", "sanliurfa"],
-  iran: [],
+  // Doc 56 IR-02 (DEC-103, DEC-106): 3 Iran links, none to the PUK Zone.
+  iran: ["hakkari", "van-rural", "agri-igdir"],
   europe: [],
 };
 

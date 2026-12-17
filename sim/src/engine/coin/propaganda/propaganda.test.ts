@@ -37,6 +37,14 @@ describe("T-PROP: Resources (05 s6.2)", () => {
     const board = setTrack(setTrack(s0, "posture.syria", "restricted"), "europe", 4);
     expect(income(ruleset, board).pkk).toBe(1 + 1 + 0 + 2);
   });
+
+  it("IR-18: an Iran PKK Base earns 1 at Tolerant and nothing at Restricted or Hostile (doc 56)", () => {
+    const camp = setPieces(s0, "iran", "pkkBase", 1);
+    const base = income(ruleset, s0).pkk;
+    expect(income(ruleset, setTrack(camp, "posture.iran", "tolerant")).pkk).toBe(base + 1);
+    expect(income(ruleset, setTrack(camp, "posture.iran", "restricted")).pkk).toBe(base);
+    expect(income(ruleset, setTrack(camp, "posture.iran", "hostile")).pkk).toBe(base);
+  });
 });
 
 describe("T-PROP: Upkeep (05 s6.3)", () => {

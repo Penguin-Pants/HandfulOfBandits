@@ -55,8 +55,9 @@ describe("action summaries match the engine", () => {
     expect(summary("pkk.rally")).toMatch(/City at Support only in Western Cities/);
     expect(summary("pkk.rally")).toMatch(/host box whose posture allows it/);
   });
-  it("March: no March into Western Cities, Europe or Iran (marchWhere, marchHost)", () => {
-    expect(summary("pkk.march")).toMatch(/never into Western Cities, Europe or Iran/);
+  it("March: no March into Western Cities or Europe; Iran follows its host posture (marchWhere, marchHost; doc 56 IR-51)", () => {
+    expect(summary("pkk.march")).toMatch(/never into Western Cities or Europe; a host posture, Iran included, can close a box/);
+    expect(summary("pkk.march")).not.toMatch(/or Iran/);
   });
   it("Sweep: never Western Cities (sweepWhere)", () => {
     expect(summary("state.sweep")).toMatch(/other than Western Cities/);

@@ -471,3 +471,25 @@ describe("C3 to C5 decisions", () => {
     });
   });
 });
+
+// Doc 56 IR-60 (DEC-103, DEC-105): Iran is a March, Rally, Redeploy and Base box for the PKK, never a Diplomacy, Host Pressure or Extort target.
+describe("Iran candidates (doc 56 IR-60)", () => {
+  type Planned = { op?: string; locations?: string[]; sa?: { action: string; locations: string[] } | null };
+  const plans = (set: CandidateSet): Planned[] => set.candidates.map((c) => (c.command["plan"] ?? {}) as Planned);
+  const camp = (s: GameState): GameState => setPieces(setTrack(s, "posture.iran", "tolerant"), "iran", "guerrilla", 2);
+
+  it("at Tolerant with a Guerrilla in Hakkari offers March into Iran and Rally in Iran", () => {
+    const s = withCard(camp(rich(turnOf("pkk"))), "DK-014");
+    const set = gen(s, "card", "pkk", true);
+    allLegal(s, set);
+    expect(plans(set).some((p) => p.op === "pkk.march" && (p.locations ?? []).includes("iran"))).toBe(true);
+    expect(plans(set).some((p) => p.op === "pkk.rally" && (p.locations ?? []).includes("iran"))).toBe(true);
+    expect(plans(set).filter((p) => ["pkk.extort", "pkk.host-pressure"].includes(p.sa?.action ?? "") && (p.sa?.locations ?? []).includes("iran"))).toEqual([]);
+  });
+
+  it("never offers Diplomacy on Iran", () => {
+    const s = withCard(camp(rich(turnOf("state"))), "DK-014");
+    const set = gen(s, "card", "state", true);
+    expect(plans(set).filter((p) => p.sa?.action === "state.diplomacy" && p.sa.locations.includes("iran"))).toEqual([]);
+  });
+});

@@ -120,7 +120,21 @@ it("PA-02 caps a multi-step Syria posture effect at Hostile", async () => {
   shiftHost(ctx,"syria-bekaa",2,"PA-02");
   expect(ctx.state.tracks["posture.syria"]).toBe("hostile");
   expect(ctx.state.spaces["syria-bekaa"]?.markers["leadership"]?.["abroad"]).toBe(1);
-  expect(() => {shiftHost(ctx,"iran",1,"PA-02");}).toThrow(/No host/);
+});
+it("IR-10 and IR-17: an Iran posture step into Hostile Activates all Guerrillas in Iran (doc 56)", async () => {
+  const {createExec} = await import("../../core/exec.ts");
+  const {shiftHost} = await import("./sa/host-actions.ts");
+  const ctx = createExec(ruleset,setPieces(setTrack(turnOf("state"),"posture.iran","restricted"),"iran","guerrilla",3));
+  shiftHost(ctx,"iran",1,"doc 56 IR-17");
+  expect(ctx.state.tracks["posture.iran"]).toBe("hostile");
+  expect(ctx.state.spaces["iran"]?.pieces["guerrilla"]).toEqual({underground: 0, active: 3});
+});
+it("IR-13 and IR-14: Diplomacy and Host Pressure never target Iran (doc 56, DEC-103)", () => {
+  const diplomacy = op("state", "opSa", {op: "state.train", locations: ["diyarbakir-city"], perLocation: {"diyarbakir-city": {option: "place", police: 1}}, sa: {action: "state.diplomacy", timing: "after", locations: ["iran"]}});
+  for (const posture of ["tolerant", "restricted"]) expect(codes(setTrack(turnOf("state"), "posture.iran", posture), diplomacy), posture).toEqual(["diplomacyTarget"]);
+  const board = setPieces(setTrack(turnOf("pkk"), "posture.iran", "restricted"), "iran", "guerrilla", 2);
+  const pressure = op("pkk", "opSa", {op: "pkk.rally", locations: ["sirnak"], sa: {action: "pkk.host-pressure", timing: "before", locations: ["iran"]}});
+  expect(codes(board, pressure)).toEqual(["hostPressureTarget"]);
 });
 
 // DEC-56 and DEC-54 as amended 2026-11-04 (Option A): with no legal, affordable replacement, the

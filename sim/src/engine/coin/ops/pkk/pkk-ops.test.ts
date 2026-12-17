@@ -86,7 +86,8 @@ describe("Rally (06 s4.1)", () => {
     expect(codes(start, rally("limitedOp", { "puk-zone": {} }))).toEqual([]);
     const two = setPieces(start, "puk-zone", "guerrilla", 2);
     expect(codes(two, rally("limitedOp", { "puk-zone": { option: "base" } }))).toEqual(["rallyBaseHost"]);
-    expect(codes(start, rally("limitedOp", { iran: {} }))).toEqual(["rallyWhere"]);
+    // Doc 56 IR-10: Iran starts Restricted, so Rally is closed there.
+    expect(codes(start, rally("limitedOp", { iran: {} }))).toEqual(["rallyHost"]);
   });
 
   it("adds Agitate in one space with a PKK Base or PKK Control: 1 per shift (07 s1.3)", () => {
@@ -311,5 +312,62 @@ describe("Coerce (06 s4.4, PA-05)", () => {
     expect(codes(start, coerce("hakkari"))).toEqual(["coerceLevel"]);
     expect(codes(start, coerce("bingol-tunceli"))).toEqual(["coerceGuerrilla"]);
     expect(codes(setMarkers(start, "mardin", "displacement", 1, "old"), coerce("mardin"))).toEqual(["coerceDisplaced"]);
+  });
+});
+
+// Doc 56 IR-10, IR-11 and IR-16 (DEC-103, DEC-105): Iran is a host box with a Guerrilla limit of 4 and no Rally Base.
+describe("Iran camp box (doc 56 IR-10, IR-11, IR-16)", () => {
+  const march = (dest: string, moves: unknown[]): ReturnType<typeof op> => op("pkk", "limitedOp", { op: "pkk.march", locations: [dest], perLocation: { [dest]: { moves } } });
+  const iran = (posture: string, guerrillas = 0, bases = 0): typeof start => setPieces(setPieces(setTrack(start, "posture.iran", posture), "iran", "guerrilla", guerrillas), "iran", "pkkBase", bases);
+
+  it("IR-10: March into Iran is normal at Tolerant, costs 1 more and Activates at Restricted, is closed at Hostile", () => {
+    const tolerant = play(iran("tolerant"), march("iran", [{ from: "hakkari", count: 1 }])).state;
+    expect([pieces(tolerant, "iran", "guerrilla"), res(tolerant)]).toEqual([{ underground: 1, active: 0 }, 4]);
+    const restricted = play(iran("restricted"), march("iran", [{ from: "hakkari", count: 1 }])).state;
+    expect([pieces(restricted, "iran", "guerrilla"), res(restricted)]).toEqual([{ underground: 0, active: 1 }, 3]);
+    expect(codes(iran("hostile"), march("iran", [{ from: "hakkari", count: 1 }]))).toEqual(["marchHost"]);
+  });
+
+  it("IR-10: Guerrillas leave Iran at every posture", () => {
+    for (const posture of ["tolerant", "restricted", "hostile"]) {
+      const { state } = play(iran(posture, 2), march("van-rural", [{ from: "iran", count: 2 }]));
+      expect(pieces(state, "iran", "guerrilla"), posture).toEqual({ underground: 0, active: 0 });
+    }
+  });
+
+  it("IR-10: Rally places Guerrillas in Iran at Tolerant only", () => {
+    expect(pieces(play(iran("tolerant"), rally("limitedOp", { iran: { option: "place" } })).state, "iran", "guerrilla")).toEqual({ underground: 1, active: 0 });
+    expect(codes(iran("restricted"), rally("limitedOp", { iran: {} }))).toEqual(["rallyHost"]);
+    expect(codes(iran("hostile"), rally("limitedOp", { iran: {} }))).toEqual(["rallyHost"]);
+  });
+
+  it("IR-11: Rally never builds a Base in Iran, even at Tolerant after Northern Iraq Vacuum", () => {
+    const board = iran("tolerant", 2);
+    const vacuum = { ...board, flags: { ...board.flags, northernIraqVacuum: true } };
+    expect(codes(vacuum, rally("limitedOp", { iran: { option: "base" } }))).toEqual(["rallyBaseHost"]);
+  });
+
+  it("IR-16: March of a group that makes 5 Guerrillas in Iran is rejected; 4 is legal", () => {
+    expect(codes(iran("tolerant", 3), march("iran", [{ from: "hakkari", count: 2 }]))).toEqual(["stackingLimit"]);
+    expect(codes(iran("tolerant", 3), march("iran", [{ from: "hakkari", count: 1 }]))).toEqual([]);
+    const both = op("pkk", "opOnly", { op: "pkk.march", locations: ["iran"], perLocation: { iran: { moves: [{ from: "hakkari", count: 1 }, { from: "van-rural", count: 1 }] } } });
+    expect(codes(setPieces(iran("tolerant", 3), "van-rural", "guerrilla", 1), both)).toEqual(["stackingLimit"]);
+  });
+
+  it("IR-16: Rally places at most the room left in Iran", () => {
+    const { state } = play(iran("tolerant", 3, 1), rally("limitedOp", { iran: { option: "place" } }));
+    expect(pieces(state, "iran", "guerrilla")).toEqual({ underground: 4, active: 0 });
+    expect(codes(iran("tolerant", 3, 1), rally("limitedOp", { iran: { option: "place", count: 2 } }))).toEqual(["rallyPlaceCount"]);
+    expect(codes(iran("tolerant", 4, 1), rally("limitedOp", { iran: { option: "place" } }))).toEqual(["rallyPlaceCount"]);
+  });
+
+  it("IR-16: an Event places only up to the Iran limit and logs the stacking skip (rules 1.4.2)", () => {
+    const card = ruleset.cards["DK-001"];
+    if (card?.shaded === undefined || card.shaded === null) throw new Error("DK-001");
+    const r = { ...ruleset, cards: { ...ruleset.cards, "DK-001": { ...card, shaded: { ...card.shaded, effects: [{ type: "placePieces" as const, piece: "guerrilla", count: 3, space: "iran", state: "underground" }] } } } };
+    const result = engine.apply(r, withCard(iran("hostile", 3), "DK-001"), { type: "ChooseEvent", faction: "pkk", side: "shaded", answers: [] });
+    if (!result.ok) throw new Error(JSON.stringify(result.validation.violations));
+    expect(pieces(result.transition.state, "iran", "guerrilla")).toEqual({ underground: 4, active: 0 });
+    expect(result.transition.logEntries.some((e) => e.kind === "EffectSkipped" && e.data["reason"] === "stacking")).toBe(true);
   });
 });
