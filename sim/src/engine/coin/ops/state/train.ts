@@ -10,6 +10,7 @@ import { at, type ActionHandler, type ActionOptions, type ActionPart } from "../
 import { controlOf, count, isTerrain, pay, space } from "../common.ts";
 import { FACTION, FLAG, PIECE, TERRAIN } from "../ids.ts";
 import { asCount, asString } from "../plan.ts";
+import { readTakes, sourcesFor, takenTotal, takeProjectionViolations, takeViolations } from "../take.ts";
 import { civicCost, civicExecute, civicViolations, readCivic, type CivicSpend } from "./civic-action.ts";
 
 const ruleRef = "06 s2.1";
@@ -80,17 +81,24 @@ export const train: ActionHandler = {
         if (count(state, loc, PIECE.stateBase) >= param(ruleset, "train.baseLimit", "number")) v("trainBaseLimit", "The space has too many State Bases.");
         add(PIECE.stateBase, 1);
       }
+      // DEC-103: pieces this option places may come from the map when none is Available.
+      const placed = choice.option === "place" ? [PIECE.troops, PIECE.police] : choice.option === "guards" ? [PIECE.guards] : [PIECE.stateBase];
+      out.push(...takeViolations(ruleset, state, loc, part.perLocation[loc], placed));
     }
     for (const [piece, n] of need) {
       const available = state.pools[piece]?.available ?? 0;
-      if (n > available) out.push(at(null, "trainSupply", `${String(n)} ${piece} needed, ${String(available)} Available.`, ruleRef));
+      if (n > available + takenTotal(part, piece)) out.push(at(null, "trainSupply", `${String(n)} ${piece} needed, ${String(available)} Available.`, ruleRef));
     }
     const civics = civic(options);
     if (civics.length > 1 || options.subActions.length > civics.length) out.push(at(null, "trainSubAction", "Train allows one Civic Action in one space.", ruleRef));
     // Civic Action runs after the placements, so check it on that board. A plan whose spaces
     // already fail is not simulated: its primitives could meet an unknown space.
     const placed = createExec(ruleset, state, true);
-    if (out.length === 0) placeAll(placed, part, { ...options, free: true });
+    if (out.length === 0) {
+      placeAll(placed, part, { ...options, free: true });
+      // DEC-103: every drafted take must happen on the simulated placement.
+      out.push(...takeProjectionViolations(part, placed.entries));
+    }
     for (const c of civics) {
       if (!part.locations.includes(c.space)) out.push(at(c.space, "civicNotSelected", "Civic Action must be in a Train space.", ruleRef));
       if (c.spend === null) out.push(at(c.space, "civicBadSpend", "Civic Action spend is not well formed.", "07 s1.3"));
@@ -113,8 +121,9 @@ function placeAll(ctx: Exec, part: ActionPart, options: ActionOptions): void {
   for (const loc of part.locations) {
     if (!options.free) pay(ctx, FACTION.state, param(ctx.ruleset, "train.costPerSpace", "number"), ruleRef, loc);
     const choice = read(part, loc);
+    const takes = readTakes(part.perLocation[loc]) ?? [];
     const place = (piece: string, n: number): void => {
-      if (n > 0) ctx.apply({ type: "placePieces", piece, count: n, space: loc, state: null, ruleRef, assumptionRef: null });
+      if (n > 0) ctx.apply({ type: "placePieces", piece, count: n, space: loc, state: null, takeFrom: sourcesFor(takes, piece), ruleRef, assumptionRef: null });
     };
     if (choice?.option === "place") {
       place(PIECE.troops, choice.troops);

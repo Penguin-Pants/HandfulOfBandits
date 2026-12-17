@@ -17,6 +17,8 @@ function activeLocations(entries: readonly LogEntry[]): Set<string> {
     // Only a move uses `from` and `to` for spaces; other effects use them for faces, sides and pools.
     // A move that stays in place is logged as applied but is no activity.
     if (d["effect"] === "movePieces" && d["from"] !== d["to"]) for (const k of [d["from"], d["to"]]) if (typeof k === "string") active.add(k);
+    // DEC-103: a piece taken from the map names its source as `space` and its target as `to`.
+    if (d["effect"] === "placePieces" && d["taken"] === true && typeof d["to"] === "string") active.add(d["to"]);
     // Europe: any change of the Europe track, from any source (DEC-95, D7). A clamped step logs no change.
     if (d["track"] === TRACK.europe && d["before"] !== d["after"]) active.add(EUROPE_SPACE);
   }

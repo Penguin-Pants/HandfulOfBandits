@@ -12,6 +12,7 @@ import { count, pay, space } from "../common.ts";
 import { guerrillas, statePieces } from "../common-pkk.ts";
 import { FACE, FACTION, PIECE } from "../ids.ts";
 import { asCount } from "../plan.ts";
+import { readTakes, sourcesFor, takeViolations } from "../take.ts";
 
 const ruleRef = "06 s4.3";
 const AMBUSH = "pkk.ambush";
@@ -53,6 +54,8 @@ export const attack: ActionHandler = {
       }
       if (removal(ruleset, part.perLocation[loc]?.["remove"]) === null) out.push(at(loc, "badRemove", `Remove 0 to ${String(param(ruleset, "attack.maxRemoval", "number"))} State pieces.`, ruleRef));
       if (Array.isArray(allowed) && !allowed.includes(loc)) out.push(at(loc, "eventConstraint", `The event allows Attack only in ${allowed.join(", ")}.`, "05 s5"));
+      // DEC-103: the bonus Guerrilla may come from the map when none is Available. It is used only on the bonus roll.
+      out.push(...takeViolations(ruleset, state, loc, part.perLocation[loc], [PIECE.guerrilla]));
     }
     return out;
   },
@@ -79,7 +82,7 @@ export const attack: ActionHandler = {
         if (troops > 0 && roll <= troopsBefore) ctx.apply({ type: "removePieces", piece: PIECE.guerrilla, state: FACE.active, count: troops, space: loc, to: "available", ruleRef: "06 s4.3 item 4", assumptionRef: null });
       }
       if (roll === param(ctx.ruleset, "attack.bonusRoll", "number")) {
-        ctx.apply({ type: "placePieces", piece: PIECE.guerrilla, count: 1, space: loc, state: FACE.underground, ruleRef: "06 s4.3 item 5", assumptionRef: null });
+        ctx.apply({ type: "placePieces", piece: PIECE.guerrilla, count: 1, space: loc, state: FACE.underground, takeFrom: sourcesFor(readTakes(part.perLocation[loc]) ?? [], PIECE.guerrilla), ruleRef: "06 s4.3 item 5", assumptionRef: null });
       }
     }
   },
