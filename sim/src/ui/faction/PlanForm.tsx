@@ -71,22 +71,30 @@ export function Fields({ fields, values, onChange, at, loc, rally }: { readonly 
  */
 function TakeField({ field, value, open, loc, name, onChange }: { readonly field: FormField; readonly value: string; readonly open: boolean; readonly loc?: string | undefined; readonly name: (label: string) => string; readonly onChange: (key: string, value: string) => void }) {
   const what = words(field.piece ?? "");
+  if (!open && (field.available ?? 0) > 0 && readTakeValue(value).length === 0) {
+    return <button type="button" onClick={() => { onChange(`${field.key}:open`, "1"); }}>Take {what} from map</button>;
+  }
+  return <TakeSources label={`${field.label}: ${what}`} name={name(`Take ${what} from`)} options={(field.options ?? []).filter((o) => o !== loc)} value={value} onChange={(v) => { onChange(field.key, v); }} />;
+}
+
+/**
+ * Source spaces to take pieces from, each a toggle with its own count (DEC-103). `value` is the
+ * `space=count` list of `readTakeValue`. The Operation form and the ARGK Formed panel share it.
+ */
+export function TakeSources({ label, name, options, value, onChange }: { readonly label: string; readonly name: string; readonly options: readonly string[]; readonly value: string; readonly onChange: (value: string) => void }) {
   const picked = readTakeValue(value);
   const count = (space: string): number => picked.find(([s]) => s === space)?.[1] ?? 0;
   const set = (space: string, n: number): void => {
     const rest = picked.filter(([s]) => s !== space);
-    onChange(field.key, takeValue(n > 0 ? [...rest, [space, n]] : rest));
+    onChange(takeValue(n > 0 ? [...rest, [space, n]] : rest));
   };
-  if (!open && (field.available ?? 0) > 0 && picked.length === 0) {
-    return <button type="button" onClick={() => { onChange(`${field.key}:open`, "1"); }}>Take {what} from map</button>;
-  }
   return (
-    <span className="take-field choice" role="group" aria-label={name(`Take ${what} from`)}>
-      <span className="stepper-label">{field.label}: {what}</span>
-      {(field.options ?? []).filter((o) => o !== loc).map((o) => (
+    <span className="take-field choice" role="group" aria-label={name}>
+      <span className="stepper-label">{label}</span>
+      {options.map((o) => (
         <span key={o}>
           <button type="button" aria-pressed={count(o) > 0} onClick={() => { set(o, count(o) > 0 ? 0 : 1); }}>{words(o)}</button>
-          {count(o) > 0 && <Stepper label="Pieces" name={name(`Take ${what} from ${words(o)} count`)} value={String(count(o))} min={1} onChange={(v) => { set(o, Number(v)); }} />}
+          {count(o) > 0 && <Stepper label="Pieces" name={`${name} ${words(o)} count`} value={String(count(o))} min={1} onChange={(v) => { set(o, Number(v)); }} />}
         </span>
       ))}
     </span>

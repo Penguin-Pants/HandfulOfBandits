@@ -4,13 +4,14 @@ import type { AnyCommand, CommandHandler, GameState, JsonObject, Ruleset, SubAct
 import { BOX, placeCylinder, sequenceViolations } from "../sequence/ct.ts";
 import { at, type ActionHandler, type ActionOptions, type ActionPart } from "./action.ts";
 import { resources } from "./common.ts";
-import { HARMFUL_ACTIONS } from "./ids.ts";
+import { HARMFUL_ACTIONS, PIECE } from "./ids.ts";
 import { inactiveLocations, NO_EFFECT, noEffectMessage, rolled } from "./no-effect.ts";
 import { applyRestraint, restraintWarnings, type ActionUse } from "../ceasefire.ts";
 import { asList, asObject, asString } from "./plan.ts";
 import { flagHarmful, notePassOnly } from "../stop-rules.ts";
 import { actionHandlers } from "./registry.ts";
 import { rallyPlacement } from "./pkk/rally.ts";
+import { takeSources } from "./take.ts";
 
 /** Validation view for the unexecuted Op. The real cylinder stays placed. */
 export function operationState(state: GameState): GameState {
@@ -151,6 +152,16 @@ export function rallyAgitationPosition(ruleset: Ruleset, state: GameState, comma
 }
 
 /**
+ * DEC-103: with an empty pool, a replacement Rally may take its piece from the map. One probe per
+ * source space, for `place` (a Guerrilla) and `base` (a PKK Base).
+ */
+function rallyTakeProbes(ruleset: Ruleset, state: GameState, loc: string, option: string): ActionPart[] {
+  const piece = option === "place" ? PIECE.guerrilla : option === "base" ? PIECE.pkkBase : null;
+  if (piece === null || (state.pools[piece]?.available ?? 0) > 0) return [];
+  return takeSources(ruleset, state, piece, loc).map((space) => ({ locations: [loc], perLocation: { [loc]: { option, take: [{ piece, space }] } } }));
+}
+
+/**
  * Whether any legal, affordable replacement exists for an Operation paused by Host Pressure
  * (DEC-54, DEC-56 as amended 2026-11-04). Probes one-location plans: a one-Guerrilla March from
  * each origin into each destination, or each Rally option in each location. A larger legal plan
@@ -160,7 +171,7 @@ function hasReplacement(ruleset: Ruleset, state: GameState, plan: ParsedPlan): b
   const ids = ruleset.spaces.map((x) => x.id);
   const probes: ActionPart[] = plan.op.id === "pkk.march"
     ? ids.flatMap((to) => ids.filter((from) => from !== to).map((from) => ({ locations: [to], perLocation: { [to]: { moves: [{ from, count: 1 }] } } })))
-    : ids.flatMap((loc) => ["place", "base", "flip"].map((option) => ({ locations: [loc], perLocation: { [loc]: { option } } })));
+    : ids.flatMap((loc) => ["place", "base", "flip"].flatMap((option) => [{ locations: [loc], perLocation: { [loc]: { option } } }, ...rallyTakeProbes(ruleset, state, loc, option)]));
   const budget = resources(ruleset, state, plan.options.faction);
   // A replacement is a new resume command: no Special Activity. It may Agitate in a Rally space
   // (sub-actions), so each Rally probe is also tried with one Agitation shift there.

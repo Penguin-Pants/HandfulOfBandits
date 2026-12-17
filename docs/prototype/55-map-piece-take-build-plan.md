@@ -43,3 +43,5 @@ Worked example: the PKK has all 12 Bases on the map, 2 in Iraq. It Rallies with 
 - Rally `place` limits count Guerrillas per space. A taken Guerrilla counts as placed.
 - A source space selected in the same Operation may fail its own check after the take (for example Rally `base` that needs 2 Guerrillas). Handlers check on the projected board.
 - Golden replays may change in Phase 5 only if a bot reaches an empty supply.
+- Attack: the bonus roll is unknown at check time. The check assumes every drafted bonus take happens. A take that could leave a later Attack or Ambush space without its Guerrillas refuses the plan (Codex review on PR 218).
+- Host Pressure replan (DEC-54, DEC-56): replacement probes include Rally `place` and `base` with a map take. While a Guerrilla sits outside a Rally space, a replacement usually exists.

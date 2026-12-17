@@ -138,3 +138,24 @@ describe("ARGK Formed takes from the map (DEC-103)", () => {
     expect(codes(board, { ...command, take: { sirnak: [{ piece: "guerrilla", space: "sirnak", count: 1 }] } })).toEqual(["takeSameSpace"]);
   });
 });
+
+describe("Attack takes and later Attack spaces (DEC-103)", () => {
+  // No Guerrilla Available. Mardin holds 1 Underground Guerrilla and a Police. A bonus take from Mardin
+  // could leave Mardin's own Attack, or its Ambush, with no Guerrilla, so the plan is refused (worst case).
+  const board = pool(setPieces(setPieces(setPieces(turnOf("pkk"), "mardin", "guerrilla", 1), "mardin", "guerrilla", 0, "active"), "mardin", "police", 1), "guerrilla", 0);
+  const attack = (extra: Record<string, unknown> = {}): ReturnType<typeof op> => op("pkk", "opSa", { op: "pkk.attack", locations: ["hakkari", "mardin"], perLocation: { hakkari: { remove: 0, take: [{ piece: "guerrilla", space: "mardin" }] }, mardin: {} }, ...extra });
+
+  it("refuses a take that would empty a later Attack space", () => {
+    expect(codes(board, attack())).toContain("attackWhere");
+  });
+
+  it("refuses a take that would empty a later Ambush space", () => {
+    const ambush = attack({ sa: { action: "pkk.ambush", timing: "before", locations: ["mardin"], perLocation: {} } });
+    expect(codes(board, ambush)).toContain("ambushGuerrilla");
+  });
+
+  it("allows a take from a space with Guerrillas to spare", () => {
+    const spare = setPieces(board, "mardin", "guerrilla", 3);
+    expect(codes(spare, attack())).toEqual([]);
+  });
+});

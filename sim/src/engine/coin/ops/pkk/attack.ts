@@ -12,7 +12,7 @@ import { count, pay, space } from "../common.ts";
 import { guerrillas, statePieces } from "../common-pkk.ts";
 import { FACE, FACTION, PIECE } from "../ids.ts";
 import { asCount } from "../plan.ts";
-import { readTakes, sourcesFor, takeViolations } from "../take.ts";
+import { draftsTakes, readTakes, sourcesFor, takeRun, takeViolations } from "../take.ts";
 
 const ruleRef = "06 s4.3";
 const AMBUSH = "pkk.ambush";
@@ -56,6 +56,16 @@ export const attack: ActionHandler = {
       if (Array.isArray(allowed) && !allowed.includes(loc)) out.push(at(loc, "eventConstraint", `The event allows Attack only in ${allowed.join(", ")}.`, "05 s5"));
       // DEC-103: the bonus Guerrilla may come from the map when none is Available. It is used only on the bonus roll.
       out.push(...takeViolations(ruleset, state, loc, part.perLocation[loc], [PIECE.guerrilla]));
+    }
+    // DEC-103: the bonus roll is unknown at check time, so assume every drafted take happens. A later
+    // Attack or Ambush space that a take would leave without its Guerrillas refuses the plan.
+    if (out.length === 0 && draftsTakes(part)) {
+      const recheck = (board: typeof state, loc: string): Violation[] => [
+        ...(guerrillas(board, loc) === 0 || statePieces(ruleset, board, loc) === 0 ? [at(loc, "attackWhere", "Attack needs Guerrillas and State pieces in the space.", ruleRef)] : []),
+        ...(options.sa === AMBUSH && options.saLocations.includes(loc) && count(board, loc, PIECE.guerrilla, FACE.underground) === 0 ? [at(loc, "ambushGuerrilla", "Ambush needs an Underground Guerrilla (use timing before).", "06 s5.1")] : []),
+      ];
+      const bonus = (ctx: Exec, loc: string): void => { ctx.apply({ type: "placePieces", piece: PIECE.guerrilla, count: 1, space: loc, state: FACE.underground, takeFrom: sourcesFor(readTakes(part.perLocation[loc]) ?? [], PIECE.guerrilla), ruleRef: "06 s4.3 item 5", assumptionRef: null }); };
+      out.push(...takeRun(ruleset, state, part, recheck, bonus).violations);
     }
     return out;
   },
