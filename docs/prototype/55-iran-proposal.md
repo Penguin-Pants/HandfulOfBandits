@@ -1,6 +1,6 @@
 # 55 Iran: historical role, card proposals and map rules
 
-Status: proposal for owner review. No code, rules or card file is changed. Decisions here need a `DEC-NN` entry before implementation (AGENTS.md, Ask first).
+Status: proposal. The owner accepted the four open decisions on 2026-12-17 (DEC-103 to DEC-106 in `13-design-decisions.md`). No code, rules or card file is changed yet.
 
 ## 1. Bottom line
 
@@ -175,7 +175,7 @@ Engine, UI and tests:
 3. Source 2 (Marcus): the claims that Iran brokered the 1982 to 1984 KDP deal and that the PKK opened an official office under Osman Öcalan in 1989 were **not verified**. Gunter 1991 partly supports the camps under Osman Öcalan, from a defector.
 4. Sources 3 to 6 (Olson, McDowall, van Bruinessen, Bozarslan) were not read. No claim here depends on them.
 
-## 10. Open decisions for the owner
+## 10. Decisions (accepted 2026-12-17)
 
 1. Posture change by Events only, or also by Diplomacy? Recommendation: Events only.
 2. DK-111 mandatory? Recommendation: yes.
