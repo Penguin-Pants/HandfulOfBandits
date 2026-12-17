@@ -1,7 +1,8 @@
 // placePieces (04 s5): Available pieces onto a face. Places what supply and stacking allow (05 s7).
+// DEC-103: when Available cannot cover the count, `takeFrom` names map spaces to take pieces from.
 import { SINGLE_FACE } from "../state.ts";
-import type { GameState, Ruleset } from "../types.ts";
-import { addToPool, addToSpace, checkFace, entry, find, stackingRoom, type EffectOf, type EffectResult } from "./common.ts";
+import type { GameState, LogEntry, Ruleset } from "../types.ts";
+import { addToPool, addToSpace, checkFace, entry, find, sourceFaces, stackingRoom, type EffectOf, type EffectResult } from "./common.ts";
 
 export function placePieces(ruleset: Ruleset, state: GameState, effect: EffectOf<"placePieces">): EffectResult {
   const piece = find(ruleset.pieces, effect.piece, "piece");
@@ -10,15 +11,38 @@ export function placePieces(ruleset: Ruleset, state: GameState, effect: EffectOf
   const room = stackingRoom(ruleset, state, effect.space, piece.id);
   const count = Math.min(effect.count, available, room);
   const at = { piece: piece.id, space: effect.space, face };
-  const entries = [];
+  const entries: LogEntry[] = [];
   let next = state;
   if (count > 0) {
     next = addToPool(addToSpace(state, effect.space, "pieces", piece.id, face, count), piece.id, "available", -count);
     entries.push(entry(state, effect, "EffectApplied", { ...at, count }));
   }
-  if (count < effect.count) {
+  // DEC-103: Available is spent first. A shortfall that supply caused (not stacking) comes from the sources.
+  let left = effect.count - count;
+  let roomLeft = room - count;
+  if (left > 0 && available < effect.count) {
+    for (const source of effect.takeFrom ?? []) {
+      if (source.space === effect.space) continue; // DEC-103: never the target space.
+      find(ruleset.spaces, source.space, "space");
+      let want = Math.min(source.count, left, roomLeft);
+      let present = 0;
+      for (const from of sourceFaces(piece.states, source.state, piece.id)) {
+        const here = next.spaces[source.space]?.pieces[piece.id]?.[from] ?? 0;
+        present += here;
+        const n = Math.min(want, here);
+        if (n === 0) continue;
+        next = addToSpace(addToSpace(next, source.space, "pieces", piece.id, from, -n), effect.space, "pieces", piece.id, face, n);
+        entries.push(entry(state, effect, "EffectApplied", { piece: piece.id, space: source.space, face: from, count: n, taken: true, to: effect.space, arrive: face }));
+        want -= n;
+        left -= n;
+        roomLeft -= n;
+      }
+      if (want > 0 && present < source.count) entries.push(entry(state, effect, "EffectSkipped", { piece: piece.id, space: source.space, count: want, reason: "absent" }));
+    }
+  }
+  if (left > 0) {
     const reason = available < room ? "supply" : "stacking";
-    entries.push(entry(state, effect, "EffectSkipped", { ...at, count: effect.count - count, reason }));
+    entries.push(entry(state, effect, "EffectSkipped", { ...at, count: left, reason }));
   }
   return { state: next, entries };
 }
