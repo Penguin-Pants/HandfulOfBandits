@@ -94,3 +94,17 @@ export function takeProjectionViolations(part: { readonly locations: readonly st
   const taken = entries.reduce((sum, e) => sum + (e.kind === "EffectApplied" && e.data["taken"] === true && typeof e.data["count"] === "number" ? e.data["count"] : 0), 0);
   return taken === drafted ? [] : [at(null, "takeUnused", "Take pieces from the map only when none is Available, and only from a space that still holds them (DEC-103).", ruleRef)];
 }
+
+/**
+ * Drafted sources left after a placement took pieces (DEC-103): `entries` are the placement's log entries.
+ * Two placements of one type in one space (Rally `place` and the Academy extra) share one take list.
+ */
+export function remainingSources(sources: readonly PieceSource[], entries: readonly LogEntry[]): PieceSource[] {
+  const used = new Map<string, number>();
+  for (const e of entries) if (e.kind === "EffectApplied" && e.data["taken"] === true && typeof e.data["space"] === "string" && typeof e.data["count"] === "number") used.set(e.data["space"], (used.get(e.data["space"]) ?? 0) + e.data["count"]);
+  return sources.flatMap((src) => {
+    const n = Math.min(src.count, used.get(src.space) ?? 0);
+    used.set(src.space, (used.get(src.space) ?? 0) - n);
+    return src.count - n > 0 ? [{ ...src, count: src.count - n }] : [];
+  });
+}

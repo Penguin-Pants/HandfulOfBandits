@@ -49,3 +49,20 @@ it("frames each offered Pivotal card with its ID and title in a card header", ()
   expect(offer.querySelector("header")?.textContent).toContain("DK-015");
   expect(screen.getByRole("heading",{name: "ARGK Formed"})).toBeTruthy();
 });
+
+it("with no Guerrilla Available, names a map source per recruiting space (DEC-103)", () => {
+  const onCommit = vi.fn();
+  const view = windowView(["decline",{card: "DK-015",maxPlace: 4}]);
+  const empty = {...view, forces: view.forces.map((f) => (f.piece === "guerrilla" ? {...f, available: 0} : f))};
+  render(<PivotalPanel view={empty} onCommit={onCommit} {...props()} />);
+  fireEvent.click(screen.getByRole("button",{name: "More Şırnak"}));
+  const group = screen.getByRole("group",{name: "Take Guerrillas for Şırnak from"});
+  expect(group.textContent).toContain("Mardin");
+  expect(group.textContent).not.toMatch(/s[iı]rnak/i);
+  const source = group.querySelectorAll("button")[0];
+  if (source === undefined) throw new Error("a source button");
+  fireEvent.click(source);
+  fireEvent.click(screen.getByRole("button",{name: "Play ARGK Formed"}));
+  const sent = onCommit.mock.lastCall?.[0] as {take: Record<string, {piece: string; count: number}[]>};
+  expect(sent.take["sirnak"]?.[0]).toMatchObject({piece: "guerrilla", count: 1});
+});

@@ -1,6 +1,6 @@
 # 55 Map piece take build plan
 
-**Status** Phase 0 built (decision, rules, research). Phases 1 to 5 open.
+**Status** Phases 0 to 5 built. Print set rebuilt with `make print`.
 
 **Source** Designer decision DEC-103 of 2026-12-17.
 
@@ -31,12 +31,12 @@ Worked example: the PKK has all 12 Bases on the map, 2 in Iraq. It Rallies with 
 
 | Phase | Scope | Check |
 | --- | --- | --- |
-| 0 | DEC-103, research 04 s2.1, `rules.yaml`, rules 1.4.2, 3.3.1, 5.1 and B.3 | Done. `make print` needs xelatex and fonts |
+| 0 | DEC-103, research 04 s2.1, `rules.yaml`, rules 1.4.2, 3.3.1, 5.1 and B.3 | Done |
 | 1 | Core `takeFrom`, `ops/take.ts`, tests for Control, scores, posture and DEC-95 | `make check`, `make test` |
 | 2 | Rally, Train and Attack placements read `take`. Supply violations drop when a legal source exists | Handler tests |
 | 3 | Event placements: a question asks for the source space | Event tests |
 | 4 | Server forms and legal-option query return source spaces. UI source selector | UI and form tests |
-| 5 | Bots stay legal (no `take` unless Available is empty and a legal source exists) | Golden diff shown, then owner decision on `UPDATE_GOLDEN=1` |
+| 5 | Bots stay legal. Operation bots draft no `take`, so an empty pool still refuses their plan. Event pickers answer the source question with the first listed space | Full suite passes. Golden replays rewritten once for the rules text (owner approval 2026-12-17) |
 
 ## 5. Risks
 

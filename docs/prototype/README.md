@@ -48,6 +48,7 @@ Status (2026-11-20): Phases 1 and 2 complete. Phases 3a to 3c built; their desig
 | [52-balance-active-set.md](52-balance-active-set.md) | Balance of the active bot set on 49/32 and 43/38: roster averages, paired change and designer options |
 | [53-state-bot-strength-plan.md](53-state-bot-strength-plan.md) | Build plan: stronger State bot (doc 52 option d), a screen of three candidates and an acceptance run against S-CON@4 (DEC-100, DEC-101) |
 | [54-state-bot-strength.md](54-state-bot-strength.md) | Stronger State bot: screen of three candidates, acceptance against S-CON@4 and designer options |
+| [55-map-piece-take-build-plan.md](55-map-piece-take-build-plan.md) | Build plan: take a piece from the map when none is Available, for Operations, Events and ARGK Formed (DEC-103) |
 
 ## Method
 

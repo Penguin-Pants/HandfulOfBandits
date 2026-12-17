@@ -5,7 +5,7 @@ import type { BoardView, FormField, RallyOptionFlag, RallyOptionsResult, RallySp
 import { words } from "../common/names.ts";
 import { Stepper } from "../common/Stepper.tsx";
 import { Tip } from "../common/Tip.tsx";
-import { dragMode, shown, type PlanEvent, type PlanState, type Side, type Values } from "./plan.ts";
+import { dragMode, shown, takeCountKey, type PlanEvent, type PlanState, type Side, type Values } from "./plan.ts";
 
 /**
  * Choice buttons for a fixed list of options; the pressed one is the value. A press on the pressed
@@ -52,6 +52,12 @@ export function Fields({ fields, values, onChange, at, loc, rally }: { readonly 
           ) : (
             <Stepper key={f.key} label={f.label} name={name(f.label)} value={values[f.key] ?? f.default ?? ""} onChange={(v) => { onChange(f.key, v); }} {...(f.blank === undefined ? {} : { blank: f.blank })} />
           )
+        ) : f.kind === "take" ? (
+          // DEC-103: none of this type is Available; pick a map space to take it from (never this space).
+          <span key={f.key} className="take-field">
+            <Choice label={`${f.label}: ${words(f.piece ?? "")}`} name={name(`Take ${words(f.piece ?? "")} from`)} options={(f.options ?? []).filter((o) => o !== loc)} value={values[f.key] ?? ""} onChange={(v) => { onChange(f.key, v); }} />
+            {(values[f.key] ?? "") !== "" && <Stepper label="Pieces" name={name(`Take ${words(f.piece ?? "")} count`)} value={values[takeCountKey(f)] ?? "1"} min={1} onChange={(v) => { onChange(takeCountKey(f), v); }} />}
+          </span>
         ) : null,
       )}
       {lines.length > 0 && (

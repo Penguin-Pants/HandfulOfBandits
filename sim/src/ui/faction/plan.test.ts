@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrowsOf, dragMode, emptyPlan, emptyPlans, planReducer, plansReducer, toCommand, type PlanEvent, type PlanState } from "./plan.ts";
+import { arrowsOf, dragMode, emptyPlan, emptyPlans, perLocation, planReducer, plansReducer, toCommand, type PlanEvent, type PlanState } from "./plan.ts";
 
 // UC-5: mouse-only plan building. Clicks pick spaces, drags add moves, steppers set counts.
 const run = (...events: PlanEvent[]): PlanState => events.reduce(planReducer, emptyPlan);
@@ -144,5 +144,19 @@ describe("plansReducer (Faction panel and Event free action)", () => {
     expect(s.faction.op.locations).toEqual(["sirnak"]);
     expect(plansReducer(s, { type: "activate", owner: "faction" }).faction.op.locations).toEqual(["sirnak"]);
     expect(plansReducer(s, { type: "resetAll" })).toEqual({ ...emptyPlans, active: "event" });
+  });
+});
+
+describe("take fields (DEC-103)", () => {
+  const take = { key: "take:pkkBase", label: "Take from map", kind: "take" as const, piece: "pkkBase", options: ["kdp-zone", "hakkari"] };
+
+  it("packs the source space and count into the take list", () => {
+    expect(perLocation([take], { "take:pkkBase": "kdp-zone" }, [], "hakkari")).toEqual({ take: [{ piece: "pkkBase", space: "kdp-zone", count: 1 }] });
+    expect(perLocation([take], { "take:pkkBase": "kdp-zone", "take:pkkBase:count": "2" }, [], "hakkari")).toEqual({ take: [{ piece: "pkkBase", space: "kdp-zone", count: 2 }] });
+  });
+
+  it("never sends the target space as a source, and sends nothing when unset", () => {
+    expect(perLocation([take], { "take:pkkBase": "hakkari" }, [], "hakkari")).toEqual({});
+    expect(perLocation([take], {}, [], "hakkari")).toEqual({});
   });
 });

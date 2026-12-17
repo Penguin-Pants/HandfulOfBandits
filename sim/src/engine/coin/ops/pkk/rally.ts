@@ -12,7 +12,7 @@ import { adjustEurope, count, europeCap, hasTag, isTerrain, markers, pay, space 
 import { rallyBaseOpen, rallyGuerrillasOpen } from "../common-pkk.ts";
 import { EUROPE_SPACE, FACE, FACTION, MARKER, PIECE, TAG, TERRAIN, TRACK } from "../ids.ts";
 import { asCount, asString } from "../plan.ts";
-import { readTakes, sourcesFor, takenTotal, takeProjectionViolations, takeViolations } from "../take.ts";
+import { readTakes, remainingSources, sourcesFor, takenTotal, takeProjectionViolations, takeViolations } from "../take.ts";
 import { agitationCost, agitationExecute, agitationViolations, canAgitate, readAgitation, type AgitationSpend } from "./agitation.ts";
 
 const ruleRef = "06 s4.1";
@@ -218,8 +218,13 @@ function placeAll(ctx: Exec, part: ActionPart, options: ActionOptions): void {
       }
       // DEC-103: the shortfall of an empty pool comes from the drafted map sources.
       const takes = readTakes(part.perLocation[loc]) ?? [];
+      let guerrillaSources = sourcesFor(takes, PIECE.guerrilla);
       const place = (n: number): void => {
-        if (n > 0) ctx.apply({ type: "placePieces", piece: PIECE.guerrilla, count: n, space: loc, state: FACE.underground, takeFrom: sourcesFor(takes, PIECE.guerrilla), ruleRef, assumptionRef: null });
+        if (n <= 0) return;
+        const mark = ctx.entries.length;
+        ctx.apply({ type: "placePieces", piece: PIECE.guerrilla, count: n, space: loc, state: FACE.underground, takeFrom: guerrillaSources, ruleRef, assumptionRef: null });
+        // The Academy extra uses only what `place` left of the drafted takes.
+        guerrillaSources = remainingSources(guerrillaSources, ctx.entries.slice(mark));
       };
       const choice = option(part, loc);
       if (choice === "place") place(placeCount(ctx.ruleset, ctx.state, part, loc) ?? 0);

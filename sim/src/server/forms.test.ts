@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { kurdish } from "../../test/kurdish-package.ts";
-import { actionForms, formsFor } from "./forms.ts";
+import { actionForms, formsFor, takeFields } from "./forms.ts";
 import { turnOf } from "../../test/board.ts";
 
 // UC-6: each summary states the rule the engine runs (handler header comments cite each one).
@@ -86,4 +86,20 @@ it("offers every receptionTarget city of the loaded map for Village Clearance, n
   expect(options(kurdish.ruleset)).toEqual(["batman-city", "van-city", "diyarbakir-city", "western-cities"]);
   const fewer = { ...kurdish.ruleset, spaces: kurdish.ruleset.spaces.map(s => (s.id === "van-city" ? { ...s, tags: [] } : s)) };
   expect(options(fewer)).toEqual(["batman-city", "diyarbakir-city", "western-cities"]);
+});
+
+describe("take fields (DEC-103)", () => {
+  const empty = (piece: string) => { const s = turnOf("pkk"); return { ...s, pools: { ...s.pools, [piece]: { ...s.pools[piece], outOfPlay: s.pools[piece]?.outOfPlay ?? 0, available: 0 } } }; };
+
+  it("adds a take field only for a placed type with none Available and a map source", () => {
+    expect(takeFields(kurdish.ruleset, turnOf("pkk"), "pkk.rally")).toEqual([]);
+    const fields = takeFields(kurdish.ruleset, empty("pkkBase"), "pkk.rally");
+    expect(fields.map((f) => [f.kind, f.piece])).toEqual([["take", "pkkBase"]]);
+    expect(fields[0]?.options).toContain("sirnak");
+    expect(formsFor(kurdish.ruleset, empty("pkkBase")).find((f) => f.id === "pkk.rally")?.fields.some((f) => f.kind === "take")).toBe(true);
+  });
+
+  it("never offers Village Guards", () => {
+    expect(takeFields(kurdish.ruleset, empty("guards"), "state.train")).toEqual([]);
+  });
 });

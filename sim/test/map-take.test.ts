@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { GameState } from "../src/engine/core/types.ts";
 import { controlOf } from "../src/engine/coin/ops/common.ts";
-import { mapSupply, takeSources } from "../src/engine/coin/ops/take.ts";
-import { codes, op, pieces, play, ruleset, setPieces, turnOf, withRoll } from "./board.ts";
+import { mapSupply, remainingSources, takeSources } from "../src/engine/coin/ops/take.ts";
+import { codes, inCampaign, op, pieces, play, ruleset, setPieces, turnOf, withCard, withRoll } from "./board.ts";
 
 // DEC-103 (rules 1.4.2): with none Available, the owner takes a piece of the needed type from a map space.
 const pool = (state: GameState, piece: string, available: number): GameState => ({ ...state, pools: { ...state.pools, [piece]: { ...state.pools[piece], outOfPlay: state.pools[piece]?.outOfPlay ?? 0, available } } });
@@ -77,5 +77,49 @@ describe("Attack bonus takes from the map (DEC-103)", () => {
     const { state } = play(board, op("pkk", "limitedOp", { op: "pkk.attack", locations: ["hakkari"], perLocation: { hakkari: { remove: 0, take: [{ piece: "guerrilla", space: "mardin" }] } } }));
     expect(pieces(state, "hakkari", "guerrilla")["underground"]).toBe(1);
     expect(pieces(state, "mardin", "guerrilla")["underground"]).toBe(before - 1);
+  });
+});
+
+describe("Event placement takes from the map (DEC-103)", () => {
+  const event = (answers: unknown[]): ReturnType<typeof op> => ({ type: "ChooseEvent", faction: "pkk", side: "shaded", answers });
+  const board = withCard(pool(setPieces(turnOf("pkk"), "siirt", "guerrilla", 0), "guerrilla", 0), "DK-001");
+
+  it("asks for a source per missing piece; an empty answer stops and the Event places what it can", () => {
+    expect(codes(board, event([]))).toEqual(["needsAnswer"]);
+    const before = pieces(board, "mardin", "guerrilla")["underground"] ?? 0;
+    const hakkari = pieces(board, "hakkari", "guerrilla")["underground"] ?? 0;
+    const { state } = play(board, event([["mardin"], [], []]));
+    expect(pieces(state, "hakkari", "guerrilla")["underground"]).toBe(hakkari + 1);
+    expect(pieces(state, "mardin", "guerrilla")["underground"]).toBe(before - 1);
+    expect(pieces(state, "siirt", "guerrilla")["underground"]).toBe(0);
+  });
+
+  it("refuses the target space or an unlisted space as a source", () => {
+    expect(codes(board, event([["hakkari"]]))).toEqual(["badAnswer"]);
+  });
+});
+
+describe("remainingSources (DEC-103)", () => {
+  it("subtracts what a placement took, so a second placement never takes more than drafted", () => {
+    const taken = [{ kind: "EffectApplied" as const, stateSeq: 0, ruleRef: null, assumptionRef: null, data: { taken: true, space: "mardin", count: 2 } }];
+    expect(remainingSources([{ space: "mardin", state: null, count: 3 }, { space: "sirnak", state: null, count: 1 }], taken)).toEqual([{ space: "mardin", state: null, count: 1 }, { space: "sirnak", state: null, count: 1 }]);
+    expect(remainingSources([{ space: "mardin", state: null, count: 2 }], taken)).toEqual([]);
+  });
+});
+
+describe("ARGK Formed takes from the map (DEC-103)", () => {
+  it("places recruits from a named map space when no Guerrilla is Available", () => {
+    // A Pivotal window for ARGK Formed (C2), as in coverage-c3.test.ts, with no Guerrilla Available.
+    const base = inCampaign(ruleset, turnOf("state"), "C2");
+    const ready = setPieces(setPieces(setPieces(setPieces({ ...base, hands: base.hands }, "mardin", "guerrilla", 4), "hakkari", "guerrilla", 4), "hakkari", "pkkBase", 1), "sirnak", "pkkBase", 1);
+    const board = play(pool({ ...ready, hands: { state: [], pkk: ["DK-015"] }, deck: { ...ready.deck, currentCard: null, piles: [["DK-001", "DK-014"]] }, turn: { ...ready.turn, phase: "setup" } }, "guerrilla", 0), { type: "Advance" }).state;
+    expect(board.turn.phase).toBe("pivotal");
+    const before = pieces(board, "mardin", "guerrilla")["underground"] ?? 0;
+    const at = pieces(board, "sirnak", "guerrilla")["underground"] ?? 0;
+    const command = { type: "PlayPivotal", faction: "pkk", card: "DK-015", placements: { sirnak: 1 }, take: { sirnak: [{ piece: "guerrilla", space: "mardin", count: 1 }] } };
+    const { state } = play(board, command);
+    expect(pieces(state, "sirnak", "guerrilla")["underground"]).toBe(at + 1);
+    expect(pieces(state, "mardin", "guerrilla")["underground"]).toBe(before - 1);
+    expect(codes(board, { ...command, take: { sirnak: [{ piece: "guerrilla", space: "sirnak", count: 1 }] } })).toEqual(["takeSameSpace"]);
   });
 });

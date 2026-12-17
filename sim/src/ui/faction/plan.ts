@@ -116,6 +116,11 @@ export function shown(fields: readonly FormField[], f: FormField, values: Values
   return Object.entries(f.when ?? {}).every(([key, want]) => (values[key] ?? fields.find((x) => x.key === key)?.default) === want);
 }
 
+/** The value key of a `take` field's count (DEC-103). */
+export function takeCountKey(f: FormField): string {
+  return `${f.key}:count`;
+}
+
 /** One location's per-location object: numbers, choices and its moves. A hidden field is not sent. */
 export function perLocation(fields: readonly FormField[], values: Values, moves: readonly Move[] = [], loc?: string): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -127,6 +132,13 @@ export function perLocation(fields: readonly FormField[], values: Values, moves:
     }
     const v = values[f.key] ?? f.default;
     if (v === undefined || v === "") continue;
+    if (f.kind === "take") {
+      // DEC-103: a source space and a count per piece type, packed into the `take` list. Never the target.
+      if (v === loc || f.piece === undefined) continue;
+      const take = Array.isArray(out["take"]) ? (out["take"] as unknown[]) : [];
+      out["take"] = [...take, { piece: f.piece, space: v, count: Number(values[takeCountKey(f)] ?? "1") }];
+      continue;
+    }
     out[f.key] = f.kind === "number" ? Number(v) : v;
   }
   return out;
