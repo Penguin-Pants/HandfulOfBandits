@@ -154,6 +154,12 @@ describe("Attack takes and later Attack spaces (DEC-107)", () => {
     expect(codes(board, ambush)).toContain("ambushGuerrilla");
   });
 
+  it("refuses an Underground take from an earlier Attack space, which the Attack activates first (Codex review on #218)", () => {
+    const spare = setPieces(board, "hakkari", "guerrilla", 2);
+    const command = op("pkk", "opSa", { op: "pkk.attack", locations: ["hakkari", "mardin"], perLocation: { hakkari: { remove: 0 }, mardin: { remove: 0, take: [{ piece: "guerrilla", space: "hakkari", state: "underground" }] } } });
+    expect(codes(spare, command)).toContain("takeUnused");
+  });
+
   it("allows a take from a space with Guerrillas to spare", () => {
     const spare = setPieces(board, "mardin", "guerrilla", 3);
     expect(codes(spare, attack())).toEqual([]);

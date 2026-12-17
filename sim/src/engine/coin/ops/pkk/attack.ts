@@ -59,12 +59,15 @@ export const attack: ActionHandler = {
     }
     // DEC-107: the bonus roll is unknown at check time, so assume every drafted take happens. A later
     // Attack or Ambush space that a take would leave without its Guerrillas refuses the plan.
+    // Attrition is random and is not projected: a take it empties logs EffectSkipped "absent".
     if (out.length === 0 && draftsTakes(part)) {
       const recheck = (board: typeof state, loc: string): Violation[] => [
         ...(guerrillas(board, loc) === 0 || statePieces(ruleset, board, loc) === 0 ? [at(loc, "attackWhere", "Attack needs Guerrillas and State pieces in the space.", ruleRef)] : []),
         ...(options.sa === AMBUSH && options.saLocations.includes(loc) && count(board, loc, PIECE.guerrilla, FACE.underground) === 0 ? [at(loc, "ambushGuerrilla", "Ambush needs an Underground Guerrilla (use timing before).", "06 s5.1")] : []),
       ];
-      const bonus = (ctx: Exec, loc: string): void => { ctx.apply({ type: "placePieces", piece: PIECE.guerrilla, count: 1, space: loc, state: FACE.underground, takeFrom: sourcesFor(readTakes(part.perLocation[loc]) ?? [], PIECE.guerrilla), ruleRef: "06 s4.3 item 5", assumptionRef: null }); };
+      // Execution activates every Guerrilla in the space before the roll, so the projection does too:
+      // an Underground take from an earlier Attack space then fails here, not in play (Codex review on #218).
+      const bonus = (ctx: Exec, loc: string): void => { ctx.apply({ type: "setPieceState", piece: PIECE.guerrilla, space: loc, from: FACE.underground, to: FACE.active, count: "all", ruleRef, assumptionRef: null }); ctx.apply({ type: "placePieces", piece: PIECE.guerrilla, count: 1, space: loc, state: FACE.underground, takeFrom: sourcesFor(readTakes(part.perLocation[loc]) ?? [], PIECE.guerrilla), ruleRef: "06 s4.3 item 5", assumptionRef: null }); };
       out.push(...takeRun(ruleset, state, part, recheck, bonus).violations);
     }
     return out;
