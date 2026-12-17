@@ -73,7 +73,7 @@ describe("committed bot review", () => {
     expect(pending.steps.map(s => s.name)).toEqual(["pkk.host-pressure"]);
     expect(pending.steps[0]?.notice).toMatch(/Choose new legal Rally/);
     // No open Rally space after Host Pressure: every domestic space Displaced, PUK and Syria Hostile,
-    // Europe capped. A map take (DEC-103) cannot help, so the Operation ends.
+    // Europe capped. A map take (DEC-107) cannot help, so the Operation ends.
     const closed = setTrack(setTrack(ruleset.spaces.filter((x) => x.kind === "domestic").reduce((s, x) => setMarkers(s, x.id, "displacement", 1), noSupply), "posture.puk", "hostile"), "posture.syria", "hostile");
     const skipped = review(withRoll(setTrack(closed, "resources.pkk", 3), 1), command, "pkk");
     expect(skipped.steps.map(s => s.name)).toEqual(["pkk.host-pressure", "pkk.rally"]);

@@ -30,7 +30,7 @@ export interface PivotalPanelProps {
 
 export function PivotalPanel({ view, onCommit, api, sessionId, forms, plan, dispatch, onTargets, onFreeAction }: PivotalPanelProps) {
   const [placements, setPlacements] = useState<Readonly<Record<string, number>>>({});
-  // DEC-103: when the recruits exceed the Available Guerrillas, each Base space may name map sources,
+  // DEC-107: when the recruits exceed the Available Guerrillas, each Base space may name map sources,
   // each with a count (`space=count` list, as in the Operation form).
   const [sources, setSources] = useState<Readonly<Record<string, string>>>({});
   const pending = view.status.pending ?? null;

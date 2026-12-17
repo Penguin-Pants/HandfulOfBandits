@@ -50,7 +50,7 @@ it("frames each offered Pivotal card with its ID and title in a card header", ()
   expect(screen.getByRole("heading",{name: "ARGK Formed"})).toBeTruthy();
 });
 
-it("with no Guerrilla Available, names a map source per recruiting space (DEC-103)", () => {
+it("with no Guerrilla Available, names a map source per recruiting space (DEC-107)", () => {
   const onCommit = vi.fn();
   const view = windowView(["decline",{card: "DK-015",maxPlace: 4}]);
   const empty = {...view, forces: view.forces.map((f) => (f.piece === "guerrilla" ? {...f, available: 0} : f))};

@@ -147,7 +147,7 @@ describe("plansReducer (Faction panel and Event free action)", () => {
   });
 });
 
-describe("take fields (DEC-103)", () => {
+describe("take fields (DEC-107)", () => {
   const take = { key: "take:pkkBase", label: "Take from map", kind: "take" as const, piece: "pkkBase", options: ["kdp-zone", "hakkari"] };
 
   it("packs the source space and count into the take list", () => {

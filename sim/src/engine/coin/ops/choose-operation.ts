@@ -152,7 +152,7 @@ export function rallyAgitationPosition(ruleset: Ruleset, state: GameState, comma
 }
 
 /**
- * DEC-103: with an empty pool, a replacement Rally may take its piece from the map. One probe per
+ * DEC-107: with an empty pool, a replacement Rally may take its piece from the map. One probe per
  * source space, for `place` (a Guerrilla) and `base` (a PKK Base).
  */
 function rallyTakeProbes(ruleset: Ruleset, state: GameState, loc: string, option: string): ActionPart[] {

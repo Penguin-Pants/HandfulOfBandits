@@ -430,7 +430,7 @@ interface EffectSource {
   readonly assumptionRef: AssumptionRef | null;
 }
 
-/** One map source for a placement that Available cannot cover (DEC-103). `state` null: every face, in order. */
+/** One map source for a placement that Available cannot cover (DEC-107). `state` null: every face, in order. */
 export interface PieceSource {
   readonly space: SpaceId;
   readonly state: string | null;
@@ -446,7 +446,7 @@ export type Effect = EffectSource &
         readonly space: SpaceId;
         /** Null: the piece's default placement face (05 s7). */
         readonly state: string | null;
-        /** DEC-103: map pieces to take for the part of `count` that Available cannot cover, in order. */
+        /** DEC-107: map pieces to take for the part of `count` that Available cannot cover, in order. */
         readonly takeFrom?: readonly PieceSource[];
       }
     | {

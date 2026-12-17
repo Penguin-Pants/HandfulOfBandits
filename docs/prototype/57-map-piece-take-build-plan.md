@@ -1,8 +1,8 @@
-# 55 Map piece take build plan
+# 57 Map piece take build plan
 
 **Status** Phases 0 to 5 built. Print set rebuilt with `make print`.
 
-**Source** Designer decision DEC-103 of 2026-12-17.
+**Source** Designer decision DEC-107 of 2026-12-17.
 
 ## 1. Outcome
 
@@ -31,7 +31,7 @@ Worked example: the PKK has all 12 Bases on the map, 2 in Iraq. It Rallies with 
 
 | Phase | Scope | Check |
 | --- | --- | --- |
-| 0 | DEC-103, research 04 s2.1, `rules.yaml`, rules 1.4.2, 3.3.1, 5.1 and B.3 | Done |
+| 0 | DEC-107, research 04 s2.1, `rules.yaml`, rules 1.4.2, 3.3.1, 5.1 and B.3 | Done |
 | 1 | Core `takeFrom`, `ops/take.ts`, tests for Control, scores, posture and DEC-95 | `make check`, `make test` |
 | 2 | Rally, Train and Attack placements read `take`. Supply violations drop when a legal source exists | Handler tests |
 | 3 | Event placements: a question asks for the source space | Event tests |

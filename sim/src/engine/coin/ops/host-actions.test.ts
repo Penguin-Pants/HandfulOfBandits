@@ -138,9 +138,9 @@ it("ends a March when Host Pressure leaves no legal, affordable destination, kee
   expect(next.state.initiative.actedThisCard).toEqual(["pkk"]);
   expect(next.entries.some((e) => e.kind === "EffectSkipped" && e.data["reason"] === "noLegalReplacement" && e.ruleRef === "DEC-56")).toBe(true);
 });
-it("offers a replacement Rally that takes the KDP Guerrilla when none is Available (DEC-103)", () => {
+it("offers a replacement Rally that takes the KDP Guerrilla when none is Available (DEC-107)", () => {
   // Only PKK presence is a Base with an Active Guerrilla in KDP; no Guerrillas Available; Europe at the Ban cap.
-  // Before DEC-103 no location was legal and the Rally ended (DEC-54). Now place in a domestic space may take the KDP Guerrilla.
+  // Before DEC-107 no location was legal and the Rally ended (DEC-54). Now place in a domestic space may take the KDP Guerrilla.
   // The poor-Resources case in decisions-2026-11-19.test.ts still covers noLegalReplacement for Rally.
   let state = noGuerrillas(withRoll(setTrack(turnOf("pkk"), "posture.kdp", "tolerant"), 1));
   state = ruleset.spaces.reduce((s, x) => setPieces(s, x.id, "pkkBase", 0), state);

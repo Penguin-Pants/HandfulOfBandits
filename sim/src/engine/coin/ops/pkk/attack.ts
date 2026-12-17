@@ -54,10 +54,10 @@ export const attack: ActionHandler = {
       }
       if (removal(ruleset, part.perLocation[loc]?.["remove"]) === null) out.push(at(loc, "badRemove", `Remove 0 to ${String(param(ruleset, "attack.maxRemoval", "number"))} State pieces.`, ruleRef));
       if (Array.isArray(allowed) && !allowed.includes(loc)) out.push(at(loc, "eventConstraint", `The event allows Attack only in ${allowed.join(", ")}.`, "05 s5"));
-      // DEC-103: the bonus Guerrilla may come from the map when none is Available. It is used only on the bonus roll.
+      // DEC-107: the bonus Guerrilla may come from the map when none is Available. It is used only on the bonus roll.
       out.push(...takeViolations(ruleset, state, loc, part.perLocation[loc], [PIECE.guerrilla]));
     }
-    // DEC-103: the bonus roll is unknown at check time, so assume every drafted take happens. A later
+    // DEC-107: the bonus roll is unknown at check time, so assume every drafted take happens. A later
     // Attack or Ambush space that a take would leave without its Guerrillas refuses the plan.
     if (out.length === 0 && draftsTakes(part)) {
       const recheck = (board: typeof state, loc: string): Violation[] => [

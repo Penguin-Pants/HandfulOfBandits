@@ -109,7 +109,7 @@ export function rallySpaceViolations(ruleset: Ruleset, state: GameState, part: A
     // flip
     v("rallyFlipGuerrilla", "Flipping needs a Guerrilla here.");
   }
-  // DEC-103: pieces this option places may come from the map when none is Available.
+  // DEC-107: pieces this option places may come from the map when none is Available.
   const placed = [...(choice === "place" || (extra ?? 0) > 0 ? [PIECE.guerrilla] : []), ...(choice === "base" ? [PIECE.pkkBase] : [])];
   out.push(...takeViolations(ruleset, state, loc, part.perLocation[loc], placed));
   return out;
@@ -126,14 +126,14 @@ export function rallyDemand(ruleset: Ruleset, state: GameState, part: ActionPart
 export const NO_BASE_AVAILABLE = "No PKK Base is Available.";
 export const NO_GUERRILLA_AVAILABLE = "No Guerrilla is Available.";
 
-/** The Base pool is short when the `base` choices need more Bases than are Available plus `fromMap` (DEC-103). */
+/** The Base pool is short when the `base` choices need more Bases than are Available plus `fromMap` (DEC-107). */
 export function baseShort(state: GameState, basing: number, fromMap = 0): boolean {
   return basing > (state.pools[PIECE.pkkBase]?.available ?? 0) + fromMap;
 }
 
 /**
  * The Guerrilla pool is short when Guerrillas are needed, none is Available, no `base` returns any
- * (decision 13) and none can come from the map (`fromMap`, DEC-103).
+ * (decision 13) and none can come from the map (`fromMap`, DEC-107).
  */
 export function guerrillaShort(state: GameState, placing: number, basing: number, fromMap = 0): boolean {
   return placing > 0 && (state.pools[PIECE.guerrilla]?.available ?? 0) === 0 && basing === 0 && fromMap === 0;
@@ -185,7 +185,7 @@ export const rally: ActionHandler = {
       basing += d.bases;
     }
     out.push(...supplyViolations(state, part, placing, basing));
-    // DEC-103: with drafted takes, each later space is checked again on the board earlier takes leave.
+    // DEC-107: with drafted takes, each later space is checked again on the board earlier takes leave.
     if (out.length === 0 && draftsTakes(part)) out.push(...takeRun(ruleset, state, part, (board, loc) => rallySpaceViolations(ruleset, board, part, loc), (ctx, loc) => { placeAll(ctx, { locations: [loc], perLocation: part.perLocation }, { ...options, free: true }); }).violations);
     const agits = agitations(options);
     if (agits.length > modifierLimit(state, MOD.extraAgitate, "maxSpaces", 1) || new Set(agits.map(a => a.space)).size !== agits.length || options.subActions.length > agits.length) out.push(at(null, "rallySubAction", "Choose different Agitate spaces within the current limit.", ruleRef));
@@ -212,7 +212,7 @@ function placeAll(ctx: Exec, part: ActionPart, options: ActionOptions): void {
         adjustEurope(ctx, param(ctx.ruleset, "rally.europeGain", "number"), ruleRef);
         continue;
       }
-      // DEC-103: the shortfall of an empty pool comes from the drafted map sources.
+      // DEC-107: the shortfall of an empty pool comes from the drafted map sources.
       const takes = readTakes(part.perLocation[loc]) ?? [];
       let guerrillaSources = sourcesFor(takes, PIECE.guerrilla);
       const place = (n: number): void => {

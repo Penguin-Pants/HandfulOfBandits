@@ -73,7 +73,7 @@ describe("Decision 18 (m-17) as revised by DEC-95: every selected location must 
   it("Host Pressure replan counts only replacements that change something, Agitation included (DEC-54)", () => {
     // Host Pressure closes the KDP Zone. Nothing is Available and Europe is capped, so a flip of
     // Underground-only Guerrillas changes nothing; a flip plus Agitation in Sirnak (PKK Base) does.
-    // DEC-103: place may take a Guerrilla from the map for 1 Resource, so with 3 Resources a replacement
+    // DEC-107: place may take a Guerrilla from the map for 1 Resource, so with 3 Resources a replacement
     // now exists too. The no-replacement Rally case is in bot-review.test.ts (no open Rally space).
     const board = (pkk: number): GameState => {
       const s = setTrack(setTrack(setPieces(turnOf("pkk"), "kdp-zone", "guerrilla", 1, "active"), "posture.kdp", "tolerant"), "europe", 5);
@@ -81,7 +81,7 @@ describe("Decision 18 (m-17) as revised by DEC-95: every selected location must 
     };
     const rally = op("pkk", "opSa", { op: "pkk.rally", locations: ["kdp-zone"], perLocation: { "kdp-zone": { option: "flip" } }, sa: { action: "pkk.host-pressure", locations: ["kdp-zone"], perLocation: {}, timing: "before" } });
     // 3 Resources: Host Pressure costs 2, so 1 is left. Flip plus Agitation (2) is unaffordable and a flip alone
-    // changes nothing, but place with a map take (1) is legal (DEC-103): the decision opens.
+    // changes nothing, but place with a map take (1) is legal (DEC-107): the decision opens.
     const poor = play(withRoll(board(3), 1), rally);
     expect(poor.state.tracks["posture.kdp"]).toBe("restricted");
     expect([poor.state.pending?.resume?.kind, poor.entries.some((e) => e.data["reason"] === "noLegalReplacement")]).toEqual(["operation", false]);

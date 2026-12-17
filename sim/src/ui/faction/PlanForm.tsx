@@ -66,7 +66,7 @@ export function Fields({ fields, values, onChange, at, loc, rally }: { readonly 
 }
 
 /**
- * DEC-103 source picker: map spaces to take pieces of one type from, each with a count, never this space.
+ * DEC-107 source picker: map spaces to take pieces of one type from, each with a count, never this space.
  * Open at once when none is Available; otherwise behind a "Take from map" button, for a draft that needs more.
  */
 function TakeField({ field, value, open, loc, name, onChange }: { readonly field: FormField; readonly value: string; readonly open: boolean; readonly loc?: string | undefined; readonly name: (label: string) => string; readonly onChange: (key: string, value: string) => void }) {
@@ -78,7 +78,7 @@ function TakeField({ field, value, open, loc, name, onChange }: { readonly field
 }
 
 /**
- * Source spaces to take pieces from, each a toggle with its own count (DEC-103). `value` is the
+ * Source spaces to take pieces from, each a toggle with its own count (DEC-107). `value` is the
  * `space=count` list of `readTakeValue`. The Operation form and the ARGK Formed panel share it.
  */
 export function TakeSources({ label, name, options, value, onChange }: { readonly label: string; readonly name: string; readonly options: readonly string[]; readonly value: string; readonly onChange: (value: string) => void }) {

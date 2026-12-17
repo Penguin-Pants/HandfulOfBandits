@@ -21,9 +21,9 @@ export interface FormField {
   readonly notAt?: readonly string[];
   /** The blank value is the per-space limit the server reports (plan 48 R10, R11). */
   readonly blankIsMax?: boolean;
-  /** `take` fields: the piece type to take from the map (DEC-103). `options` lists the spaces that hold it. */
+  /** `take` fields: the piece type to take from the map (DEC-107). `options` lists the spaces that hold it. */
   readonly piece?: string;
-  /** `take` fields: how many of `piece` are Available now. The UI opens the field when none is (DEC-103). */
+  /** `take` fields: how many of `piece` are Available now. The UI opens the field when none is (DEC-107). */
   readonly available?: number;
 }
 
@@ -67,7 +67,7 @@ export const actionForms: readonly ActionForm[] = [
   { id: "pkk.strike-collaborators", label: "Strike Collaborators", cost: "1 per space", summary: "Needs Law 3175. In up to 2 spaces with an Underground Guerrilla and a Village Guard: remove up to 2 Guards in total, and in each space flip 1 Guerrilla Active and place PKK Harm. Europe -1. Warning: the PKK Harm marker blocks Agitation shifts in that space until the PKK pays 2 to remove it (06 s5.3, 07 s1.3).", subAction: null, fields: [{ key: "guards", label: "Guards", kind: "number", default: "1" }], timing: "before" },
 ];
 
-/** Piece types each placing action may take from the map (DEC-103). */
+/** Piece types each placing action may take from the map (DEC-107). */
 const PLACES: Readonly<Record<string, readonly string[]>> = {
   "pkk.rally": [PIECE.guerrilla, PIECE.pkkBase],
   "state.train": [PIECE.troops, PIECE.police, PIECE.stateBase],
@@ -75,7 +75,7 @@ const PLACES: Readonly<Record<string, readonly string[]>> = {
 };
 
 /**
- * DEC-103: one `take` field per placed type with a map source. A draft may need more than is
+ * DEC-107: one `take` field per placed type with a map source. A draft may need more than is
  * Available, so the field is offered at any supply, with the Available count. The UI hides the target
  * space from the options; the server judges the draft.
  */

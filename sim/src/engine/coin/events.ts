@@ -64,7 +64,7 @@ function countOf(run: EventRun, cursor: Cursor, spec: CountSpec, what: string, a
 }
 
 /**
- * DEC-103: for each piece an Event cannot place from Available, the executing faction may name one
+ * DEC-107: for each piece an Event cannot place from Available, the executing faction may name one
  * map space to take it from. An empty answer ends the takes; the Event then places what it can (rule 5.1).
  */
 function eventTakes(run: EventRun, cursor: Cursor, piece: string, n: number, target: string): PieceSource[] {

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// DEC-103 source picker: map spaces to take from, never the target, several sources with a count each.
+// DEC-107 source picker: map spaces to take from, never the target, several sources with a count each.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Fields } from "./PlanForm.tsx";
@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 const take = { key: "take:pkkBase", label: "Take from map", kind: "take" as const, piece: "pkkBase", options: ["kdp-zone", "puk-zone", "hakkari"], available: 0 };
 
-describe("take field (DEC-103)", () => {
+describe("take field (DEC-107)", () => {
   it("with none Available, lists sources other than the target and adds a pressed one with count 1", () => {
     const onChange = vi.fn();
     render(<Fields fields={[take]} values={{}} onChange={onChange} at="Hakkari" loc="hakkari" />);

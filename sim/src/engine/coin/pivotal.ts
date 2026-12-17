@@ -57,7 +57,7 @@ export function openPivotal(ctx: Exec): void {
 /** ARGK Formed (DK-015): place up to the limit at PKK Bases, flip at every Base (DEC-55), Resources. */
 function argk(ctx: Exec, c: AnyCommand): void {
   const ref = `${ruleRef}; ${ARGK}`;
-  // DEC-103: `take` per target space names map sources for Guerrillas that Available cannot cover.
+  // DEC-107: `take` per target space names map sources for Guerrillas that Available cannot cover.
   const take = asObject(c["take"]) ?? {};
   for (const [id, n] of Object.entries(asObject(c["placements"]) ?? {})) if (Number(n) > 0) ctx.apply({type: "placePieces", piece: PIECE.guerrilla, state: FACE.underground, count: Number(n), space: id, takeFrom: sourcesFor(readTakes({take: take[id] ?? []}) ?? [], PIECE.guerrilla), ruleRef: ref, assumptionRef: null});
   for (const s of ctx.ruleset.spaces) if (count(ctx.state, s.id, PIECE.pkkBase) > 0) ctx.apply({type: "setPieceState", piece: PIECE.guerrilla, space: s.id, from: FACE.active, to: FACE.underground, count: "all", ruleRef: ref, assumptionRef: null});
@@ -101,7 +101,7 @@ export const playPivotalHandler: CommandHandler = {
     if (card === ARGK) {
       const placements = asObject(c["placements"]);
       if (placements === null || Object.entries(placements).some(([id, n]) => typeof n !== "number" || !Number.isSafeInteger(n) || n < 0 || count(s, id, PIECE.pkkBase) === 0) || Object.values(placements).reduce<number>((n, v) => n + Number(v), 0) > param(r, "argk.maxPlace", "number")) return [{code: "pivotalPlacements", message: "Allocate up to the ARGK limit among spaces with PKK Bases.", ruleRef, location: null}];
-      // DEC-103: map takes, checked as written and on a dry run of the placements.
+      // DEC-107: map takes, checked as written and on a dry run of the placements.
       const take = asObject(c["take"]) ?? {};
       const part = {locations: Object.keys(take), perLocation: Object.fromEntries(Object.entries(take).map(([id, list]) => [id, {take: list}]))};
       const refusedTakes = part.locations.flatMap((id) => takeViolations(r, s, id, part.perLocation[id], placements[id] === undefined ? [] : [PIECE.guerrilla]));

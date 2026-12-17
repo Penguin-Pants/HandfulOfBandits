@@ -88,7 +88,7 @@ it("offers every receptionTarget city of the loaded map for Village Clearance, n
   expect(options(fewer)).toEqual(["batman-city", "diyarbakir-city", "western-cities"]);
 });
 
-describe("take fields (DEC-103)", () => {
+describe("take fields (DEC-107)", () => {
   const empty = (piece: string) => { const s = turnOf("pkk"); return { ...s, pools: { ...s.pools, [piece]: { ...s.pools[piece], outOfPlay: s.pools[piece]?.outOfPlay ?? 0, available: 0 } } }; };
 
   it("adds a take field per placed type with a map source, with the Available count", () => {

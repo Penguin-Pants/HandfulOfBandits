@@ -38,7 +38,7 @@ function civic(options: ActionOptions): { space: string; spend: CivicSpend | nul
 }
 
 /**
- * One Train space's own checks on `state` (06 s2.1; DEC-103). `add` collects the pieces the option places.
+ * One Train space's own checks on `state` (06 s2.1; DEC-107). `add` collects the pieces the option places.
  * `check` and the take dry run share it, so a later space is checked again on the board earlier takes leave.
  */
 function trainSpaceViolations(ruleset: Ruleset, state: GameState, part: ActionPart, loc: string, add: (piece: string, n: number) => void = () => undefined): Violation[] {
@@ -76,7 +76,7 @@ function trainSpaceViolations(ruleset: Ruleset, state: GameState, part: ActionPa
     if (count(state, loc, PIECE.stateBase) >= param(ruleset, "train.baseLimit", "number")) v("trainBaseLimit", "The space has too many State Bases.");
     add(PIECE.stateBase, 1);
   }
-  // DEC-103: pieces this option places may come from the map when none is Available.
+  // DEC-107: pieces this option places may come from the map when none is Available.
   const placed = choice.option === "place" ? [PIECE.troops, PIECE.police] : choice.option === "guards" ? [PIECE.guards] : [PIECE.stateBase];
   out.push(...takeViolations(ruleset, state, loc, part.perLocation[loc], placed));
 
@@ -104,7 +104,7 @@ export const train: ActionHandler = {
     // already fail is not simulated: its primitives could meet an unknown space.
     let placed = createExec(ruleset, state, true);
     if (out.length === 0 && draftsTakes(part)) {
-      // DEC-103: with drafted takes, each later space is checked again on the board earlier takes leave.
+      // DEC-107: with drafted takes, each later space is checked again on the board earlier takes leave.
       const result = takeRun(ruleset, state, part, (board, loc) => trainSpaceViolations(ruleset, board, part, loc), (ctx, loc) => { placeAll(ctx, { locations: [loc], perLocation: part.perLocation }, { ...options, free: true }); });
       placed = result.run;
       out.push(...result.violations);

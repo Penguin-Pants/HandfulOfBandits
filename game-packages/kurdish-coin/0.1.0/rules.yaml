@@ -750,7 +750,7 @@
   file: 04-pieces-tracks-markers.md
   heading: Piece rules
   text: |-
-    1. Pieces enter play from Available only, unless an event says otherwise (CT 1.4.1). If a needed type is not Available, the owner may take a piece of that type from a map space, except Village Guards. Pieces in external boxes may be taken (DEC-103, designer decision 2026-12-17). The source space differs from the target space of the placement.
+    1. Pieces enter play from Available only, unless an event says otherwise (CT 1.4.1). If a needed type is not Available, the owner may take a piece of that type from a map space, except Village Guards. Pieces in external boxes may be taken (DEC-107, designer decision 2026-12-17). The source space differs from the target space of the placement.
     2. New Guerrillas are always placed Underground (CT 1.4.3). Underground Guerrillas cannot be removed by Assault (06, section 2.4).
     3. A removed piece returns to its owner's Available box. There is no Casualties box [tune]. CT uses Casualties (CT 6.5); this design drops it to cut moving parts.
     4. Village Guards start the campaign Out of Play. The Law 3175 event moves all 16 to Available [E-0004; E-0005]. Before that event, no rule or card may place a Guard (DD-08.1).

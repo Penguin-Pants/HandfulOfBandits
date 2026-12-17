@@ -4,7 +4,7 @@ import { controlOf } from "../src/engine/coin/ops/common.ts";
 import { mapSupply, remainingSources, takeSources } from "../src/engine/coin/ops/take.ts";
 import { codes, inCampaign, op, pieces, play, ruleset, setPieces, turnOf, withCard, withRoll } from "./board.ts";
 
-// DEC-103 (rules 1.4.2): with none Available, the owner takes a piece of the needed type from a map space.
+// DEC-107 (rules 1.4.2): with none Available, the owner takes a piece of the needed type from a map space.
 const pool = (state: GameState, piece: string, available: number): GameState => ({ ...state, pools: { ...state.pools, [piece]: { ...state.pools[piece], outOfPlay: state.pools[piece]?.outOfPlay ?? 0, available } } });
 const bare = (state: GameState, piece: string): GameState => ({ ...state, spaces: Object.fromEntries(Object.entries(state.spaces).map(([id, sp]) => [id, { ...sp, pieces: { ...sp.pieces, [piece]: {} } }])) });
 const rally = (perLocation: Record<string, unknown>): ReturnType<typeof op> => op("pkk", "opOnly", { op: "pkk.rally", locations: Object.keys(perLocation), perLocation });
@@ -13,7 +13,7 @@ const train = (perLocation: Record<string, unknown>): ReturnType<typeof op> => o
 // No PKK Base Available; the only map Base sits in the KDP Zone (an external box). Hakkari holds 2 Guerrillas.
 const pkk = pool(setPieces(setPieces(bare(turnOf("pkk"), "pkkBase"), "kdp-zone", "pkkBase", 1), "hakkari", "guerrilla", 2), "pkkBase", 0);
 
-describe("Rally takes from the map (DEC-103)", () => {
+describe("Rally takes from the map (DEC-107)", () => {
   it("designer example: a Base comes from an Iraq box to a Turkish space", () => {
     const { state } = play(pkk, rally({ hakkari: { option: "base", take: [{ piece: "pkkBase", space: "kdp-zone" }] } }));
     expect(pieces(state, "hakkari", "pkkBase")).toEqual({ default: 1 });
@@ -65,7 +65,7 @@ describe("Rally takes from the map (DEC-103)", () => {
   });
 });
 
-describe("Train takes from the map (DEC-103)", () => {
+describe("Train takes from the map (DEC-107)", () => {
   const state0 = turnOf("state");
 
   it("takes Troops from another space and updates Control in the source", () => {
@@ -85,7 +85,7 @@ describe("Train takes from the map (DEC-103)", () => {
   });
 });
 
-describe("Attack bonus takes from the map (DEC-103)", () => {
+describe("Attack bonus takes from the map (DEC-107)", () => {
   it("a bonus roll with no Guerrilla Available takes one from the drafted source", () => {
     const board = withRoll(pool(turnOf("pkk"), "guerrilla", 0), 1);
     const before = pieces(board, "mardin", "guerrilla")["underground"] ?? 0;
@@ -95,7 +95,7 @@ describe("Attack bonus takes from the map (DEC-103)", () => {
   });
 });
 
-describe("Event placement takes from the map (DEC-103)", () => {
+describe("Event placement takes from the map (DEC-107)", () => {
   const event = (answers: unknown[]): ReturnType<typeof op> => ({ type: "ChooseEvent", faction: "pkk", side: "shaded", answers });
   const board = withCard(pool(setPieces(turnOf("pkk"), "siirt", "guerrilla", 0), "guerrilla", 0), "DK-001");
 
@@ -114,7 +114,7 @@ describe("Event placement takes from the map (DEC-103)", () => {
   });
 });
 
-describe("remainingSources (DEC-103)", () => {
+describe("remainingSources (DEC-107)", () => {
   it("subtracts what a placement took, so a second placement never takes more than drafted", () => {
     const taken = [{ kind: "EffectApplied" as const, stateSeq: 0, ruleRef: null, assumptionRef: null, data: { effect: "movePieces", taken: true, from: "mardin", to: "hakkari", count: 2 } }];
     expect(remainingSources([{ space: "mardin", state: null, count: 3 }, { space: "sirnak", state: null, count: 1 }], taken)).toEqual([{ space: "mardin", state: null, count: 1 }, { space: "sirnak", state: null, count: 1 }]);
@@ -122,7 +122,7 @@ describe("remainingSources (DEC-103)", () => {
   });
 });
 
-describe("ARGK Formed takes from the map (DEC-103)", () => {
+describe("ARGK Formed takes from the map (DEC-107)", () => {
   it("places recruits from a named map space when no Guerrilla is Available", () => {
     // A Pivotal window for ARGK Formed (C2), as in coverage-c3.test.ts, with no Guerrilla Available.
     const base = inCampaign(ruleset, turnOf("state"), "C2");
@@ -139,7 +139,7 @@ describe("ARGK Formed takes from the map (DEC-103)", () => {
   });
 });
 
-describe("Attack takes and later Attack spaces (DEC-103)", () => {
+describe("Attack takes and later Attack spaces (DEC-107)", () => {
   // No Guerrilla Available. Mardin holds 1 Underground Guerrilla and a Police. A bonus take from Mardin
   // could leave Mardin's own Attack, or its Ambush, with no Guerrilla, so the plan is refused (worst case).
   const board = pool(setPieces(setPieces(setPieces(turnOf("pkk"), "mardin", "guerrilla", 1), "mardin", "guerrilla", 0, "active"), "mardin", "police", 1), "guerrilla", 0);

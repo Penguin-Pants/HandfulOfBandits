@@ -117,7 +117,7 @@ export function shown(fields: readonly FormField[], f: FormField, values: Values
 }
 
 /**
- * A `take` field's value (DEC-103): source spaces with a count each, as `space=count` joined by commas.
+ * A `take` field's value (DEC-107): source spaces with a count each, as `space=count` joined by commas.
  * One placement may draw its shortfall from several spaces.
  */
 export function readTakeValue(value: string | undefined): [string, number][] {
@@ -145,7 +145,7 @@ export function perLocation(fields: readonly FormField[], values: Values, moves:
     const v = values[f.key] ?? f.default;
     if (v === undefined || v === "") continue;
     if (f.kind === "take") {
-      // DEC-103: each source space and its count, packed into the `take` list. Never the target.
+      // DEC-107: each source space and its count, packed into the `take` list. Never the target.
       const piece = f.piece;
       if (piece === undefined) continue;
       const entries = readTakeValue(v).filter(([space]) => space !== loc).map(([space, count]) => ({ piece, space, count }));

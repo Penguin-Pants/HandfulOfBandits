@@ -160,7 +160,7 @@ export function rallyOptions(ruleset: Ruleset, original: GameState, command: Any
     let basing = 0;
     for (const l of part.locations) {
       if (rallyDemand(ruleset, board, part, l).bases === 0) continue;
-      // DEC-103: an empty pool stays open while the map holds a piece to take; Commit judges the draft.
+      // DEC-107: an empty pool stays open while the map holds a piece to take; Commit judges the draft.
       if (baseShort(board, basing + 1, mapSupply(ruleset, board, PIECE.pkkBase, l))) {
         if (l === target) return grey(NO_BASE_AVAILABLE);
         part = only(part, part.locations.filter((x) => x !== l));

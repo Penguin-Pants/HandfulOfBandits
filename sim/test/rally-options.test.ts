@@ -27,7 +27,7 @@ const mod = (state: GameState, id: string, params: Record<string, number>): Game
 
 const start = turnOf("pkk");
 // Şırnak: Pop 1, 1 PKK Base, 1 Underground Guerrilla.
-// DEC-103: an empty pool greys an option only when the map holds no piece to take. `bare` clears a piece type from the map.
+// DEC-107: an empty pool greys an option only when the map holds no piece to take. `bare` clears a piece type from the map.
 const bare = (state: GameState, piece: string, keep: readonly string[] = []): GameState => ({ ...state, spaces: Object.fromEntries(Object.entries(state.spaces).map(([id, sp]) => [id, keep.includes(id) ? sp : { ...sp, pieces: { ...sp.pieces, [piece]: {} } }])) });
 const lone = guerrillas(start, "sirnak", 1);
 
@@ -234,7 +234,7 @@ describe("Rally options: supply per pool (step 5a)", () => {
     expect(flag(r, "elazig", "base")).toEqual(legal);
   });
 
-  it("no Base and no Guerrilla Available: the Base pass drops A; place in B may take A's Guerrillas (DEC-103); B's flip stays legal", () => {
+  it("no Base and no Guerrilla Available: the Base pass drops A; place in B may take A's Guerrillas (DEC-107); B's flip stays legal", () => {
     const board = bare(bare(pool(pool(guerrillas(guerrillas(start, "mardin", 2), "elazig", 0, 1), "pkkBase", 0), "guerrilla", 0), "pkkBase"), "guerrilla", ["mardin", "elazig"]);
     const r = query(board, rally({ mardin: { option: "base" }, elazig: { option: "flip" } }));
     expect(flag(r, "mardin", "base")).toMatchObject({ legal: false, reason: NO_BASE });
@@ -243,7 +243,7 @@ describe("Rally options: supply per pool (step 5a)", () => {
   });
 });
 
-describe("Rally options: map take (DEC-103)", () => {
+describe("Rally options: map take (DEC-107)", () => {
   it("no PKK Base Available but one on the map: base stays open for Commit to judge", () => {
     const board = pool(guerrillas(start, "mardin", 2), "pkkBase", 0);
     const r = query(board, rally({ mardin: { option: "base" } }));
