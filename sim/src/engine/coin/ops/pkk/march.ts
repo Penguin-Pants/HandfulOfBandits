@@ -7,7 +7,7 @@ import { param } from "../../../core/params.ts";
 import type { GameState, Ruleset, Violation } from "../../../core/types.ts";
 import { at, type ActionHandler } from "../action.ts";
 import { adjacent, count, hasTag, pay, space } from "../common.ts";
-import { entryToBox, statePieces } from "../common-pkk.ts";
+import { entryToBox, guerrillaStacking, statePieces } from "../common-pkk.ts";
 import { FACE, FACTION, PIECE, SYRIA_BOX, TAG } from "../ids.ts";
 import { asMoves } from "../plan.ts";
 
@@ -62,7 +62,7 @@ export const march: ActionHandler = {
     for (const dest of part.locations) {
       const v = (code: string, message: string): void => { out.push(at(dest, code, message, ruleRef)); };
       if (space(ruleset, dest) === undefined || hasTag(ruleset, dest, TAG.noLandLinks) || hasTag(ruleset, dest, TAG.noPieces) || hasTag(ruleset, dest, TAG.eventsOnly)) {
-        v("marchWhere", "No March into Western Cities, Europe or Iran (03 s4.2, s3).");
+        v("marchWhere", "No March into Western Cities, Europe or an Events-only box (03 s4.2, s3).");
         continue;
       }
       if (entryToBox(ruleset, state, dest) === "closed") v("marchHost", "The host posture closes this box to March (07 s5.1).");
@@ -75,6 +75,9 @@ export const march: ActionHandler = {
         if (!adjacent(ruleset, m.from, dest)) v("marchAdjacent", `Guerrillas move one step only: ${m.from} is not adjacent.`);
         if (m.face !== null && m.face !== FACE.underground && m.face !== FACE.active) v("badMoves", `Unknown face "${m.face}".`);
       }
+      // Doc 56 IR-16 (DEC-105): Guerrillas already there plus the arriving groups stay within the limit.
+      const stacking = guerrillaStacking(ruleset, state, dest, list.reduce((n, m) => n + m.count, 0));
+      if (stacking !== null) v("stackingLimit", stacking);
     }
     if (out.length > 0) return out;
     for (const s of reserveGroups(state, part).short) {

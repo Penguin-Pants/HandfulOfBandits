@@ -29,9 +29,16 @@ function costOf(ruleset: Ruleset, state: GameState, loc: string): number {
 
 /**
  * Guerrillas `place` may put in a space (06 s4.1; DEC-96): 1 with no PKK Base. With a Base, Pop
- * (external box: rally.externalPop) + PKK Bases; a Mountain subtracts Rivals, minimum 1.
+ * (external box: rally.externalPop) + PKK Bases; a Mountain subtracts Rivals, minimum 1. Never more
+ * than the Guerrilla stacking room (Iran: doc 56 IR-16, DEC-105).
  */
 export function rallyPlaceLimit(ruleset: Ruleset, state: GameState, loc: string): number {
+  const limit = baseLimit(ruleset, state, loc);
+  // An unknown location is refused elsewhere (rallyWhere); the options query must not throw on it.
+  return space(ruleset, loc) === undefined ? limit : Math.min(limit, stackingRoom(ruleset, state, loc, PIECE.guerrilla));
+}
+
+function baseLimit(ruleset: Ruleset, state: GameState, loc: string): number {
   const bases = count(state, loc, PIECE.pkkBase);
   if (bases === 0) return 1;
   const s = space(ruleset, loc);
@@ -49,6 +56,7 @@ function placeCount(ruleset: Ruleset, state: GameState, part: ActionPart, loc: s
 
 /** The one message for a `place` count outside 1 to the limit (DEC-96). */
 function placeCountMessage(limit: number): string {
+  if (limit < 1) return "No room for another Guerrilla here (stacking limit, 03 s5; doc 56 IR-16).";
   return `Place 1 to ${String(limit)} Guerrillas here (1 with no PKK Base; with a Base, Pop + PKK Bases).`;
 }
 

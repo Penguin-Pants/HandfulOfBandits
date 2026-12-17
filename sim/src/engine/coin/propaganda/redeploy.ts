@@ -4,7 +4,7 @@ import { param } from "../../core/params.ts";
 import { control } from "../derive.ts";
 import { adjacent, count, hasTag, pay, resources, space } from "../ops/common.ts";
 import { TAG } from "../ops/ids.ts";
-import { entryToBox } from "../ops/common-pkk.ts";
+import { entryToBox, guerrillaStacking } from "../ops/common-pkk.ts";
 import { asMoves } from "../ops/plan.ts";
 import type { PropagandaPhase } from "./phase.ts";
 import { violation } from "./phase.ts";
@@ -20,6 +20,9 @@ function plan(ruleset: Ruleset, state: GameState, choice: JsonObject | null): {e
   const remaining = new Map<string, number>();
   const departures = new Map<string, number>();
   const restricted = new Set<string>();
+  // Doc 56 IR-16: every route is read on the starting board and movePieces clips silently, so
+  // Guerrillas arriving at each destination are reserved over the whole plan.
+  const arriving = new Map<string, number>();
   for (const piece of pieces) {
     const list = asMoves(choice?.[piece]);
     if (list === null) { fail("badRedeploy", "Choose routes with an origin, destination and positive whole count."); continue; }
@@ -47,8 +50,13 @@ function plan(ruleset: Ruleset, state: GameState, choice: JsonObject | null): {e
         if (n > 0) effects.push({type: "movePieces", piece, from: m.from, to, count: n, state: face, toState: piece === "guerrilla" && entry === "restricted" ? "active" : null, ruleRef, assumptionRef: null});
       }
       if (left > 0) fail("redeploySupply", "Too many pieces leave an origin. Each piece can move once.");
+      if (piece === "guerrilla" && allowed) arriving.set(to, (arriving.get(to) ?? 0) + m.count - left);
       if (piece === "troops") departures.set(m.from, (departures.get(m.from) ?? 0) + m.count);
     }
+  }
+  for (const [to, n] of arriving) {
+    const stacking = guerrillaStacking(ruleset, state, to, n);
+    if (stacking !== null) fail("stackingLimit", stacking);
   }
   for (const box of ["kdp-zone", "puk-zone"]) if ((departures.get(box) ?? 0) < count(state, box, "troops")) fail("redeployRequired", "All Troops in the KDP and PUK Zones must redeploy.");
   const cost = restricted.size === 0 ? 0 : restricted.size * param(ruleset, "march.restrictedExtraCost", "number");
