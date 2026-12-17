@@ -23,10 +23,11 @@ spaces:
   - {id: syria-bekaa, name: Syria-Bekaa, kind: external, pop: 0, hasSupportScale: false, layout: {x: 1019, y: 1163}, source: "03 s3"}
   - {id: kdp-zone, name: KDP Zone, kind: external, terrain: mountain, pop: 0, hasSupportScale: false, layout: {x: 1698, y: 1103}, source: "03 s3; 06 s3.2 item 3"}
   - {id: puk-zone, name: PUK Zone, kind: external, terrain: mountain, pop: 0, hasSupportScale: false, layout: {x: 2150, y: 1188}, source: "03 s3; 06 s3.2 item 3"}
-  - {id: iran, name: Iran, kind: external, pop: 0, hasSupportScale: false, layout: {x: 2183, y: 523}, tags: [eventsOnly], confidence: "Evidence Low", source: "03 s3"}
+  - {id: iran, name: Iran, kind: external, pop: 0, hasSupportScale: false, layout: {x: 2183, y: 523}, confidence: "Evidence Moderate; doc 55", source: "03 s3; DEC-103"}
   - {id: europe, name: Europe, kind: external, pop: 0, hasSupportScale: false, layout: {x: 70, y: 200}, tags: [noPieces], source: "03 s3; 04 s3.6"}
-# 03 s4.1: 31 domestic land links (every shared border of the atlas, plus Van City to Hakkari by designer decision), 5 external links.
-# Iran links are events only and Europe is a track, so neither has a link. Host posture limits are rules (07 s5), not gates.
+# 03 s4.1: 31 domestic land links (every shared border of the atlas, plus Van City to Hakkari by designer decision), 8 external links.
+# Iran links to Hakkari, Van hinterland and Ağrı-Iğdır, never to the PUK Zone (DEC-103, DEC-106). Europe is a track, so it has no link.
+# Host posture limits are rules (07 s5), not gates.
 links:
   - {a: hakkari, b: sirnak, kind: land}
   - {a: hakkari, b: van-rural, kind: land}
@@ -64,6 +65,9 @@ links:
   - {a: kdp-zone, b: puk-zone, kind: external}
   - {a: mardin, b: syria-bekaa, kind: external}
   - {a: sanliurfa, b: syria-bekaa, kind: external}
+  - {a: iran, b: hakkari, kind: external}
+  - {a: iran, b: van-rural, kind: external}
+  - {a: iran, b: agri-igdir, kind: external}
 # 03 s5. Rule 5 for Troops in the KDP and PUK Zones (Cross-Border only) is a handler rule (06 s3.2).
 stacking:
   - {pieces: [stateBase], max: 2, spaceKind: domestic, source: "03 s5 item 1"}
@@ -75,4 +79,6 @@ stacking:
   - {pieces: [guards], max: 3, terrain: [mountain, plain], status: tune, source: "03 s5 item 4"}
   - {pieces: [guards], max: 0, terrain: [city], source: "03 s5 item 4; 03 s2.1"}
   - {pieces: [troops], max: 0, spaceKind: external, setupOnly: true, source: "rules 1.4.4: Troops enter KDP or PUK only through Cross-Border"}
-  - {pieces: [guerrilla, pkkBase], max: 0, spaces: [iran], setupOnly: true, source: "rules 1.3.3: Iran is Event-only"}
+  # DEC-105 (doc 56 IR-03): Iran holds at most 1 PKK Base and 4 Guerrillas, in setup and in play.
+  - {pieces: [pkkBase], max: 1, spaces: [iran], source: "03 s5; DEC-105"}
+  - {pieces: [guerrilla], max: 4, spaces: [iran], source: "03 s5; DEC-105"}
