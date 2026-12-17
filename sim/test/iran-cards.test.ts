@@ -1,7 +1,11 @@
 // Iran cards (doc 56 s2.3, IR-30 to IR-35; DEC-103 to DEC-106): one board check per Event side.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { parse } from "yaml";
 import type { GameState } from "../src/engine/core/types.ts";
 import { engine, pieces, play, ruleset, setPieces, setTrack, turnOf, withCard } from "./board.ts";
+import { kurdish } from "./kurdish-package.ts";
 
 type Side = "unshaded" | "shaded";
 const IRAN_CARDS = ["DK-110", "DK-111", "DK-112", "DK-113", "DK-115", "DK-116"];
@@ -37,6 +41,16 @@ describe("Iran card data (doc 56 s2.3, IR-30, IR-31)", () => {
       const card = ruleset.cards[id];
       expect(card?.deckEligible, id).toBe(true);
       expect(card?.mandatory, id).toBe(id === "DK-111");
+    }
+  });
+
+  it("IR-40: each source of an Iran card resolves to an entry of the audit reference list", () => {
+    const references = parse(readFileSync(join(process.cwd(), "..", "docs", "audit", "event-deck-audit", "references.yaml"), "utf8")) as { id: string; check: string }[];
+    const ids = new Set(references.map((r) => r.id));
+    for (const id of IRAN_CARDS) {
+      const sources = Object.values(kurdish.data.cards).flat().find((c) => c.id === id)?.sources ?? [];
+      expect(sources.length, id).toBeGreaterThan(0);
+      for (const source of sources) expect(ids.has(source), `${id} ${source}`).toBe(true);
     }
   });
 
