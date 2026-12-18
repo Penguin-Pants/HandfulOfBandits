@@ -1,0 +1,125 @@
+{
+ "schemaVersion": 1,
+ "id": "balance-iran-49-32",
+ "stage": "baseline",
+ "description": "Balance run on the active bot set (DEC-98) after the Iran change (doc 56 IR-63; doc 57 Phase 8) on the game rules 49/32: 16 pairings, the 50 evaluation seeds of balance-active-49-32 (800 games). Doc 58.",
+ "scenario": "full-campaign",
+ "package": {
+  "dir": "../../../game-packages/kurdish-coin/0.1.0",
+  "hash": "2f3f385ea7d5814bdad1353bf658756ec5015c236e053fa129be4514b39e0b58"
+ },
+ "expected": {
+  "thresholds": {
+   "state": 49,
+   "pkk": 32
+  },
+  "harmLimit": 6,
+  "engineFingerprint": "ca7732e3cc81536ff74a6448ba01cdd17a22120a5f70469e7c53ad2fbb17400c",
+  "playerFingerprint": "c14ff78c92be89f751e84fc32e667c550e6cdf7ea90cb1add9eb640aedcb9394"
+ },
+ "conditions": [
+  {
+   "id": "default",
+   "options": {}
+  }
+ ],
+ "matchups": [
+  {
+   "state": "S-CON@4",
+   "pkk": "P-SURV@4"
+  },
+  {
+   "state": "S-CON@4",
+   "pkk": "P-EXP@4"
+  },
+  {
+   "state": "S-CON@4",
+   "pkk": "P-ADAPT@4"
+  },
+  {
+   "state": "S-CON@4",
+   "pkk": "P-FLOW@2"
+  },
+  {
+   "state": "S-ADAPT@4",
+   "pkk": "P-SURV@4"
+  },
+  {
+   "state": "S-ADAPT@4",
+   "pkk": "P-EXP@4"
+  },
+  {
+   "state": "S-ADAPT@4",
+   "pkk": "P-ADAPT@4"
+  },
+  {
+   "state": "S-ADAPT@4",
+   "pkk": "P-FLOW@2"
+  },
+  {
+   "state": "S-MIL@4",
+   "pkk": "P-SURV@4"
+  },
+  {
+   "state": "S-MIL@4",
+   "pkk": "P-EXP@4"
+  },
+  {
+   "state": "S-MIL@4",
+   "pkk": "P-ADAPT@4"
+  },
+  {
+   "state": "S-MIL@4",
+   "pkk": "P-FLOW@2"
+  },
+  {
+   "state": "S-FLOW@2",
+   "pkk": "P-SURV@4"
+  },
+  {
+   "state": "S-FLOW@2",
+   "pkk": "P-EXP@4"
+  },
+  {
+   "state": "S-FLOW@2",
+   "pkk": "P-ADAPT@4"
+  },
+  {
+   "state": "S-FLOW@2",
+   "pkk": "P-FLOW@2"
+  }
+ ],
+ "seeds": {
+  "registry": "evaluation",
+  "blocks": [
+   {
+    "from": 1002600,
+    "count": 50
+   }
+  ]
+ },
+ "repeats": {
+  "perGame": 1,
+  "subset": 0
+ },
+ "limits": {
+  "commands": 4000,
+  "decisionMs": null,
+  "gameMs": 1800000
+ },
+ "concurrency": 4,
+ "analysis": {
+  "reportVersion": 1,
+  "bootstrap": {
+   "samples": 2000,
+   "seed": 1
+  },
+  "warnings": {
+   "cellWinPercent": 80,
+   "rosterAveragePercent": 60,
+   "marginGap": 10
+  },
+  "exclusions": []
+ },
+ "supersedes": null
+}
