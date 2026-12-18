@@ -487,6 +487,18 @@ describe("Iran candidates (doc 56 IR-60)", () => {
     expect(plans(set).filter((p) => ["pkk.extort", "pkk.host-pressure"].includes(p.sa?.action ?? "") && (p.sa?.locations ?? []).includes("iran"))).toEqual([]);
   });
 
+  it("offers a March into Iran that fits its last free Guerrilla slot (IR-16, PR 220 review)", () => {
+    let s = setPieces(camp(rich(turnOf("pkk"))), "iran", "guerrilla", 3);
+    s = setPieces(setPieces(setPieces(s, "hakkari", "guerrilla", 3), "van-rural", "guerrilla", 0), "agri-igdir", "guerrilla", 0);
+    const set = gen(withCard(s, "DK-014"), "card", "pkk", true);
+    allLegal(withCard(s, "DK-014"), set);
+    type Move = { count: number };
+    const arriving = plans(set).filter((p) => p.op === "pkk.march" && (p.locations ?? []).includes("iran"))
+      .map((p) => ((p as { perLocation?: Record<string, { moves: Move[] }> }).perLocation?.["iran"]?.moves ?? []).reduce((n, m) => n + m.count, 0));
+    expect(arriving.length).toBeGreaterThan(0);
+    expect(new Set(arriving)).toEqual(new Set([1]));
+  });
+
   it("never offers Diplomacy on Iran", () => {
     const s = withCard(camp(rich(turnOf("state"))), "DK-014");
     const set = gen(s, "card", "state", true);

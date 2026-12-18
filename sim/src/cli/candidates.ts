@@ -6,6 +6,7 @@
 import { canonicalHash, canonicalJson } from "../engine/core/canonical.ts";
 import { param } from "../engine/core/params.ts";
 import { neighbors } from "../engine/core/terms.ts";
+import { stackingRoom } from "../engine/core/effects/common.ts";
 import type { AnyCommand, FactionId, GameState, JsonObject, JsonValue, Question, Ruleset } from "../engine/core/types.ts";
 import type { Engine } from "../engine/index.ts";
 import { controlOf, count, isTerrain, markers, resources, terrainRate } from "../engine/coin/ops/common.ts";
@@ -315,10 +316,15 @@ function marchPlans(r: Ruleset, s: GameState, limited: boolean, wide: number): P
     const under = from.filter((f) => count(s, f, "guerrilla", "underground") > 0).map((f) => ({ from: f, count: count(s, f, "guerrilla", "underground"), face: "underground" }));
     const small = from.map((f) => ({ from: f, count: Math.min(2, count(s, f, "guerrilla")) }));
     const keep = from.filter((f) => count(s, f, "guerrilla") > 1).map((f) => ({ from: f, count: count(s, f, "guerrilla") - 1 }));
+    // A Guerrilla limit (Iran: 4, doc 56 IR-16): drop variants above the room and add one that fills it.
+    const room = stackingRoom(r, s, d, "guerrilla");
+    let left = room;
+    const fit = from.flatMap((f) => { const n = Math.min(left, count(s, f, "guerrilla")); left -= n; return n > 0 ? [{ from: f, count: n }] : []; });
+    const arriving = (m: JsonObject[]): number => m.reduce((n, x) => n + Number(x["count"]), 0);
     const seen = new Set<string>();
-    return [all, under, small, keep].filter((m) => {
+    return [all, under, small, keep, ...(Number.isFinite(room) ? [fit] : [])].filter((m) => {
       const key = canonicalJson(m);
-      if (m.length === 0 || seen.has(key)) return false;
+      if (m.length === 0 || seen.has(key) || arriving(m) > room) return false;
       seen.add(key);
       return true;
     });
