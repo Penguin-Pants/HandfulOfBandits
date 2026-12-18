@@ -50,6 +50,12 @@ it("rejects invalid batch requests before starting a game", () => {
   expect(() => runBatch(engine,ruleset,{games: 1,seed: -1,strategies: ["scripted","scripted"],swapSeats: false})).toThrow(/seed/);
   expect(() => runBatch(engine,ruleset,{games: 1,strategies: ["unknown","scripted"],swapSeats: false})).toThrow(/Unknown strategy/);
 });
+it("sanctuary Rallies Guerrillas in Iran when it is the only open box, never a Base (doc 56 IR-11, IR-61)", () => {
+  const base = turnOf("pkk");
+  const state = {...base,tracks: {...base.tracks,"posture.syria": "hostile","posture.kdp": "hostile","posture.puk": "hostile","posture.iran": "tolerant"}};
+  const plan = asObject(strategy("sanctuary")(engine,ruleset,state)["plan"]);
+  expect(plan).toMatchObject({op: "pkk.rally",locations: ["iran"],perLocation: {iran: {option: "place"}}});
+});
 it("sanctuary stacking falls back when host boxes close instead of treating Europe as a camp", () => {
   const base = turnOf("pkk");
   const state = {...base,tracks: {...base.tracks,"posture.syria": "hostile","posture.kdp": "hostile","posture.puk": "hostile"}};

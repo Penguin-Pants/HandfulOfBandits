@@ -354,6 +354,12 @@ describe("P-FLOW@2 Special Activities (doc 49 s6.5)", () => {
     expect(sheet.extort(sheet.s)?.locations).toEqual(["kdp-zone", "mardin"]); // Şanlıurfa has a Troop next door; Batman hinterland is past Resources 5
   });
 
+  it("Extort never picks Iran, even at Tolerant with 2 Underground Guerrillas (DEC-105, doc 56 IR-61)", () => {
+    const s = setTrack(setPieces(setPieces(base("C2", 3), "iran", "guerrilla", 2), "kdp-zone", "guerrilla", 2), "posture.iran", "tolerant");
+    const sheet = sheetFor(s);
+    expect(sheet.extort(sheet.s)?.locations).toEqual(["kdp-zone"]);
+  });
+
   it("Extort goes first and pays for the Operation when no Op + SA plan is affordable (DEC-16, doc 49 s13)", () => {
     const s = setPieces(base("C2", 0), "mardin", "guerrilla", 2);
     const sheet = sheetFor(s);

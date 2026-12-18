@@ -2,7 +2,7 @@
 import type { AnyCommand, GameState, JsonObject, Ruleset } from "../../engine/core/types.ts";
 import type { Engine } from "../../engine/index.ts";
 import { activeFaction, legalBoxes } from "../../engine/coin/sequence/ct.ts";
-import { HOST_OF } from "../../engine/coin/ops/ids.ts";
+import { HOST_OF, IRAN_BOX } from "../../engine/coin/ops/ids.ts";
 import { count, markers } from "../../engine/coin/ops/common.ts";
 import { neighbors } from "../../engine/core/terms.ts";
 import { param } from "../../engine/core/params.ts";
@@ -58,7 +58,7 @@ function proposals(r: Ruleset, s: GameState, faction: string, name: string): Any
     for (const loc of spaces) add("state.train",loc.id,{option: "place",police: 1},[{action: "civicAction",space: loc.id,params: {shifts: 1,coercion: markers(s,loc.id,"coercion"),reception: markers(s,loc.id,"reception")}}]);
   } else if (name === "sanctuary") {
     for (const loc of spaces.filter(x => Object.hasOwn(HOST_OF,x.id))) {
-      add("pkk.rally",loc.id,{option: "base"});
+      if (loc.id !== IRAN_BOX) add("pkk.rally",loc.id,{option: "base"}); // no Rally Base in Iran (doc 56 IR-11, DEC-105)
       add("pkk.rally",loc.id,{option: "place"});
     }
   } else if (name === "concealment") {

@@ -20,7 +20,8 @@ import { engine, inCampaign, play as playCommand, ruleset, setLevel, setMarkers,
 
 vi.setConfig({ testTimeout: 240_000 });
 
-const SEEDS = [1, 2, 3];
+// Seed 12 replaces 3: the Iran cards (doc 56) shift the deck, and seeds 3 to 11 no longer reach a search Sweep pick.
+const SEEDS = [1, 2, 12];
 const common: DecisionCommon = { id: "t", kind: "card", faction: "state" as const, player: "x", card: null, phase: "campaign", round: 0, firstEligible: null };
 const commonFor = (kind: DecisionKind): DecisionCommon => ({ ...common, kind });
 
