@@ -2,7 +2,7 @@
  "schemaVersion": 1,
  "id": "balance-iran-43-38",
  "stage": "baseline",
- "description": "Balance run on the active bot set (DEC-98) after the Iran change (doc 56) with the TEST VARIANT dd25-thresholds-43-38 (State 43, PKK 38; setup unchanged): 16 pairings, the same 50 evaluation seeds as balance-active-43-38 (800 games). Not the game rules. Doc 56 IR-63.",
+ "description": "Balance run on the active bot set (DEC-98) after the Iran change (doc 56) with the TEST VARIANT dd25-thresholds-43-38 (State 43, PKK 38; setup unchanged): 16 pairings, the first 25 of the 50 evaluation seeds of balance-active-43-38 (400 games; scope halved by the owner). Not the game rules. Doc 56 IR-63.",
  "scenario": "full-campaign",
  "package": {
   "dir": "../../../game-packages/kurdish-coin/0.1.0",
@@ -86,7 +86,7 @@
   "blocks": [
    {
     "from": 1002600,
-    "count": 50
+    "count": 25
    }
   ]
  },
