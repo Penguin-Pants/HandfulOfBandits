@@ -7,7 +7,7 @@ import { csvCell } from "../export/csv.ts";
 export interface BatchOptions {readonly games: number; readonly strategies: readonly [string,string]; readonly swapSeats: boolean; readonly seed?: number; readonly scenario?: string;}
 export interface BatchGame {readonly seed: number; readonly swapped: boolean; readonly stateStrategy: string; readonly pkkStrategy: string; readonly winner: string | null; readonly rounds: number;}
 export interface BatchReport {readonly games: readonly BatchGame[]; readonly csv: string; readonly summary: readonly string[];}
-const HEADERS = "game,seed,swapped,state_strategy,pkk_strategy,round,campaign,state_score,pkk_score,state_margin,pkk_margin,state_harm,pkk_harm,state_income,pkk_income,state_resources,pkk_resources,legitimacy,europe,emergency_rule,syria,kdp,puk,winner";
+const HEADERS = "game,seed,swapped,state_strategy,pkk_strategy,round,campaign,state_score,pkk_score,state_margin,pkk_margin,state_harm,pkk_harm,state_income,pkk_income,state_resources,pkk_resources,legitimacy,europe,emergency_rule,syria,kdp,puk,iran,winner";
 const object = (v: JsonValue | undefined): JsonObject => typeof v === "object" && v !== null && !Array.isArray(v) ? v as JsonObject : {};
 export function runBatch(engine: Engine, r: Ruleset, o: BatchOptions): BatchReport {
   if (!Number.isSafeInteger(o.games) || o.games < 1) throw new RangeError("games must be a positive safe integer");
@@ -38,7 +38,7 @@ export function runBatch(engine: Engine, r: Ruleset, o: BatchOptions): BatchRepo
     for (const m of metrics) {
       const columns: (JsonValue | undefined)[] = [i+1,seed,swapped,game.stateStrategy,game.pkkStrategy,m["round"],m["campaign"]];
       for (const key of ["scores","margins","harm","income","resources"]) columns.push(object(m[key])["state"],object(m[key])["pkk"]);
-      columns.push(m["legitimacy"],m["europe"],m["emergencyRule"],object(m["postures"])["syria"],object(m["postures"])["kdp"],object(m["postures"])["puk"],game.winner);
+      columns.push(m["legitimacy"],m["europe"],m["emergencyRule"],object(m["postures"])["syria"],object(m["postures"])["kdp"],object(m["postures"])["puk"],object(m["postures"])["iran"],game.winner);
       rows.push(columns.map(csvCell).join(","));
     }
   }

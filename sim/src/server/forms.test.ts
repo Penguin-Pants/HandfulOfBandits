@@ -36,8 +36,8 @@ describe("action summaries match the engine", () => {
   it("Coerce: a Coercion marker already there blocks the shift (coerce.ts)", () => {
     expect(summary("pkk.coerce")).toMatch(/already has a Coercion marker/);
   });
-  it("Extort: host boxes also pay (extort.ts)", () => {
-    expect(summary("pkk.extort")).toMatch(/external box whose host is Host or Tolerant/);
+  it("Extort: host boxes other than Iran also pay (extort.ts, DEC-105)", () => {
+    expect(summary("pkk.extort")).toMatch(/external box other than Iran whose host is Host or Tolerant/);
   });
   it("Train: Guards and a new Base need a Mountain or Plain space with State Control (train.ts)", () => {
     expect(summary("state.train")).toMatch(/Mountain or Plain space with State Control and Police, place up to 2 Village Guards/);

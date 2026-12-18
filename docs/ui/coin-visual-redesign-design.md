@@ -114,7 +114,7 @@ At 1366 x 768:
 3. The legacy printed draft `draft-map.svg` and the rulebook are not restyled.
 4. Browser checks ran on Linux Chromium only. Windows runs `make check` and `make test` in CI.
 5. Rendering speed was measured in headless Chromium only (software rendering, no GPU). See "Rendering speed".
-6. For a future map redesign: Adıyaman, Diyarbakır city and Iran are too small for 4 or more groups. Even one sprite per group does not fit, so they fall back to the grid and show a "+N" overflow. Adıyaman and Diyarbakır city cannot fit a 3 x 2 grid anywhere below their labels. Iran is events only, so it rarely holds pieces. Options: larger areas, a smaller sprite scale in small areas, or a stack placed beside the labels.
+6. For a future map redesign: Adıyaman, Diyarbakır city and Iran are too small for 4 or more groups. Even one sprite per group does not fit, so they fall back to the grid and show a "+N" overflow. Adıyaman and Diyarbakır city cannot fit a 3 x 2 grid anywhere below their labels. Iran holds at most 1 PKK Base and 4 Guerrillas (doc 56 IR-03), so at most 3 groups. Options: larger areas, a smaller sprite scale in small areas, or a stack placed beside the labels.
 
 ## Rendering speed
 
