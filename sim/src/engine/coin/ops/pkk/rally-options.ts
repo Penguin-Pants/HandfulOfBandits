@@ -9,9 +9,10 @@ import { BOX } from "../../sequence/ct.ts";
 import type { ActionHandler, ActionOptions, ActionPart } from "../action.ts";
 import { chooseOperationHandler, operationState, probeViolations, readPart, readSubActions } from "../choose-operation.ts";
 import { resources, space } from "../common.ts";
-import { EUROPE_SPACE } from "../ids.ts";
+import { EUROPE_SPACE, PIECE } from "../ids.ts";
 import { asObject, asString } from "../plan.ts";
 import { actionHandlers } from "../registry.ts";
+import { mapSupply } from "../take.ts";
 import { readAgitation } from "./agitation.ts";
 import { agitateViolations, baseShort, guerrillaShort, NO_BASE_AVAILABLE, NO_GUERRILLA_AVAILABLE, rally, RALLY_OPTIONS, rallyDemand, rallyPlaceLimit, rallyPlacement, rallySpaceViolations, type RallyOption } from "./rally.ts";
 
@@ -159,14 +160,15 @@ export function rallyOptions(ruleset: Ruleset, original: GameState, command: Any
     let basing = 0;
     for (const l of part.locations) {
       if (rallyDemand(ruleset, board, part, l).bases === 0) continue;
-      if (baseShort(board, basing + 1)) {
+      // DEC-107: an empty pool stays open while the map holds a piece to take; Commit judges the draft.
+      if (baseShort(board, basing + 1, mapSupply(ruleset, board, PIECE.pkkBase, l))) {
         if (l === target) return grey(NO_BASE_AVAILABLE);
         part = only(part, part.locations.filter((x) => x !== l));
       } else {
         basing += 1;
       }
     }
-    const short = (l: string): boolean => guerrillaShort(board, rallyDemand(ruleset, board, part, l).guerrillas, basing);
+    const short = (l: string): boolean => guerrillaShort(board, rallyDemand(ruleset, board, part, l).guerrillas, basing, mapSupply(ruleset, board, PIECE.guerrilla, l));
     if (short(target)) return grey(NO_GUERRILLA_AVAILABLE);
     part = only(part, part.locations.filter((l) => !short(l)));
     // Each pass of the loop drops other spaces that the whole probe still refuses (Agitation is checked after placement).

@@ -32,8 +32,6 @@ These differences are made explicit rather than silently resolved. For **current
 
 **Op Only locations.** Decided 2026-11-19 (replaces the 2026-11-12 decision): Op Only takes any number of locations, including one, for both factions (rule 2.3). A Limited Op takes exactly one location. The box chosen sets next-card order (2.4).
 
-**Reclaiming on-map pieces.** Research 04 §2.1 permits some owner-chosen removals to replenish an exhausted Available supply, excluding Guards and external pieces. Current Operation handlers require Available supply and do not offer this withdrawal mechanism. This edition does not invent a simulator withdrawal action.
-
 
 No general COIN-series rule should be imported to fill any of these differences without recording the change. These are implementation/research differences, not additional printed-game advantages.
 

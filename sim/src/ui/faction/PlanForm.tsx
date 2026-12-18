@@ -5,7 +5,7 @@ import type { BoardView, FormField, RallyOptionFlag, RallyOptionsResult, RallySp
 import { words } from "../common/names.ts";
 import { Stepper } from "../common/Stepper.tsx";
 import { Tip } from "../common/Tip.tsx";
-import { dragMode, shown, type PlanEvent, type PlanState, type Side, type Values } from "./plan.ts";
+import { dragMode, readTakeValue, shown, takeValue, type PlanEvent, type PlanState, type Side, type Values } from "./plan.ts";
 
 /**
  * Choice buttons for a fixed list of options; the pressed one is the value. A press on the pressed
@@ -52,6 +52,8 @@ export function Fields({ fields, values, onChange, at, loc, rally }: { readonly 
           ) : (
             <Stepper key={f.key} label={f.label} name={name(f.label)} value={values[f.key] ?? f.default ?? ""} onChange={(v) => { onChange(f.key, v); }} {...(f.blank === undefined ? {} : { blank: f.blank })} />
           )
+        ) : f.kind === "take" ? (
+          <TakeField key={f.key} field={f} value={values[f.key] ?? ""} open={values[`${f.key}:open`] === "1"} loc={loc} name={name} onChange={onChange} />
         ) : null,
       )}
       {lines.length > 0 && (
@@ -60,6 +62,42 @@ export function Fields({ fields, values, onChange, at, loc, rally }: { readonly 
         </span>
       )}
     </>
+  );
+}
+
+/**
+ * DEC-107 source picker: map spaces to take pieces of one type from, each with a count, never this space.
+ * Open at once when none is Available; otherwise behind a "Take from map" button, for a draft that needs more.
+ */
+function TakeField({ field, value, open, loc, name, onChange }: { readonly field: FormField; readonly value: string; readonly open: boolean; readonly loc?: string | undefined; readonly name: (label: string) => string; readonly onChange: (key: string, value: string) => void }) {
+  const what = words(field.piece ?? "");
+  if (!open && (field.available ?? 0) > 0 && readTakeValue(value).length === 0) {
+    return <button type="button" onClick={() => { onChange(`${field.key}:open`, "1"); }}>Take {what} from map</button>;
+  }
+  return <TakeSources label={`${field.label}: ${what}`} name={name(`Take ${what} from`)} options={(field.options ?? []).filter((o) => o !== loc)} value={value} onChange={(v) => { onChange(field.key, v); }} />;
+}
+
+/**
+ * Source spaces to take pieces from, each a toggle with its own count (DEC-107). `value` is the
+ * `space=count` list of `readTakeValue`. The Operation form and the ARGK Formed panel share it.
+ */
+export function TakeSources({ label, name, options, value, onChange }: { readonly label: string; readonly name: string; readonly options: readonly string[]; readonly value: string; readonly onChange: (value: string) => void }) {
+  const picked = readTakeValue(value);
+  const count = (space: string): number => picked.find(([s]) => s === space)?.[1] ?? 0;
+  const set = (space: string, n: number): void => {
+    const rest = picked.filter(([s]) => s !== space);
+    onChange(takeValue(n > 0 ? [...rest, [space, n]] : rest));
+  };
+  return (
+    <span className="take-field choice" role="group" aria-label={name}>
+      <span className="stepper-label">{label}</span>
+      {options.map((o) => (
+        <span key={o}>
+          <button type="button" aria-pressed={count(o) > 0} onClick={() => { set(o, count(o) > 0 ? 0 : 1); }}>{words(o)}</button>
+          {count(o) > 0 && <Stepper label="Pieces" name={`${name} ${words(o)} count`} value={String(count(o))} min={1} onChange={(v) => { set(o, Number(v)); }} />}
+        </span>
+      ))}
+    </span>
   );
 }
 
