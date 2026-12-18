@@ -631,7 +631,17 @@ function pkkRedeployChoices(r: Ruleset, s: GameState): JsonValue[] {
   const bases = [...domestic(r), ...CAMPS].filter((l) => count(s, l, "pkkBase") > 0);
   const moves = (only: (from: string) => boolean): JsonObject[] => {
     const used = new Set<string>();
-    return bases.flatMap((b) => neighbors(r, b).filter((f) => !used.has(f) && count(s, f, "pkkBase") === 0 && count(s, f, "guerrilla") > 0 && only(f)).map((f) => { used.add(f); return { from: f, to: b, count: count(s, f, "guerrilla") }; }));
+    // Reserve each Base's Guerrilla room across origins (Iran: 4, doc 56 IR-16).
+    return bases.flatMap((b) => {
+      let room = stackingRoom(r, s, b, "guerrilla");
+      return neighbors(r, b).filter((f) => !used.has(f) && count(s, f, "pkkBase") === 0 && count(s, f, "guerrilla") > 0 && only(f)).flatMap((f) => {
+        const n = Math.min(room, count(s, f, "guerrilla"));
+        if (n <= 0) return [];
+        used.add(f);
+        room -= n;
+        return [{ from: f, to: b, count: n }];
+      });
+    });
   };
   const external = (f: string): boolean => r.spaces.find((x) => x.id === f)?.kind === "external";
   // Decision 22 (m-24): Guerrillas in a space with no land links go to any domestic Base, here the first one.

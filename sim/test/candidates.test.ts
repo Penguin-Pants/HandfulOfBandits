@@ -211,6 +211,16 @@ describe("campaign procedures (19 s5 Campaign row)", () => {
     expect(pkk.candidates.some((c) => JSON.stringify(c.command).includes("\"from\":\"western-cities\""))).toBe(true);
   });
 
+  it("Redeploy: the PKK part fits routes into Iran to its Guerrilla room (doc 56 IR-16, PR 220 review)", () => {
+    let s = setTrack(setPieces(setPieces(turnOf("state"), "iran", "pkkBase", 1), "iran", "guerrilla", 3), "posture.iran", "tolerant");
+    s = setPieces(setPieces(setPieces(setPieces(s, "hakkari", "guerrilla", 2), "sirnak", "pkkBase", 0), "van-rural", "guerrilla", 0), "agri-igdir", "guerrilla", 0);
+    s = propaganda(setPieces(s, "kdp-zone", "pkkBase", 0), "redeploy");
+    const part = (gen(s, "redeployState", "state").candidates[0]?.command["choice"] ?? {}) as Record<string, unknown>;
+    const pkk = generateCandidates(engine, ruleset, s, "redeployPkk", "pkk", { familyCap: 14, broad: false, stateRedeploy: { troops: part["troops"] as never, police: part["police"] as never } });
+    allLegal(s, pkk);
+    expect(pkk.candidates.some((c) => JSON.stringify(c.command).includes("{\"from\":\"hakkari\",\"to\":\"iran\",\"count\":1}"))).toBe(true);
+  });
+
   it("Redeploy: the State part always moves Iraqi Troops out; the PKK part extends the chosen State part", () => {
     const s = propaganda(setPieces(turnOf("state"), "kdp-zone", "troops", 3), "redeploy");
     const state = gen(s, "redeployState", "state");
