@@ -10,6 +10,89 @@
    "faction": "pkk",
    "side": "shaded",
    "answers": [
+    [
+     "hakkari"
+    ]
+   ]
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "hakkari"
+    ],
+    "perLocation": {
+     "hakkari": {
+      "option": "guards",
+      "count": 1
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "hakkari"
+    ],
+    "perLocation": {
+     "hakkari": {
+      "option": "guards",
+      "count": 1
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": [
+    [
+     "hakkari"
+    ]
+   ]
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "hakkari"
+    ],
+    "perLocation": {
+     "hakkari": {
+      "option": "guards",
+      "count": 1
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": [
     null
    ]
   },
@@ -37,126 +120,6 @@
    "type": "ChooseEvent",
    "faction": "pkk",
    "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "batman-city"
-    ],
-    "perLocation": {
-     "batman-city": {
-      "option": "place",
-      "troops": 1,
-      "police": 0
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": [
-    [
-     "hakkari"
-    ]
-   ]
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "hakkari"
-    ],
-    "perLocation": {
-     "hakkari": {
-      "option": "guards",
-      "count": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": [
-    "van-rural"
-   ]
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "hakkari"
-    ],
-    "perLocation": {
-     "hakkari": {
-      "option": "guards",
-      "count": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": [
-    "PUK Zone",
-    3
-   ]
-  },
-  {
-   "type": "Pass",
-   "faction": "state"
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "hakkari"
-    ],
-    "perLocation": {
-     "hakkari": {
-      "option": "guards",
-      "count": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
    "answers": [
     2
    ]
@@ -169,10 +132,50 @@
    "type": "ChooseEvent",
    "faction": "pkk",
    "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "batman-city"
+    ],
+    "perLocation": {
+     "batman-city": {
+      "option": "place",
+      "troops": 1,
+      "police": 0
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
    "answers": [
     [
      "hakkari"
-    ]
+    ],
+    2
+   ]
+  },
+  {
+   "type": "Pass",
+   "faction": "state"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": [
+    "PUK Zone",
+    3
    ]
   },
   {
@@ -232,16 +235,6 @@
    }
   },
   {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "Pass",
-   "faction": "state"
-  },
-  {
    "type": "Advance"
   },
   {
@@ -272,7 +265,9 @@
    "type": "ChooseEvent",
    "faction": "pkk",
    "side": "shaded",
-   "answers": []
+   "answers": [
+    "van-rural"
+   ]
   },
   {
    "type": "ChooseOperation",
@@ -353,6 +348,32 @@
    "type": "ChooseEvent",
    "faction": "pkk",
    "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "batman-city"
+    ],
+    "perLocation": {
+     "batman-city": {
+      "option": "place",
+      "troops": 1,
+      "police": 0
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
    "answers": [
     "Keep Resources"
    ]
@@ -381,34 +402,14 @@
    "type": "ChooseEvent",
    "faction": "pkk",
    "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "batman-city"
-    ],
-    "perLocation": {
-     "batman-city": {
-      "option": "place",
-      "troops": 1,
-      "police": 0
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
    "answers": [
-    null
+    2,
+    [
+     "hakkari"
+    ],
+    [
+     "hakkari"
+    ]
    ]
   },
   {
@@ -418,13 +419,12 @@
    "plan": {
     "op": "state.train",
     "locations": [
-     "batman-city"
+     "hakkari"
     ],
     "perLocation": {
-     "batman-city": {
-      "option": "place",
-      "troops": 1,
-      "police": 0
+     "hakkari": {
+      "option": "guards",
+      "count": 1
      }
     },
     "sa": null,
@@ -444,13 +444,12 @@
    "plan": {
     "op": "state.train",
     "locations": [
-     "batman-city"
+     "hakkari"
     ],
     "perLocation": {
-     "batman-city": {
-      "option": "place",
-      "troops": 1,
-      "police": 0
+     "hakkari": {
+      "option": "guards",
+      "count": 1
      }
     },
     "sa": null,
@@ -499,11 +498,107 @@
    "type": "ChooseEvent",
    "faction": "pkk",
    "side": "shaded",
-   "answers": []
+   "answers": [
+    [
+     "hakkari"
+    ],
+    2
+   ]
   },
   {
    "type": "Pass",
    "faction": "state"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "batman-city"
+    ],
+    "perLocation": {
+     "batman-city": {
+      "option": "place",
+      "troops": 1,
+      "police": 0
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": [
+    "sirnak"
+   ]
+  },
+  {
+   "type": "Pass",
+   "faction": "state"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "batman-city"
+    ],
+    "perLocation": {
+     "batman-city": {
+      "option": "place",
+      "troops": 1,
+      "police": 0
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
   },
   {
    "type": "ChooseEvent",
@@ -537,18 +632,6 @@
    "type": "ChooseEvent",
    "faction": "pkk",
    "side": "shaded",
-   "answers": [
-    null
-   ]
-  },
-  {
-   "type": "Pass",
-   "faction": "state"
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
    "answers": []
   },
   {
@@ -572,33 +655,6 @@
    }
   },
   {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
    "type": "ChooseEvent",
    "faction": "pkk",
    "side": "shaded",
@@ -656,35 +712,6 @@
    "type": "ChooseEvent",
    "faction": "pkk",
    "side": "shaded",
-   "answers": [
-    "PUK Zone",
-    4
-   ]
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "batman-city"
-    ],
-    "perLocation": {
-     "batman-city": {
-      "option": "place",
-      "troops": 0,
-      "police": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
    "answers": []
   },
   {
@@ -701,169 +728,6 @@
       "option": "place",
       "troops": 0,
       "police": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "Pass",
-   "faction": "state"
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": [
-    3
-   ]
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "mardin"
-    ],
-    "perLocation": {
-     "mardin": {
-      "option": "guards",
-      "count": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "Pass",
-   "faction": "state"
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": [
-    [
-     "sirnak"
-    ]
-   ]
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "mardin"
-    ],
-    "perLocation": {
-     "mardin": {
-      "option": "guards",
-      "count": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "Pass",
-   "faction": "state"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "mardin"
-    ],
-    "perLocation": {
-     "mardin": {
-      "option": "guards",
-      "count": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "van-rural"
-    ],
-    "perLocation": {
-     "van-rural": {
-      "option": "guards",
-      "count": 1
      }
     },
     "sa": null,
@@ -880,6 +744,56 @@
    ]
   },
   {
+   "type": "Pass",
+   "faction": "state"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "batman-city"
+    ],
+    "perLocation": {
+     "batman-city": {
+      "option": "place",
+      "troops": 0,
+      "police": 1
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "Pass",
+   "faction": "state"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": [
+    [
+     "sirnak"
+    ]
+   ]
+  },
+  {
    "type": "ChooseOperation",
    "faction": "state",
    "box": "opSa",
@@ -897,6 +811,254 @@
     "sa": null,
     "subActions": []
    }
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-35-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": [
+    [
+     "batman-rural"
+    ]
+   ]
+  },
+  {
+   "type": "Pass",
+   "faction": "state"
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-36-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "van-rural"
+    ],
+    "perLocation": {
+     "van-rural": {
+      "option": "guards",
+      "count": 1
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-37-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": [
+    3
+   ]
+  },
+  {
+   "type": "Pass",
+   "faction": "state"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-39-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "van-rural"
+    ],
+    "perLocation": {
+     "van-rural": {
+      "option": "guards",
+      "count": 1
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-40-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "mus"
+    ],
+    "perLocation": {
+     "mus": {
+      "option": "guards",
+      "count": 1
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-41-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "Pass",
+   "faction": "state"
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-42-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "mus"
+    ],
+    "perLocation": {
+     "mus": {
+      "option": "guards",
+      "count": 1
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-43-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "Pass",
+   "faction": "state"
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-44-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "mus"
+    ],
+    "perLocation": {
+     "mus": {
+      "option": "guards",
+      "count": 1
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-45-pkk",
+   "answer": "decline"
   },
   {
    "type": "ChooseEvent",
@@ -908,213 +1070,13 @@
    ]
   },
   {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "van-rural"
-    ],
-    "perLocation": {
-     "van-rural": {
-      "option": "guards",
-      "count": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
    "type": "Pass",
    "faction": "state"
   },
   {
-   "type": "ChooseOperation",
-   "faction": "pkk",
-   "box": "limitedOp",
-   "plan": {
-    "op": "pkk.rally",
-    "locations": [
-     "hakkari"
-    ],
-    "perLocation": {
-     "hakkari": {
-      "option": "place"
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opOnly",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "mus"
-    ],
-    "perLocation": {
-     "mus": {
-      "option": "guards",
-      "count": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "Pass",
-   "faction": "state"
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "mus"
-    ],
-    "perLocation": {
-     "mus": {
-      "option": "guards",
-      "count": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": [
-    [
-     "hakkari"
-    ]
-   ]
-  },
-  {
-   "type": "Pass",
-   "faction": "state"
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "Pass",
-   "faction": "state"
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "Pass",
-   "faction": "state"
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "mus"
-    ],
-    "perLocation": {
-     "mus": {
-      "option": "guards",
-      "count": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "Advance"
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "pkk",
-   "box": "limitedOp",
-   "plan": {
-    "op": "pkk.rally",
-    "locations": [
-     "hakkari"
-    ],
-    "perLocation": {
-     "hakkari": {
-      "option": "place"
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "Pass",
-   "faction": "state"
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-46-pkk",
+   "answer": "decline"
   },
   {
    "type": "ChooseEvent",
@@ -1142,34 +1104,22 @@
    }
   },
   {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "Pass",
-   "faction": "state"
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-47-pkk",
+   "answer": "decline"
   },
   {
    "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
+   "faction": "pkk",
+   "box": "limitedOp",
    "plan": {
-    "op": "state.train",
+    "op": "pkk.rally",
     "locations": [
-     "bingol-tunceli"
+     "hakkari"
     ],
     "perLocation": {
-     "bingol-tunceli": {
-      "option": "guards",
-      "count": 1
+     "hakkari": {
+      "option": "place"
      }
     },
     "sa": null,
@@ -1177,22 +1127,19 @@
    }
   },
   {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
    "type": "Pass",
    "faction": "state"
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-48-pkk",
+   "answer": "decline"
   },
   {
    "type": "ChooseEvent",
    "faction": "pkk",
    "side": "shaded",
    "answers": [
-    "KDP Zone to PUK Zone",
-    3,
     "KDP Zone"
    ]
   },
@@ -1203,10 +1150,10 @@
    "plan": {
     "op": "state.train",
     "locations": [
-     "mardin"
+     "bingol-tunceli"
     ],
     "perLocation": {
-     "mardin": {
+     "bingol-tunceli": {
       "option": "guards",
       "count": 1
      }
@@ -1214,6 +1161,217 @@
     "sa": null,
     "subActions": []
    }
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-49-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "pkk",
+   "box": "limitedOp",
+   "plan": {
+    "op": "pkk.rally",
+    "locations": [
+     "hakkari"
+    ],
+    "perLocation": {
+     "hakkari": {
+      "option": "place"
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "Pass",
+   "faction": "state"
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-50-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "Pass",
+   "faction": "state"
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-51-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "bingol-tunceli"
+    ],
+    "perLocation": {
+     "bingol-tunceli": {
+      "option": "guards",
+      "count": 1
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "Advance"
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-53-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "Pass",
+   "faction": "state"
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-54-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": [
+    []
+   ]
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "elazig"
+    ],
+    "perLocation": {
+     "elazig": {
+      "option": "guards",
+      "count": 1
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-55-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": []
+  },
+  {
+   "type": "Pass",
+   "faction": "state"
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-56-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
+   "answers": [
+    "KDP Zone",
+    4,
+    [
+     "hakkari"
+    ],
+    [
+     "hakkari"
+    ],
+    [
+     "hakkari"
+    ],
+    [
+     "hakkari"
+    ]
+   ]
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "elazig"
+    ],
+    "perLocation": {
+     "elazig": {
+      "option": "guards",
+      "count": 1
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-57-pkk",
+   "answer": "decline"
   },
   {
    "type": "ChooseEvent",
@@ -1230,39 +1388,9 @@
    "faction": "state"
   },
   {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "bingol-tunceli"
-    ],
-    "perLocation": {
-     "bingol-tunceli": {
-      "option": "guards",
-      "count": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": []
-  },
-  {
-   "type": "Pass",
-   "faction": "state"
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-58-pkk",
+   "answer": "decline"
   },
   {
    "type": "ChooseEvent",
@@ -1290,44 +1418,52 @@
    }
   },
   {
-   "type": "ChooseEvent",
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-59-pkk",
+   "answer": "decline"
+  },
+  {
+   "type": "ChooseOperation",
    "faction": "pkk",
-   "side": "shaded",
-   "answers": [
-    "Mardin",
-    3
-   ]
+   "box": "limitedOp",
+   "plan": {
+    "op": "pkk.march",
+    "locations": [
+     "hakkari"
+    ],
+    "perLocation": {
+     "hakkari": {
+      "moves": [
+       {
+        "from": "sirnak",
+        "count": 1,
+        "face": "underground"
+       }
+      ]
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
   },
   {
    "type": "Pass",
    "faction": "state"
   },
   {
+   "type": "ResolveDecision",
+   "decisionId": "pivotal-60-pkk",
+   "answer": "decline"
+  },
+  {
    "type": "ChooseEvent",
    "faction": "pkk",
    "side": "shaded",
-   "answers": [
-    null
-   ]
+   "answers": []
   },
   {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "elazig"
-    ],
-    "perLocation": {
-     "elazig": {
-      "option": "guards",
-      "count": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
+   "type": "Pass",
+   "faction": "state"
   },
   {
    "type": "Advance"
@@ -1340,12 +1476,11 @@
    "phase": "upkeep",
    "choice": {
     "removeGuards": {
-     "hakkari": 2,
-     "mardin": 3,
+     "hakkari": 3,
      "van-rural": 3,
      "mus": 3,
      "bingol-tunceli": 3,
-     "elazig": 2
+     "elazig": 3
     }
    }
   },
@@ -1363,165 +1498,187 @@
   }
  ],
  "hashes": [
-  "59c0a90593315080deab5b71306295b2391b8ba50ea8d81fbcaeb71b1b4159f4",
-  "454e2b80fe6f74f92e2d70a4c8250c4f806e44bca3e58939c7d74d6e73f9f32b",
-  "0056e6eafa218fce48fe57e44ac9cc383309a1342ad6f7999ac18c8e8353e356",
-  "b35fa6b8fc9f9b5e40588c66ee19511dc9215870b0fbee004c3751de5d45d5d1",
-  "b237bcbc70fbae93daaaa26c4f7cf04446f25f0eaaf7ce5017481419c7ff308c",
-  "b07fab39b3048fd0a536596363f54ef709f55ea0fee1174520db787b3a60f470",
-  "0f4382a5eabcc97865e9adec5637f48a3dac458483ac6dd49dd11ad228f2692c",
-  "d31fb07ea06712c93d011ad02e9d8da67fb79852f44f03fd7afeae10f0344345",
-  "47b6cb476fbc7ef856ab9317cca5744f73e434a0d93c7abf3f57a2635d95325f",
-  "ee3727f756fad7ad89bbaf753c7e320aff6393bf0dd0b7f9c62743f9a7fda5c0",
-  "0f56c53fa36073b624785b97c6a9c5b3a29fae7b41660cd547cc8845bcacaef0",
-  "27ea95c38b812d5fd6e63df88c3b49ced5750f6da4a625f2de141113eeb487ca",
-  "b9894296ba55febd28a095d5dd9fbcae88d9f160076c3b633f12a3d0ccb0425e",
-  "a7b6a705415edb3d9a7c8c7ea5482473e6bc5b105e0ff91e48d06fdc383d066a",
-  "123204388c029e879f05801026b313cab6e1e6254dcc09cf19d090033eac91fc",
-  "329198fbab2442eba477303df1fa4db554527a42373df12ab2cf705cb973401e",
-  "fe863272f6f3dc8f1c94a2b8af890e9f816ded8f72e723c9713b7a450c72f5d9",
-  "f90e21e533df484f9168d9cd7b77f2d372ced5816a20b83c54a608686b975696",
-  "0c92349052b07253407fca2a002bfbfcc5b7e5e9022fc1c382e12314c2331e4a",
-  "7445dee427e38866ba696166a34c64d68a0fe5f2fcccc45c521817ecdfdddf0b",
-  "041d91e81117a49f5654cce1638eb583cb5e71538dd66f5406325ace0a6f1f8c",
-  "199586a4e1cd3232f9e98fb5fa8d639e84afe72977878bee917c19c38c4a18ba",
-  "3b288a9212eef25d1965c73a3a0ab17695dabe3c9a427141ed587db91a310165",
-  "a060efa575b3659337e965a95475e9aed375bfcd2e25eb8b767e1480a5fdc4db",
-  "88a907ba998582df847d5c13ba2b53bdb4b3de75309d2c2128d0b85bcf1e100d",
-  "2825cdc576ab920a009697da38809d5b4776c77a5a4961cc0c69e7bdec7b4e33",
-  "571870c7eb1ea5ebf8529a2753dadacafba92eb6da3e87004b12a430da97f2e7",
-  "1f0204947b06d626c4753a63087687b20f0584b92beb78af685ace3b8162ce3d",
-  "9a364ea546fbfb2d888ec3fdada3d136aaca1077fbed00585db3ab027c56170e",
-  "7f4af29678fc9ae6ab748c2b9f18fea6e0d8a8ec0144034949e92019431c1149",
-  "39754ef1451a25e26be3195ebe0820a83a680dc9308750a9064382aa9ae0676d",
-  "cb9a7d830e876cce048b30c4e52b28d3c71f1e2193b51068d6b4932955fbc642",
-  "82c8eb00ac7fd72629b702d9c901a91b3a4c0a23c4100877130fa60ab70b3e6c",
-  "f8456624184ba97a96414b32b0a7ef4283f83d2df49af2fe160afa183d73129a",
-  "0088f1aea1823c59f6978facd2c693ef28a4d9b13a71f3eb4d8b6348764c61d3",
-  "5d2734c6e48c046ee765c004a1c4f2c28a076dea878d76e5a446d78d2aed3e93",
-  "b561659946e82ad1edf1acfb9f507b144c8f3546dc006e6d7789beda7dcb2cda",
-  "8fd9c7faf60b19294595835a63041710943a7b62cdd48da0d02e230ba314a449",
-  "ef0ab000a7d9dcbc65765fcc0ebe7c3db84c2d57be73f32a95380dea6193087c",
-  "5d31d160d4f3e49bf31f8c960350c58534aad5a5f43cd664d64ba5610c11d907",
-  "c37b3f4482daa2b2fb027e362a87c920d54e840f62f36242bfc88cf8e0838b60",
-  "e34470a23a67475ede0d0b61bbed562ebe9f746b7ef4fb6c0ecf201e6104eba0",
-  "6ac92438cf6c1827a90f5ec84354ea2b400a73149ca5d59feee54d37cf97094b",
-  "c29ef626be816c44941dc1122e6c466ed4cd44bac7a03b018e59ce5343be4408",
-  "6a7068b0471b5d3dbe496bc4134eeb2d2cf095803ac7393b763a6aff38885f57",
-  "9eabfcf9b0ca8882cab15879af17a8640ff9d0c6a97d13d6b4f7aa95df87dd27",
-  "2c7ec8a0022da403eb0fa4ae00eb6d64bdb760ea9df6fdf23d7c515999687ef8",
-  "80affde4eda0c04477d6e69b74b2839c0cfa08ebed5cae285c279fc516e1fbec",
-  "40f973cab11882bc312b53d55087195181046463a7ea7ba35b52d1437deb6e89",
-  "05edfd06745b8a6771cd7bc4253a7c16711b6beb2017fc5da8fbf317ce619abc",
-  "9745cc4e759c2d101c95bef32e8e7d28ff25964d49677fa5cc8c03cfb4a949ef",
-  "d1e620c20c140b7da822d8aeaa4cd440752be347dc2bcd9f8026325336f67213",
-  "b58c206e83c8424190fc58d7273e6b5060f54beddda778604e2ff491b150d504",
-  "b595008f3ea5aeb9a958b125d18923f7e2fa54b663fa3d68742097ed16a44bcc",
-  "f711b08bc66dc06ad937ebec6b90b127bd8eb9570de5a703742b76e83478b701",
-  "35dd3821e7fa4bb062712831987484476a830c89d595b1372bf17c74e61d40b1",
-  "8511aa466eb3de2c62ce6f57c6bdcfae309efaaabccd63160372a6f8ef9075e5",
-  "a34ad8ed9ed00ed00b1e5c8c8102e44d9f4bce64b12055ae211cf410faf0c0db",
-  "92d832ff055f7ccbe0dc222c2a15edaf188ee71c6ab7f59ff08b9fa6ffb07397",
-  "522bffa2ecc7d679080848ba31baa8a8204b08b1254145e38e3d5dece1a2e9b7",
-  "0ce419ef478a626dbb1a6f43991a4c6872f65e612e9b6721f5f4ca6c44a4e443",
-  "7fe6eb3f12a98042ddea2b41717f6df7557614e83a1397f2e8ecd31fde23006e",
-  "6b80ff627d365ae0e2b5548a78ed8f619fafa44da0894378f2c03ce118c717af",
-  "22c215bf8856e0f79f1417f1f48c2b0819801a79d87f56b79507a8bdf4eff1c6",
-  "e4c8cda0d758a9daf2253293fba3a1c2510f91b6b6d3e53a87f95eee8cb2f3e2",
-  "ae06fd9edf86a79c0f1454a9aa91588db53ea03346d7b4b7d8b0793edc518701",
-  "96ffaad57fdc1cc03fe086fd7056339b5fc57b0fffce3fc7a4884699824706ed",
-  "6e0ec0938a752d857857995412b83a634d81fd17ad147fdfcb363f7a9816accf",
-  "f56431d47cda3e5d85bdcc44394346d84d97ed2d95c5955c24810044fbc09b09",
-  "2de62dbeb6713a9ebf14856a1be3a90b6bfdd2c734818e157d66a2dbcb126140",
-  "f928a33bcd1b31873631c55a914af1fdf6eb7ecf2087e66a2e5babf7975f1878",
-  "623d82db2a93fbd690b44f4311d8938a89573e576f850b28e7215c6aa957ccf0",
-  "96bca5692938570a48a71ade66d59c86922a86e5033571cb36b68cf0867e45f9",
-  "160ee9efcce947d013b4e1ad11204a47cd68a34fb092bef4bc3fed62505a16c1",
-  "e7473330a1a70125bb8f9765846b5f337d8382e44bced2468d6438f731d037f9",
-  "264f2707ede860dcf7e807ba7e43db0d7aed9c05b74db3f2cb73f8fe16f572e6",
-  "414775a9e02da1e04658cb2219911f2f14d275ae8922bb78b303ccdd9b2de2d4",
-  "cdc8773619a57dd11fe0c134f35dcc4201c6831b70122ae71e25c598cac2ff38",
-  "93395a2845fb5c577d7c18b73e4f1808feee1703da89d1b6f5b928c0816f8695",
-  "09f63033de8a7f8612a67da05f012ed3c1d1bb53e3f171a99160f766ccd63fa3",
-  "fb4d6064e1566cd315841d0e3ab69ee2b67a033d6e7a851db1b0e88c9e9bd8a9",
-  "4fc5e7be5c8fc84bbf0c9ca2b678e67455f0e34e73497f1e30f83c55946a1003",
-  "f2c7f7e46ec233d29469a7c2f3de4403afe03b74372b5de4766537a02ac871ba",
-  "840b4e823f073e219c9ab53ba2bf05e2764157985daa1b56937f678922557cdc",
-  "9580d75185c8e0b820545ba21562ec84afd2e9439d5b908eb31b75ab24c2f198",
-  "e175525fdc2aebac4801888ec33cf02e44fbb8ef965df8ca60fa64b17c2ef86e",
-  "dabe8bdf396bb46b6d1f347eb2c34806e4b2f61a554df455938a5bfd2d208aa3",
-  "caf74ad3590f0da77a654daf91c81d7671b5582f90d266d3a3a26f156ccb66a4",
-  "0aa5a3d6f619e5fdfc8d6f3f4896390ef3416cfe234a2dfbaef027076bac86af",
-  "3c6ee9e72a0a9794d0a5e8809c7cd82424c4996b60432159d3893787498089ca",
-  "78ce5d7ce10988d8f38cef943897c55a65165316f88c44a7bcba1ab93435bb89",
-  "080fe15929bcbab5241b4b3d90003a8bd2764e267a5fea06dfe6eb7b35ae56b6",
-  "ab103e3c45aa17986208c7eb570c284e95b9fa0dbf2e637cc27897c6859862c1",
-  "c353de2b4255996e32c2a394b915d936fb883ba9ee8ed3ab7808f9cc1287166f",
-  "49e5f8a417c2cbf238b0524a52eaf0adf285cdd8cf8437c558c56df69409de2e",
-  "64e764fbd98ad964598922f0fe04c4aef196822f7be5ab1ad4dfe946142f9b40",
-  "5f24228f99e90e1b7c0c40111559f9ef0e5dadd1e7bada6946a77cbe9955251a",
-  "768bb3e80c21b40ca896a6c917980536d1efc1e9b94a2b7f8eeb3445a8ba2d47",
-  "18fa661c9d039148f896cc944e35f6b8f6c41fcfbd0cc70f00c64ffd2672b0c4",
-  "6f7042b3af10d198c48188535837afd0360db745ec99b5406fce689be499dda3",
-  "06e747a71b87db1a7a6de08aebe0e6dd79abe62f13a4ff235b06b1966faa8b2c",
-  "9972004d584b588b89bc488f1cc065fa4f66b49fb3c7856c098b96a17b7f3cdb",
-  "3f9a6a5f2b6d068c9e8648a125d294515278149628380c13cb942d1e4d1d233a",
-  "220e39b1c17a45ade1837178dbb4a18b5452e6966068fae9f5c6b6e8e59295c0",
-  "59ad561d4bdd6c7c8ea7adbdb1faf8ff457fe30466142cfb7e2f1d1b0012dc44",
-  "1a664652888a0e69d7ed7d2ea2daff50a826c420ef77f61da5f0c953e9849bd5",
-  "5f28cb8c51842a07538eb14e943df61b985bb854f91371155bc1634b71cce359",
-  "bc9ba584a97524fefecfba36c6cf4e592792dfdbf90f86ed16435d45d8c77d3c",
-  "58a8e9e1c7e781a8eec7cc45d2cbbcc301ab0659483788844661b072da5b3fc5",
-  "e5b9d2283011d6114a86b9b3d6e1f25681d3d9574905e6936aba38a5b81faa8a",
-  "a5b4c7c7412692661b54c4adcd61fa682cfc9c740600b993feaa97bd133c24df",
-  "732ef9bd738e83de2524f29f3ae02d34bbf834329e9617158b22d430e948b19b",
-  "26e3653681233b9798805782ea5b61a4c576d9637ad84c253e1dc5c81ccd8446",
-  "65153092fe8537ac0e08da93dd1faa900693d77dc2e57a1aad877e604527712e",
-  "c4fd79b434f931edcaf97c533ddd4f8995998dc0e397fa806ae5f1fa27957a80",
-  "8fb602bb12b1832535a9da1d78371b5fbd809cdd219f3b5375d8edbea8431040",
-  "7b7314a6e2747122907556fbace70c9cd6470504f9d44b2071c65f346ff07ec5",
-  "5e7f31fd8b93384dfcf1c40e40e03a5a460aae20443a1dad8909e6a032cd60d6",
-  "bd0bd7584578599ec898858ece29c4940fff090573ec188e11035f76cf511e31",
-  "ec9258f1e79f435cdc0b0bdb33ec73bc8f6b50ef26a97fb9ecea98c33ac963fc",
-  "20dbc8f6b7dfa690e079bbc0a0bab00334e82b33a7a21b2c03fcd16990d7fbbb",
-  "1f96936eb3dc86264a627f9300fcff046b52d80a3ac9aae5cdd950854329a5ee",
-  "536d27552c6877a45d91659b41629c0df57b5d712aaf7e31ebc9557fc510ee9e",
-  "1ec99fb44782a45faae59a32edfd2d48e8f05236a4b2aa1b0e06b3b4d4139ac7",
-  "78f276c0d75cf757eb8ec56f7f66879bb681965c7bc771c354eb7e9a039f7f27",
-  "7f5fa86da477fb069a6553230b44534ac92a02456e14eda3ca2cd163d1a9d2d4",
-  "24053217689168432b04f911f1f05917fb5bcf22a0d28d1cf3230e5ac6113257",
-  "2be53cf02e62ed64bcade7eb1c409c3c8e1648439c477ca6f8c458c7a9316228",
-  "9a5b81501fe0f4e2c3157c3550328c0feb3ef5ecc416ad386875db22f3cb0f16",
-  "1e17c82ecbf7447d2ed0d0210c2ab411a532a77615c13c1e0729ed953eee8437",
-  "bbeb8cdad3b4dbc1d2939d1e0293125dedf94df537c737200cede6037a468d47",
-  "a7ef1d319e19d50d63f645dfebd37d1f80bb865a208ad54bb7680d39fd72f171",
-  "1b0f584947df2ffd4585e163abd99ec941f2733f51e68a082209d51d745f729f",
-  "f1444edd46769ca0238ea0b4dbd720c6aa8382ba58930423729eb06c49ec3b64",
-  "0ff8f13ac9e02d4399fe064e83c928aba1e8012ee244bbe689d95caf5d02b9ab",
-  "39999ceccad30daf0d2ae4e71a7f64265b76e7f70818b48db7404358189e98e8",
-  "8f2f47ea3d5aa8277a84f5c293a1311327c8bbd3865d41c7ad2065a67103703e",
-  "725e3e04ef14dbd2065f21f30b4cdac0b6dcac356fe6278c28c203b988d67e05",
-  "3886998fd88a6cfe0f39fc246d883062ba472825d2ef1d27aff340a5df5515f4",
-  "5f248a058ad14e4fe8db5abdc7580e2192abb00f65fd4830d648bb091c11c2e2",
-  "3b66a45aa8102c3de13a779c39fa3a611db58b6a248d0200fab0e78f69bd37eb",
-  "65e894594234f699326145bd7a05a740b462d812f9f932210053f396141d48a7",
-  "f76668b8f83f0c88d3811a8fe15066565e9017cc12b6615234973503ad33941f",
-  "0d2654fe569e3bd706838768b8154ceef51607d870b3aca9ce4af6c4f191f57f",
-  "6e08576b92cfef010564e96553decad68a7132cf24082d674006c7eb3f729208",
-  "451daf5234317b47718cac6911d34c664816a79fe5c44c3d3a25df3bace6b519",
-  "7e2b1447a1bd7ea15764c523334657ec7a42e71fdc6910e17cd37f826e944f40",
-  "6106d3bc81e3a8a65cf03f803d83fb2117c4e6b8bdc0291308ab8d6eaf7f9373",
-  "41b109f9903cf17ca2e4356fa615320b1cb64672ee63488a7f9428917eb1db8e",
-  "53b6be71f7096cfc48cb13d134428e4df719319954c2ea407fe3894252673e13",
-  "23369736d2e3ddaf49c0a395c2a9322863a8e413b9b243a2ffa8810fd4f9a821",
-  "93989dbeeafc66ee005114fc9a8710a733fc78dbf75581b8bab1994d6de48942",
-  "9ee6bd7813ee2dac09ec697d72789cdf6b43bf227a35233f701dc8521492404c",
-  "78568a54805f0930ae5200ab57bc6e1a63a8a9a4ba7e497220f07d84c866b6c6",
-  "d7b3699a7898e65c464e869ecc9f3825638a2a08c6bc9e825e98e75c2486fbcc",
-  "73423ca3558ad5bf2742d0268834fe21c7636ef236fca141457e476ab1acd90f",
-  "ccd716c8a2bf34307e4b0338ced227872856ede4f4d37192fac494b19cad8fd3",
-  "641f40cf3b5b32c5e98bec9489731fd2efd5ae7671c4b600436d25136eb72489",
-  "2ecfc38a2b8cbf13b298c9701535be5eb6072639be88eb18abf99f728c95946a"
+  "695828a206c523fe1a3a1bb621c076302a27165b4cf8f5f71f3b0950ae291133",
+  "e8f9709d10453185252a9f9036aaffbe11a3793442337136c1486c32e2cfc90f",
+  "3986323bf961406fa28eb041b405c2af4cf72d9b930854f7d609f11ac16a463a",
+  "bb19baff87fe601137fe80c5bebc7b89ac457984eed78b3f403aa2920317eeab",
+  "b75e1b1637356fa49c5cbf6c571ceaa16af17169e0eea852677c6f1ab0e7ba4f",
+  "05eec3036524a461fa3dc763a477a59f233af60ae8994e5d8121d6ef2465fe48",
+  "3a5d186bd48503ddf00f0b38a68d2b97d47b0f8d7f4d263bb3eb319900bcd4d0",
+  "0e0349defa26014fc5c210955921394c621eafefc89b864adbe242051d8b151e",
+  "8cf52e274045b8deec6fc6233b99e5d08e500b01ce5e6f8186b69c4e2a5ca69f",
+  "495c5460f63765ee84f54e293ff702a41ed78f34f15bb4a0feb7991d6c117647",
+  "bf68c0bb24bb867be6b589e75a75a34b1b660c0ed0e6af419fb83ba21c1c220b",
+  "0d5e5d46a9a4fafd81adadd5189ea113c16c7bfaa5c0b8bd16174222a9a11aad",
+  "336dbfafb14df2fee444168049e2a3cbdd2964a1f2970c94b8b7cc5c8c3a20f6",
+  "8d89e6c301be24e58cba103550449b45b22e9071cd1a5dcd71712a4d2cd0b893",
+  "ad016386b13efabf13e53751c882d9af503bf70a3129c7dcdd2d159a93db708b",
+  "98ed0cfc2a5bdb87f6b1be38bec7ed499ee102ad8d2add08edae74d2d0aad7e4",
+  "df66d2ad18e7ba28448064b8cb0d5d8548440620f013f9ba09f265d2d93c112b",
+  "4e7360e36000c576a99b1ff3e739f890c6fde152a1133a7a89ca5faf4f0b3cde",
+  "4cbed530a0a4f489793e11ead8602acac8dc37016b98a6c474ad98bcdb4b6c49",
+  "4e246be1b0ba574dcec19849d25f60cca64b280a6c7bec7cae6400654adcb401",
+  "7b8e064c1bc78ccb14f2f1b73cf4c5769186b25cbbda3038ab96abaf87c33720",
+  "abf0b18dbccffa030128a18a365f5150c0605c5814278af176d0f850a86d6d71",
+  "02bac41da0583aca30dabd6fadf6abd7d31cea1695cab12412acf8b63ced4519",
+  "e58d354362d6b509ab6d6805d889e0c16ec2f968fece05d7908ab4dcc7767bc8",
+  "509b90c30de7065678b2b08fd6c91f23c65eefd64d18cf7b05faa472008ad4e4",
+  "48784917f0ec1c44ad09246a57767074b5c3e495664f969b1d621db608133b10",
+  "708bfda6d779def916bcae782e3638f0d268074998064e320040b2219ad18077",
+  "3d8877772ece2cbe153806b33516487103ef8e75e1e5a18f7486f510c966a112",
+  "5e90bed78f2dfa030429c7e815adffe1a4239d62c9ffd98e233463e3c89457cb",
+  "b8186686c0ea2808c694c72e85729c00d91ba1fdadb4963fa15461175f3b64c2",
+  "a30d930c2b2fbf296c42eba08665c5a27a871c633f27623adc0e73fd92bd8591",
+  "60fb79467d02c78115a4b9b2ebb8222ae9a0fbad0925db0757f645ee2f17fd33",
+  "c4d226fb95e64de8f257d59ffe3b5fba223e6d199f5179256a310e2819dfe54b",
+  "ec253d887ebb00c454f291d6a9687a1b0030941da078633978b937598e5affb3",
+  "9755a52f95238e596c9990a7c10d4e420773e648acb5ed6f866de994208283a0",
+  "711b4af8e74a03185ea7024909e38bc7d3093137606542e455097074d3aa48c4",
+  "c91fe04d493d21f53f2df22fa8c99c76382aac31e7ec10a1127150c5dce8e083",
+  "51c48e2ae5b6a3575d23ff1909711691b2c360a66e357db1124a3d0ad4346b58",
+  "85ce6c61a606a1d75d8940acdbec9980e2d6a96ee0b9cb384decd8d4b22560a4",
+  "da5b066cd533402c0e0a69fb831af91c2a4022108b1d3ffa22d369d783d59e95",
+  "28adfcfb4e990ff996f90ada1976f7e15deb9f0ef3acbff27e48aa5e579a322e",
+  "a878961bb809fced0837359deefe60391afa7e5830c2c025b3bbc87b29a56d65",
+  "81c0a4c8242b8cdb5e2c7b213f96df013744156f080dc69172c18a67fe995029",
+  "914cc4085fa6b4e725af657849f097895eb8972ccad0e5998150c5c6f3d72b7e",
+  "9073125c4cdb6683412659bf9cf6039064f8a732758d3eee904fdab64d6665a8",
+  "9555ceb24e58d811165d7354aff42822bfaf8c7b23989cb78f56ce36677eaf93",
+  "336f1fd68c28b6590e4172fa34dd8842b63853aecc7cabad233a0ac5679caf5e",
+  "7eb9711aea22c3b10f15bd2fb8673ed900ece557c4bc8bf2169f511c0d399724",
+  "070f72b2bb16311e64c0004676640ceb2d08482398399782c765ccf5b6af94df",
+  "1fad92073f2c0763eaac3a4b27785b0e87909821075bc257ab518462ab5ba13b",
+  "34df3a16c32445492ad5c6ee6c7ec3e653d6111c761e41117e2616cf42c04067",
+  "496831bd1c6a1d48c26a54df31f720dd385732da43b9a118e48e3a4eca30b1d4",
+  "ffc4e31fcb290f85b6ea2717de7721a5d0b6beb6d81ff6fa4d489ba694fdb601",
+  "7b9bf02c9786d88ed21e3ffda2505e5a6db3d479bd5e41e310db9f722e3ac986",
+  "00056e3b71b48c5fadccd640805341096f6c603040fd354d1dbe236bea667971",
+  "eb35e88d3098f8b6598d15ac51f889d6bf2c82589c53db124abbbd3a5354730f",
+  "6b968f6802cda2fff62fb052e0678dd74df47a3ef89b1891158cca682a462ae6",
+  "9b60d4805f6db1baa9ae6f285a7cf78c7e79749643b57930634c87d05efdcc3e",
+  "9beb249272e3d0afc39f8d4fb79e9128e6f9cd99ab3a00cf8190383d591d3e45",
+  "cece781f396882c4bdd116e66e7ef56b19f955d6c3d65fb87d2db00127904ef3",
+  "914ceee9014b224c1c95e48c11c388ac6a0f011bf08f005a048f3ba43903245c",
+  "c99e30d643faefb4791dafb20c0dd3abed96e410cdbafaeb72bdf48a42453c6b",
+  "ceada09dbcf4a8bef840ec4678a5f1687538c4069f8020782ded72ec38d799df",
+  "81bae9f269930905bcf85b5b2f5a484d4f31e4d8f89a98c199dbf713e4887829",
+  "2bc077a8a4f18c2b2767a0ac4663f2c9fe8fe768058e5685554e233c116cf902",
+  "1aa8b154fb81edde37a4b3315b031291701b58ba0ca2721df784d18f7640bc7d",
+  "b3b485ad75f13a4cf2b270d501a8565934eb1cb50ecc194f6f00a0dc5c719254",
+  "b04a46b69cc52ae838de2e0aaa238b1e2484479ae10d2066fce52f7df47a7b93",
+  "77d93cf1a6349013a52a4a0b54d17ba2ae4a0c93abec72109b42394e7ddc9e60",
+  "e73469fd81a578418a26879d236a6e5a7e3e48ac6cac21fb0ff81ff54dde87ae",
+  "3e704afd65e8e02c6ea8a74327cd38c4b87e00b63fe0bb57027072ed59c936ac",
+  "128a17153e807bc4eb62335961fff58a2b7eccfc5e0536d0b186b13aec6cd5f6",
+  "eb1847e16aca4d2c7a96718cca8e42769f04e84cef8aaaeeb9777d4a6221fc0f",
+  "77fc8ee63172f129a52da61f4c7eeef9f34bf4e2464413e8a1bf76706a2732b3",
+  "f028849ac62865713fceb1aaaa5abdecd1cca6c25c7ff8c367e1ce52e521432f",
+  "c5165411285959338faac145ea8c11eb4e4cf1e15a7dbd3ee895de6ce9aecca4",
+  "f70a73c2df88cffe73ec95fec994559f1e134c04904302cdbfbad90e596cd2ff",
+  "2db178ed42f856b4bde391f609618376f255e6d8bfab355841c194b36aa5318d",
+  "20ce7a1420153e3bdc4168c8c9689cc3b91fabd010f2d8d1245f5501679c57a1",
+  "2675d22b02c10622b356b4067235f28c606694a40a7bc86fc2fd19feee4bcd41",
+  "b83f76e217b1ef488694dc7f989d914c18212ec3ff6ca604483e895bf8535352",
+  "cc0db4e1406f8485100355e83bc4c0d2157664b779dbad4637f001807b9d7c6e",
+  "87d9887d3be109566b68851072a56d7ee4c1c1e101502466b0ecc26f3406b191",
+  "d1be257186719d40e98d181b263eb733fdb61016f6311e30f3bfe02451bc112e",
+  "06e70db691dfc5b57c0971309eaa2d95d7f18c2c79c3eb70a414d5222c1411b6",
+  "ffa407b39e479f5f3efe3d0eea4df9a390f2c831e3377ec30d7e11a28ca7a30c",
+  "05431cce594a026965b1e40385ee6fe9b5813e9fece1dde9eb76e14b71a0aa59",
+  "a64afcab6e57db166c26f4c04475ec1f7ad88b8403dddf518550e51eb6b36683",
+  "ed48dfa0f021d4e2f98ce68bf123bb2303cdaa37f4d79fc399c505c9c530bf3c",
+  "83b0b9612a4b00508588b17fe223727b15eeada4fe8bddeb88e27b96a38e0119",
+  "c2f2f214e552448f5a4717510c886838f5c150175f4e395fd223d128c1c3a83a",
+  "0da0c67a317ca3fbf0e7057763f08db0434cf00176728fb9c419bbb0a9a26a2f",
+  "225888aed7d4d6788f786a7b3d26160c0cba1de0a853f3d8c6c04eb338320102",
+  "7b31bc779bb18269100fd9847fcbf554eb512cdd802560446ca9cda13082b937",
+  "8312e56077086cc66a1b93a2403036d39469deee257baa6cb11769aaea55a258",
+  "9170fe2ef6575c2b54c2bfe21b6ab392bec9a372806f3a869203476de1a9cad6",
+  "3bdd5c415aaee11961e055f81da66e7a8f2a411659f64730f1226fe6080eb417",
+  "f77d03998a1bd0f939e30a57e851fbaabb67fd95f7306cd531b4ae1ae63d2246",
+  "ce31f7e18b71d304112b163bce334ccbcd7fe2ab475246cd2e58544466d7bb9b",
+  "68ae313c4f87fa50f522fd78493b8fe52ebf7a37537a5cdaa98c940d9a52512a",
+  "0a38078b2db69cfbde0c2b92bb8f72b38fbd2a62babf0dec5e2a34d1eaaf6b8c",
+  "0e2df7463c7de9431b62fb4cd24acb10427deba0e900e71cf11b450b26f873d6",
+  "1c9ff2720f97a4984713dd90d6dc0a8f16c1b81741c4dc03a020e6e91d795f23",
+  "485634633ac72510f331e5178b92477b4c6ff5e6f52fb4a81aead8309f93cc29",
+  "32824a26bf5a6ba4da132b726cb7b444df5926afdc3ceec11332acea26ea1a9f",
+  "791f789cf2635b46710b5f904f4374d848bb13ced2c903085658378440a9ee50",
+  "813b23a80f7efe2f8f16a5bdb51639d8acfc0aee3b6cc23c1dae692ccbc1bf7b",
+  "66a4dec741fa7fff379830277f57c171fb0a95b8cba2dbc9eacffe193916b409",
+  "94437d19e4a3af685c021b57a77a182d024189d54f7042e9ba246f961fa0af23",
+  "641dfc4f9d1f921a879ea9ba4cbb341e4e5fb12b6aeec7d3c7d4a9447d2a70b9",
+  "e3756fc40f33779cde1801fe3ba3d4cf8d6d11b7641e11071b7313099b14c8c4",
+  "35d459dc8aef9bac1f7deda1fee344be8c7eb9d2b659020ddb4ca0367b8e6fb6",
+  "d55c11e4927f4f85efe0096662e163d40c16e629fa09e2c8062d71c2fb8c7432",
+  "778d800502958ed8afde14ccba308b6f7e703c6d173d2f5b45472f19cb0e81d4",
+  "b7ddf59adef9b232df72147cb5ee010f7e21a181ad188307e05166e1c22150eb",
+  "9c04ce82f50889445fc2f9c8f5a5d596716e28b95adb14fdf20b4ba143aa64f1",
+  "350f6b2104797a62c49f852620ec789eec4b99bb2018687003f16da5fce460c3",
+  "470c26d064e6d2485668d2f4f9fadab88937ebf705faabc42eae5c52acee161e",
+  "6973b2a35b52192498f2200b38169e3c73e808c6e296aa15313cd6256ade0c3f",
+  "b08d9b8d4855ac706948ef8baf5a09161800343c08cf71170b84e94fa27ed345",
+  "5477e85930792c0398b15d6af6bc0322efefd175f67c03357d58e54bd3fed103",
+  "20ee250e30b3cc3a318593d4076c2477c3a8e6de9ff66d5def8f55a6d8595a0f",
+  "021f20bf19efe0b76cdf9a8a30434879832c5c0d55b063617797bfb0dbea85cc",
+  "a18c0094351c14c1401c3560c9824981bbb49d6198724ce85cb894636a6a5739",
+  "dd71cd4e4856d6d483ffe25ae4c33380847adc7d5e193b805d1361eb5aff0fcf",
+  "7e1c3e63bd9aa19043510045eb43f60226946ee47ee7a2d91b93ff8f34650eb9",
+  "6684b92f761132adb7f509696e9e04853f73a41d6a5a0d2c95767758bbc84bf4",
+  "522ee7595b3f09620c594f78fde73d438b96eeb2b1a4b9bcc739a1dc548ae697",
+  "3b713c2efa5eac8645d73cd3541f45f6cd419f3aa2ec2a422f3af462f1ec5a8b",
+  "03800ed67d41dd3e05518cf4739ebeabe5a43173b7450c3d0ff80bafc0bf0fb0",
+  "f6445d3077e7f9bbcec5a6aa5a80e0b1115a95898c273d71573efcb5bf81ec67",
+  "b75be5c120150877a56c7e12b5e97a946ef0de610b31226e83c05616370a1718",
+  "4cdd73958f3dc3a41179f4fd09c8f50313877118b249e0ca4fcba2b38661ad40",
+  "9dadf96db977f6d59475e7f91157d1cd488401739326652d6e08de8d12c19890",
+  "30880411a735908d60871c4a17aad85d1f052af9b3dd94d2a86e34b6819de274",
+  "c2b5dfe3ea3ec44695e9878739948ebd3d1ab724ebcd4dd79a514fa476fa69de",
+  "330238b699e5bef12a22f9304e4e3e9453b69d655bb2730971a5d6f9d9089873",
+  "77892ec6b81237c92280b888dd10968c0616daba47117cb8824ca6688ef073c6",
+  "48501dd29baaa33ded3bf21b0f8bfe7918379cff7752c7dfe8a6aaebf93da205",
+  "7c4841603c917b2e174f7cdc68374adb90e39be0f3185ff1e677a667413533ed",
+  "b90748bd5fe34f0f028bfa1c81ecfa28260508e86b2eeb52f6e72baf5e99a352",
+  "be6df3f3680b8a522c069886257552103e3296ee6aea9ba52b7391359d214631",
+  "440ee7359ee51ba9026f6696ccd95d4300dde48ef38da56a25a8549cd6abdd1d",
+  "d81d928210dd26a35cac740a5e74fdec3b98547ce31f0e6d1f52ce9675ed1248",
+  "dd346a9688cf98d21162c9a73f22fa59fbfc45ab973f3068eb3239b10eafdd34",
+  "5ef405744c0ed4ae1ffb46bf92f589a61702712a716cd2c0300944e8891c2f9f",
+  "09362561d0bcfba4c3abcacd907523298c880c0a91f3a6765b1d236a05098f28",
+  "d065a003282cab1c000bf167d88c0239a56053e278c958450f34db710d6f5169",
+  "8f5bcacc4d62520608e787857e0bc0833cf9793be255842f82168e7a241b73bc",
+  "6320fb75a71e827372bbd3103a90623963e24cbd0ec94da0c210fd668ca22b8c",
+  "19272857dc3282d3a6da707a77c24aef97604960f6f6d68ae364369df96f20b3",
+  "aa52ef895a10bbc7c9ad875a13ad7bcfb1fa0a0cd827858c2ad7c7e467e61442",
+  "d40345c7b8c0944987f464ffb7a7ed34a7082ec406f9e7d262c36438a50b8bef",
+  "c8cbcaccf34314c1c5bf1eed9af2bd97eb6fcca100c008476a5c4c95464ac733",
+  "80add4d63ae0a76b1d70c5031d7a2b7e1c54a951432d7b531827b6ee4b744ff7",
+  "cace44e50ed4583ab09e03d25dbe8641fc48563770ac140a328e3689cb5ccdd6",
+  "3484051f57f6eb0596f32c3fb10f727ad021a5310b55423d467905be55fb7a0d",
+  "cc41071572f26b773491e0b60341214cbf5061febedca4dc41a4ae406ffc7cf2",
+  "083f1d1496821c4cb1f5ad35abafa452adf4e19b3f018227695396d6567b77be",
+  "d392dc2f989c1b9716e02ba3f48c132526a54e15fce161509167d97bfa579d95",
+  "1465a6980f20e13baa3984600ba446d23470a75d2b7ef314ee25dc5ea65c01ae",
+  "e984668f2650c30b87de22650c0b98e77e209f2b0e7fdb44d37d443d8da86c76",
+  "6cb2eee93fb2e22fb21c65b57283557a09a5b0f85c7fed4ae4ace8c72a6a91fd",
+  "c80b40edea3f0b05a6bbd820bb1a0a6c7023831c00fc5cd98b543f4a7803a907",
+  "2f0880a0ccc008fc29784596be4b990c57e87472767c3f62147fa8a36e8e73c8",
+  "50291b6b86bb84d4b20ac0932a3172e4f0c8eb21aecc1a6c404bb84c6739fddd",
+  "928fb763cbc7ae8849766e333025012854fcc1898240325da6544f22de4be9b7",
+  "1213844c767d7987e21c0d13650e4c60fea8ca27a37173677bbf5f5a3541e3cc",
+  "2c3e858ccb7baf5094fa63814307310e5d2632c68365ce23b240c405d13d5a74",
+  "8f4d7d07677d3cfc06cab6f7772d773114f20d493a99aaf5c46c1435a65df9dc",
+  "e42c0b0f8812d3bb8df9ad456ce7fe5baf1bafda11218be1c2410630e84c5b4d",
+  "39378bf489ee63a4128b3072759cf276772b75533ee62bf34f4daaf02deba87d",
+  "6e88f4e6e1ac7781d155c463379e60eb92c924916d0397c9243058fe1e86f429",
+  "5ffef0507996457a70797f85e6c73063124e490943d1be8cc2976d0bcc233797",
+  "57515241a9d9d863d3ac06eb3f2a0805169e6cc4cf740348a3439a03fce020ac",
+  "a638a370dd4a01269ae4a214c92f653ce5c97013a157c65ed7994ab419b70b93",
+  "ca95019404fd634b9e471702afb02cba5b7c894e573169b5eb6b133d10b29aaa",
+  "b5d01f2d64bccd44d8a20ccc75743d9e8c5e33cb39e81ea1292a27f5083c7156",
+  "02df54783c0ecad806d0afddc054f4b3205bcfb80bea8feda2398e0b64a53c68",
+  "f4b36b07de1d74241a957e1e80e4a59067d4270c9e4f4baad340512a82b8dcdc",
+  "16acbedd36a046b302354d3d8416c655c6a1bb4c034466cbbca221b711548b97"
  ],
  "ended": true
 }

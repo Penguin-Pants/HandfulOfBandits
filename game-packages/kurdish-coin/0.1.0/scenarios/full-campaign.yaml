@@ -12,6 +12,7 @@ tracks:
   posture.syria: host
   posture.kdp: host
   posture.puk: tolerant
+  posture.iran: restricted
   europe: 1
   legalSpace: absent
   ceasefire: none

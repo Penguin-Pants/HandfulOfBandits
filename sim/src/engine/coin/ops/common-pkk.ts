@@ -1,7 +1,8 @@
 // Host posture helpers for PKK actions in external boxes (research 07 s5.1, 06 s4).
+import { stackingRoom } from "../../core/effects/common.ts";
 import type { GameState, Ruleset } from "../../core/types.ts";
 import { count, space } from "./common.ts";
-import { FACTION, FLAG_VACUUM, HOST_OF, OPTION, PIECE, POSTURE, SYRIA_BOX } from "./ids.ts";
+import { FACTION, FLAG_VACUUM, HOST_OF, IRAN_BOX, OPTION, PIECE, POSTURE, SYRIA_BOX } from "./ids.ts";
 
 /** Host posture of an external box, or null for a box with no host. */
 export function postureOf(state: GameState, box: string): string | null {
@@ -15,8 +16,9 @@ export function rallyGuerrillasOpen(state: GameState, box: string): boolean {
   return p === POSTURE.host || p === POSTURE.tolerant;
 }
 
-/** Rally may place a Base in the box: Host, or Tolerant in KDP and PUK after Northern Iraq Vacuum. */
+/** Rally may place a Base in the box: Host, or Tolerant in KDP and PUK after Northern Iraq Vacuum. Never in Iran (doc 56 IR-11, DEC-105). */
 export function rallyBaseOpen(state: GameState, box: string): boolean {
+  if (box === IRAN_BOX) return false;
   const p = postureOf(state, box);
   return p === POSTURE.host || (p === POSTURE.tolerant && box !== SYRIA_BOX && state.flags[FLAG_VACUUM] === true);
 }
@@ -24,6 +26,16 @@ export function rallyBaseOpen(state: GameState, box: string): boolean {
 /** Guerrillas in a space, all faces. */
 export function guerrillas(state: GameState, space: string): number {
   return count(state, space, PIECE.guerrilla);
+}
+
+/**
+ * Guerrilla stacking for an Operation or Redeploy that brings `arriving` Guerrillas into `dest`: null
+ * when they fit, else the message. Operations reject the excess; Events place what fits (doc 56 IR-16,
+ * DEC-105; rules 1.4.2).
+ */
+export function guerrillaStacking(ruleset: Ruleset, state: GameState, dest: string, arriving: number): string | null {
+  const room = stackingRoom(ruleset, state, dest, PIECE.guerrilla);
+  return arriving <= room ? null : `${dest === IRAN_BOX ? "Iran" : "This space"} holds at most ${String(guerrillas(state, dest) + room)} Guerrillas.`;
 }
 
 /** State pieces in a space. */

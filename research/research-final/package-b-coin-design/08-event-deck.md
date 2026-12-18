@@ -6,12 +6,12 @@ Status: rules draft. Binding decisions: DD-13 as amended by DD-17.1, DD-15 and D
 
 | Item | Count | Where |
 |---|---:|---|
-| Campaign pool cards (Events, Capabilities, Momentum) | 91 | Five pools, C1 to C5 |
-| Deck-eligible pool cards | 91 | `deck_eligible = yes` |
+| Campaign pool cards (Events, Capabilities, Momentum) | 97 | Five pools, C1 to C5. Includes the 6 Iran cards of doc 55 (DEC-104) |
+| Deck-eligible pool cards | 97 | `deck_eligible = yes` |
 | Research leads used as pool fillers | 0 | DK-013 and DK-014 were verified in R4 (section 3.3) |
 | Pivotal Events | 4 | Two per faction, held in hand |
 | Propaganda cards | 5 | One per pile |
-| Structural (mandatory) cards | 7 | Inside the pools, marked in `design_note` |
+| Structural (mandatory) cards | 8 | Inside the pools, marked in `design_note` |
 
 A game uses 60 Event cards (5 piles of 12), 5 Propaganda cards and up to 4 Pivotal Events, as in the CT full scenario (CT 10.0). Pool cards that are not dealt stay out of the game unseen.
 
@@ -41,6 +41,7 @@ Cards below a Propaganda card are played in the next Campaign (CT 10.0).
 | DK-005 | KDP Orders PKK Out | C1 | If KDP is Host, set it to Tolerant |
 | DK-019 | Syria Security Protocol | C2 | If Syria is Host, set it to Tolerant |
 | DK-020 | OHAL | C2 | If Emergency Rule is Martial Law, set it to OHAL |
+| DK-111 | Camps on the Iranian Border | C2 | Set Iran posture to Tolerant (DEC-104, doc 55) |
 | DK-037 | HEP Founded | C3 | Legal Space to Open. Run Legal Politics lines 3 and 4 twice now |
 | DK-040 | Northern Iraq Vacuum | C3 | From now on, Tolerant allows Cross-Border and PKK Bases in the KDP Zone and PUK Zone |
 | DK-093 | Capture | C5 | If the Leadership is Abroad, apply Capture (07, section 5.2). If it is Present, do nothing |
@@ -79,23 +80,23 @@ The result is in the `deck_eligibility` column of the register. The `scenarios` 
 
 | Campaign | Register rows | Deck-eligible in register | Pool in deck | Deck-eligible in pool | Pile size | Draw choice |
 |---|---:|---:|---:|---:|---:|---|
-| C1 | 19 | 16 | 15 | 15 | 12 | 12 of 15 |
-| C2 | 22 | 20 | 18 | 18 | 12 | 12 of 18 |
+| C1 | 19 | 16 | 17 | 17 | 12 | 12 of 17 (DK-110 and DK-113 from doc 55) |
+| C2 | 22 | 20 | 19 | 19 | 12 | 12 of 19 (DK-111 from doc 55) |
 | C3 | 35 | 24 | 18 | 17 | 12 | 12 of 17 (DK-046 is a research lead since E-0082 fell to Low) |
-| C4 | 41 | 34 | 20 | 20 | 12 | 12 of 20 |
-| C5 | 43 | 33 | 20 | 20 | 12 | 12 of 20 |
+| C4 | 41 | 34 | 21 | 21 | 12 | 12 of 21 (DK-112 from doc 55) |
+| C5 | 43 | 33 | 22 | 22 | 12 | 12 of 22 (DK-115 and DK-116 from doc 55) |
 
 The register holds 159 rows. K-111 is counted in three Campaigns and K-112 in none. Eligible rows that are not in a pool stay in the register as reserves. Examples are the Akdivar judgment [K-090], the Saturday Mothers sit-in [K-060] and Article 8 amended [K-061]. The Pivotal source cards (K-006, K-052, K-053, K-072, K-074, K-114, K-115) leave the pools (section 4).
 
 ### 3.3 C1 meets the DD-13.2 minimum
 
-C1 has 15 deck-eligible pool cards. DD-13.2 asks for 14. The C1 register has 16 eligible rows. One of them, K-006, is the source of the ARGK Formed Pivotal, so it cannot also be a pool card. The pool grew from 12 to 15 in the R4 verification:
+C1 has 17 deck-eligible pool cards: the 15 below plus the Iran cards DK-110 and DK-113 (doc 55). DD-13.2 asks for 14. The C1 register has 16 eligible rows. One of them, K-006, is the source of the ARGK Formed Pivotal, so it cannot also be a pool card. The pool grew from 12 to 15 in the R4 verification:
 
 1. DK-013 Border Attack and Air Raid into Northern Iraq [K-123; E-0165]. Raised from Low to Moderate. Two Turkish press retrospectives give the 15 Aug 1986 air raid [S-0532; S-0533] and a CSM report of 2 Sep 1986 gives the Turkish reprisal claim [S-0534]. The Uludere site comes only from Wikipedia. The card prints no casualty total (C-072).
 2. DK-014 Human Rights Association Founded [K-124; E-0164]. Moderate. IHD's own page and a bianet history confirm the date and the 98 founders [S-0531; S-0530]. Both are IHD-derived, so the event stays Moderate. Soft effects only.
 3. DK-100 Neighbors Condemn the Raid [K-158; E-0340]. New. Moderate. One contemporary report [S-0534].
 
-The pile holds 12 cards, so each C1 game now draws 12 of 15. The leads no longer fill the pool. K-159 (martial law lifted in 11 more provinces, Mar 1985) is a research lead only: the source text could not be read [E-0341; S-0535].
+The pile holds 12 cards, so each C1 game now draws 12 of 17. The leads no longer fill the pool. K-159 (martial law lifted in 11 more provinces, Mar 1985) is a research lead only: the source text could not be read [E-0341; S-0535].
 
 ## 4. Pivotal Events
 
@@ -249,7 +250,7 @@ Resolved: 10, section 5.2, note 2 now places a Disputed Harm marker in Mardin fo
 
 ### C1 (Aug 1984 to 1986)
 
-1. The pool now holds 15 deck-eligible cards against the 14 minimum. Draw variety is small: 12 of 15.
+1. The pool now holds 17 deck-eligible cards against the 14 minimum, with the 2 Iran cards of doc 55. Draw variety: 12 of 17.
 2. Most C1 cards rest on one source family (MERIP, S-0246). An independent second source for E-0156, E-0158, E-0161, E-0162 and E-0275 would raise confidence.
 3. Leads to verify: the 1985 Court review of Law 3175 [E-0006], strategic village plans [E-0276], the 1986 mass trial [E-0277] and the Mar 1985 lifting of martial law in 11 provinces [E-0341; S-0535, text not read]. The Aug 1986 raid [E-0165] and the IHD founding [E-0164] were verified in R4.
 4. Two of the three new R4 events rest on one source each (CSM for E-0340). The Uludere site and the 12 Aug date still rest on Wikipedia alone.
@@ -257,7 +258,7 @@ Resolved: 10, section 5.2, note 2 now places a Disputed Harm marker in Mardin fo
 ### C2 (1987 to 1989)
 
 1. Three 1987 attacks on villages rest on one pro-government press family and are Low [E-0278; E-0279; E-0281]. They stay leads (K-140).
-2. Iran's role in 1987 is Low [E-0166]. The Iran box has no card.
+2. Iran's role in 1987 is Low [E-0166]. Doc 55 grades the Iran camps Moderate. DK-111 Camps on the Iranian Border is the C2 Iran card (DEC-104).
 3. The 1989 water threat to Syria is Low and its speaker is unclear [E-0306].
 4. The harm cards are dense here. Check in playtest that C2 does not feel like a harm list.
 

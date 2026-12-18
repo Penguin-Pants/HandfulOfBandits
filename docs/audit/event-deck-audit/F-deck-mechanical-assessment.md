@@ -57,7 +57,7 @@ Reading: the State side acts mainly through free Operations and placements. The 
 |:--|:--|:--|
 | P-01 | Add an optional `flavor` field to the card schema and print it | Brief requires flavor text; schema has no field. Needs `make schema` and print updates |
 | P-02 | Restore or summarize the source registry, or cite `references.yaml` | `S-` and `E-` IDs cannot be checked in this repository |
-| P-03 | Define the Iran box (entry and exit for Event-placed Guerrillas) or remove it | No card uses it; pieces placed there could not leave under 10.4 |
+| P-03 | Define the Iran box (entry and exit for Event-placed Guerrillas) or remove it | No card uses it; pieces placed there could not leave under 10.4. ✅ Resolved by doc 56: Iran is a host box with 3 links, a posture track and 6 cards (DEC-103 to DEC-106) |
 | P-04 | Convert some Europe +1 shaded sides to Opposition shifts or PKK Resources | Europe saturation (3.1) |
 | P-05 | Record the DK-018 attribution change as a DEC entry | Reverses DD-15.4 |
 | P-06 | Chain pair DK-093 before DK-097 (optional) | DK-097's text assumes the leader is in custody; it still works without it |

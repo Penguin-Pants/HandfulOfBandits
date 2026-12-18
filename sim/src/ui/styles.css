@@ -293,7 +293,6 @@ h3 {font-size:16px;}
 
 /* Approved on-map layout. Only the two remote spaces use the left column. */
 .atlas-subtitle {font:600 12px system-ui,sans-serif;letter-spacing:2px;fill:#6f6248;}
-.atlas-special {font:10px system-ui,sans-serif;letter-spacing:1px;fill:#5c6757;}
 .map-space.neighbor:not(.selected) .atlas-outline {stroke:#2b6b77;stroke-width:3;stroke-dasharray:7 4;}
 .map-space.selected .atlas-outline {stroke:#9a6a20;stroke-width:4;}
 
@@ -417,7 +416,6 @@ body:has(.play-screen) .tip {font-size:16px;}
    Upper case with open tracking reads as a printed COIN map (47 s4 option B). */
 .atlas-label {font:700 22px var(--label-font); letter-spacing:.06em; text-transform:uppercase; fill:var(--map-ink); stroke:var(--map-halo); stroke-opacity:.92; stroke-width:4.5px; stroke-linejoin:round; paint-order:stroke;}
 .atlas-subtitle {fill:var(--map-ink); stroke:var(--map-halo); stroke-width:3px; paint-order:stroke;}
-.atlas-special {fill:#3d4638; stroke:#ecE6d6; stroke-width:2.5px; paint-order:stroke;}
 .country-name {fill:#4a4336; fill-opacity:.85; stroke:#efe9da; stroke-opacity:.8; stroke-width:3px; font:600 24px var(--label-font); letter-spacing:4px;}
 .country-border-halo {stroke:#f3ecd9; stroke-opacity:.85; stroke-width:6;}
 .country-border {stroke:#3f3a33; stroke-width:2.6; stroke-dasharray:11 4 2 4;}

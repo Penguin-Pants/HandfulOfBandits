@@ -564,3 +564,28 @@
     tier: T0
   encoding: {status: encoded, reviewedAgainstText: true}
   sources: []
+- id: DK-112
+  campaign: C4
+  title: "Tehran Pledges to Curb the PKK (Nov 1993 and Jun 1994)"
+  date: "1993-11"
+  type: event
+  unshaded:
+    text: "Iran posture one step toward Hostile. Remove 1 Guerrilla from Iran."
+    owner: state
+    tier: T0
+    effects:
+      - {type: stepOrdinal, track: posture.iran, direction: next, steps: 1}
+      - {type: removePieces, piece: guerrilla, count: 1, space: iran}
+  shaded:
+    text: "On paper only: if Iran is Restricted, set it to Tolerant. Otherwise PKK Resources +2."
+    owner: pkk
+    tier: T0
+    effects:
+      - type: conditional
+        if: {type: trackIn, track: posture.iran, values: [restricted]}
+        then: [{type: setTrack, track: posture.iran, value: tolerant}]
+        else: [{type: adjustTrack, track: resources.pkk, delta: 2}]
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Doc 56 s2.3 (doc 55 H13). Unshaded removes a Guerrilla only, never the Base (IR-33)"}
+  eventConfidence: High
+  deckEligible: true
+  sources: [R-JENKINS12]

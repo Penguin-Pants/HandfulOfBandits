@@ -21,7 +21,7 @@ afterAll(() => {
 
 describe("sim replay", () => {
   it("reports the full campaign golden file identical", () => {
-    expect(replayFile(golden, kurdishDir)).toEqual({ exitCode: 0, lines: ["identical (158 commands)"] });
+    expect(replayFile(golden, kurdishDir)).toEqual({ exitCode: 0, lines: ["identical (180 commands)"] });
   });
 
   it("replays a stored session from its stored package", () => {

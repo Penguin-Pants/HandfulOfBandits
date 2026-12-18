@@ -53,7 +53,9 @@ describe("audit 7.3 setup errors show inline (V2)", () => {
     ["3. Guards Available before Law 3175", { outOfPlay: { guards: 10 } }, "warning", "V-PIECES", "", "guards"],
     ["4. Troops in an external box", { spaces: space("kdp-zone", { troops: 1, guerrilla: 4, pkkBase: 1 }) }, "error", "V-STACK", "spaces.kdp-zone.pieces", "kdp-zone"],
     ["4. Police in an external box", { spaces: space("puk-zone", { police: 1 }) }, "error", "V-STACK", "spaces.puk-zone.pieces", "puk-zone"],
-    ["4. a Guerrilla in Iran", { spaces: space("iran", { guerrilla: 1 }) }, "error", "V-STACK", "spaces.iran.pieces", "iran"],
+    // Doc 56 IR-03 (DEC-105): Iran holds at most 1 PKK Base and 4 Guerrillas.
+    ["4. five Guerrillas in Iran", { spaces: space("iran", { guerrilla: 5 }) }, "error", "V-STACK", "spaces.iran.pieces", "iran"],
+    ["4. two PKK Bases in Iran", { spaces: space("iran", { guerrilla: 2, pkkBase: 2 }) }, "error", "V-STACK", "spaces.iran.pieces", "iran"],
     ["4. a piece in Europe", { spaces: space("europe", { guerrilla: 1 }) }, "error", "V-STACK", "spaces.europe.pieces", "europe"],
     ["5. a level outside -2 to +2", { spaces: space("siirt", { police: 1, guerrilla: 1 }, -3) }, "error", "V-RANGE", "spaces.siirt.level", "siirt"],
     ["5. a level in an external box", { spaces: space("kdp-zone", { guerrilla: 4, pkkBase: 1 }, 1) }, "error", "V-RANGE", "spaces.kdp-zone.level", "kdp-zone"],
@@ -66,7 +68,13 @@ describe("audit 7.3 setup errors show inline (V2)", () => {
   it("keeps the setup-only rules out of play: Cross-Border Troops still fit in the KDP Zone", () => {
     const start = { spaces: { "kdp-zone": { pieces: {} } } } as unknown as Parameters<typeof stackingRoom>[1];
     expect(stackingRoom(kurdish.ruleset, start, "kdp-zone", "troops")).toBe(Number.POSITIVE_INFINITY);
-    expect(stackingRoom(kurdish.ruleset, start, "iran", "guerrilla")).toBe(Number.POSITIVE_INFINITY);
+    // Doc 56 IR-03: the Iran limits hold in play too.
+    expect(stackingRoom(kurdish.ruleset, start, "iran", "guerrilla")).toBe(4);
+  });
+
+  it("accepts 1 PKK Base and 4 Guerrillas in Iran (doc 56 IR-03)", () => {
+    const result = check({ spaces: space("iran", { guerrilla: 4, pkkBase: 1 }) });
+    expect(result.issues.filter((i) => i.level === "error")).toEqual([]);
   });
 
   it("gives the base package no setup warning", () => {
@@ -155,7 +163,7 @@ describe("saveVariant and sessions on a variant (V2)", () => {
   });
 
   it("refuses errors, a bad name and a folder outside the packages root", () => {
-    expect(thrown(() => service.saveVariant({ dir, name: "broken", overlay: { scenario: "full-campaign", spaces: space("iran", { guerrilla: 1 }) }, replace: false })).status).toBe(422);
+    expect(thrown(() => service.saveVariant({ dir, name: "broken", overlay: { scenario: "full-campaign", spaces: space("iran", { guerrilla: 5 }) }, replace: false })).status).toBe(422);
     expect(existsSync(join(dir, "variants", "broken.yaml"))).toBe(false);
     expect(thrown(() => service.saveVariant({ dir, name: "../escape", overlay, replace: false })).status).toBe(400);
     expect(thrown(() => service.saveVariant({ dir: kurdishDir, name: "outside", overlay, replace: false })).status).toBe(403);

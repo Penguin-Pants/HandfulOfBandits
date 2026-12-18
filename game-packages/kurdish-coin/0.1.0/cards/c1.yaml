@@ -546,16 +546,65 @@
       - {type: adjustTrack, track: legitimacy, delta: 1}
       - {type: adjustTrack, track: resources.state, delta: 1}
   shaded:
-    text: "Iran and Libya condemn the raid: shift Syria posture one step toward Host, or Europe +1 if Syria is already Host. PKK Resources +1."
+    text: "Iran and Libya condemn the raid: Iran posture one step toward Tolerant, or Europe +1 if Iran is already Tolerant. PKK Resources +1."
     owner: pkk
     tier: T0
     effects:
       - type: conditional
-        if: {type: trackIn, track: posture.syria, values: [host]}
+        if: {type: trackIn, track: posture.iran, values: [tolerant]}
         then: [{type: adjustTrack, track: europe, delta: 1}]
-        else: [{type: stepOrdinal, track: posture.syria, direction: previous, steps: 1}]
+        else: [{type: stepOrdinal, track: posture.iran, direction: previous, steps: 1}]
       - {type: adjustTrack, track: resources.pkk, delta: 1}
-  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Shaded: Europe +1 replaces the step at Host (S0 playtests)"}
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Shaded (doc 56 IR-34): the condemning neighbor is Iran, so the step moves the Iran posture, not Syria (audit contradiction resolved). Europe +1 replaces the step at Tolerant"}
   eventConfidence: Moderate
   deckEligible: true
-  sources: [E-0340, E-0165, S-0534, S-0532]
+  sources: [E-0340, E-0165, S-0534, S-0532, R-CSM86]
+- id: DK-110
+  campaign: C1
+  title: "Tehran Refuses Hot Pursuit (Oct-Nov 1984)"
+  date: "1984-11-28"
+  type: event
+  unshaded:
+    text: "Security agreement of 28 November: Iran posture one step toward Hostile. Activate all Guerrillas in Iran."
+    owner: state
+    tier: T0
+    effects:
+      - {type: stepOrdinal, track: posture.iran, direction: next, steps: 1}
+      - {type: setPieceState, piece: guerrilla, space: iran, from: underground, to: active, count: all}
+  shaded:
+    text: "No hot pursuit into Iran: move up to 2 Guerrillas from Hakkari or Van hinterland to Iran, free and Underground. They ignore posture entry limits."
+    owner: pkk
+    tier: T0
+    effects:
+      - type: forEachSpace
+        where: {type: spaceIn, spaces: [hakkari, van-rural]}
+        min: 1
+        max: 1
+        effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 2}, from: selected, to: iran}]
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Doc 56 s2.3 (doc 55 H3 to H5). Shaded: an Event move ignores posture entry; stacking still caps Iran at 4 Guerrillas (IR-32)"}
+  eventConfidence: High
+  deckEligible: true
+  sources: [R-GUNDOGAN03, R-GUNTER91, R-JENKINS12]
+- id: DK-113
+  campaign: C1
+  title: "War Trade with Iran (1984-1986)"
+  date: "1984"
+  type: event
+  unshaded:
+    text: "Neutral and profitable: State Resources +3. Iran posture one step toward Hostile."
+    owner: state
+    tier: T0
+    effects:
+      - {type: adjustTrack, track: resources.state, delta: 3}
+      - {type: stepOrdinal, track: posture.iran, direction: next, steps: 1}
+  shaded:
+    text: "Oil price collapse of 1986: State Resources -2. Iran posture one step toward Tolerant."
+    owner: pkk
+    tier: T0
+    effects:
+      - {type: adjustTrack, track: resources.state, delta: -2}
+      - {type: stepOrdinal, track: posture.iran, direction: previous, steps: 1}
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Doc 56 s2.3 (doc 55 H1, H2)"}
+  eventConfidence: Moderate
+  deckEligible: true
+  sources: [R-GUNDOGAN03]

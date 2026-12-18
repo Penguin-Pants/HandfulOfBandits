@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codes, op, pieces, play, ruleset, setLevel, setMarkers, setPieces, turnOf, withRoll } from "../../../../../test/board.ts";
+import { codes, op, pieces, play, ruleset, setLevel, setMarkers, setPieces, setTrack, turnOf, withRoll } from "../../../../../test/board.ts";
 import { crossBorderOrigins } from "./cross-border.ts";
 
 // T-VAL and T-OPS for Special Activities (11 P2-08; research 06 s3.1, s5.1 to s5.3; PA-06, PA-12, PA-14).
@@ -95,6 +95,13 @@ describe("Extort (06 s5.2, PA-12)", () => {
     const displaced = setMarkers(setPieces(pkkTurn, "bingol-tunceli", "guerrilla", 3), "bingol-tunceli", "displacement", 1, "new");
     expect(codes(displaced, op("pkk", "opSa", { op: "pkk.rally", locations: ["agri-igdir"], sa: sa(["bingol-tunceli"]) }))).toEqual(["extortDisplaced"]);
   });
+
+  it("IR-12: no Extort in Iran at any posture (doc 56 IR-12, DEC-105)", () => {
+    for (const posture of ["tolerant", "restricted", "hostile"]) {
+      const board = setTrack(setPieces(pkkTurn, "iran", "guerrilla", 2), "posture.iran", posture);
+      expect(codes(board, op("pkk", "opSa", { op: "pkk.rally", locations: ["agri-igdir"], sa: sa(["iran"]) })), posture).toEqual(["extortHost"]);
+    }
+  });
 });
 
 describe("Strike Collaborators (06 s5.3)", () => {
@@ -117,6 +124,14 @@ describe("Strike Collaborators (06 s5.3)", () => {
     expect(codes(board, op("pkk", "opSa", { op: "pkk.attack", locations: ["hakkari"], sa: sa({ hakkari: {} }) }))).toContain("saNotWithOp");
     const level = setLevel(board, "hakkari", 0);
     expect(play(level, op("pkk", "opSa", { op: "pkk.rally", locations: ["bingol-tunceli"], sa: sa({ hakkari: {} }) })).state.spaces["hakkari"]?.level).toBe(0);
+  });
+});
+
+describe("Cross-Border never targets Iran (doc 56 IR-15, DEC-103)", () => {
+  it("rejects Iran as a Cross-Border target", () => {
+    const board = setPieces(setTrack(stateTurn, "posture.iran", "hostile"), "iran", "guerrilla", 2, "active");
+    const command = op("state", "opSa", { op: "state.sweep", locations: ["iran"], sa: { action: "state.cross-border", locations: ["iran"], perLocation: { iran: { moves: [{ from: "hakkari", count: 1 }] } }, timing: "before" } });
+    expect(codes(board, command)).toContain("crossBorderTarget");
   });
 });
 

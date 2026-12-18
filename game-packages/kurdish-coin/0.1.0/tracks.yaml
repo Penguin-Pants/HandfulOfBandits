@@ -12,6 +12,7 @@
 - {id: posture.syria, kind: ordinal, steps: [host, tolerant, restricted, hostile], display: Syria posture, source: "04 s3.4"}
 - {id: posture.kdp, kind: ordinal, steps: [host, tolerant, restricted, hostile, aligned], display: KDP posture, source: "04 s3.4"}
 - {id: posture.puk, kind: ordinal, steps: [host, tolerant, restricted, hostile, aligned], display: PUK posture, source: "04 s3.4"}
+- {id: posture.iran, kind: ordinal, steps: [tolerant, restricted, hostile], display: Iran posture, source: "doc 55 s4, DEC-103"}
 - {id: europe, kind: numeric, min: 0, max: 5, display: Europe, source: "04 s3.6"}
 - {id: ceasefire, kind: ordinal, steps: [none, declared, reciprocalRestraint], display: Ceasefire, source: "04 s3.5"}
 - {id: legalSpace, kind: ordinal, steps: [absent, open, prosecuted, banned], display: Legal Space, source: "04 s3.7"}

@@ -211,6 +211,16 @@ describe("campaign procedures (19 s5 Campaign row)", () => {
     expect(pkk.candidates.some((c) => JSON.stringify(c.command).includes("\"from\":\"western-cities\""))).toBe(true);
   });
 
+  it("Redeploy: the PKK part fits routes into Iran to its Guerrilla room (doc 56 IR-16, PR 220 review)", () => {
+    let s = setTrack(setPieces(setPieces(turnOf("state"), "iran", "pkkBase", 1), "iran", "guerrilla", 3), "posture.iran", "tolerant");
+    s = setPieces(setPieces(setPieces(setPieces(s, "hakkari", "guerrilla", 2), "sirnak", "pkkBase", 0), "van-rural", "guerrilla", 0), "agri-igdir", "guerrilla", 0);
+    s = propaganda(setPieces(s, "kdp-zone", "pkkBase", 0), "redeploy");
+    const part = (gen(s, "redeployState", "state").candidates[0]?.command["choice"] ?? {}) as Record<string, unknown>;
+    const pkk = generateCandidates(engine, ruleset, s, "redeployPkk", "pkk", { familyCap: 14, broad: false, stateRedeploy: { troops: part["troops"] as never, police: part["police"] as never } });
+    allLegal(s, pkk);
+    expect(pkk.candidates.some((c) => JSON.stringify(c.command).includes("{\"from\":\"hakkari\",\"to\":\"iran\",\"count\":1}"))).toBe(true);
+  });
+
   it("Redeploy: the State part always moves Iraqi Troops out; the PKK part extends the chosen State part", () => {
     const s = propaganda(setPieces(turnOf("state"), "kdp-zone", "troops", 3), "redeploy");
     const state = gen(s, "redeployState", "state");
@@ -469,5 +479,39 @@ describe("C3 to C5 decisions", () => {
       const pkk = generateCandidates(engine, ruleset, s, "legalPoliticsPkk", "pkk", { familyCap: 14, broad: false, stateLegalPolitics: {} });
       expect(choices(pkk)).toEqual([null, { ceasefire: { leave: { pkk: true } } }]);
     });
+  });
+});
+
+// Doc 56 IR-60 (DEC-103, DEC-105): Iran is a March, Rally, Redeploy and Base box for the PKK, never a Diplomacy, Host Pressure or Extort target.
+describe("Iran candidates (doc 56 IR-60)", () => {
+  type Planned = { op?: string; locations?: string[]; sa?: { action: string; locations: string[] } | null };
+  const plans = (set: CandidateSet): Planned[] => set.candidates.map((c) => (c.command["plan"] ?? {}) as Planned);
+  const camp = (s: GameState): GameState => setPieces(setTrack(s, "posture.iran", "tolerant"), "iran", "guerrilla", 2);
+
+  it("at Tolerant with a Guerrilla in Hakkari offers March into Iran and Rally in Iran", () => {
+    const s = withCard(camp(rich(turnOf("pkk"))), "DK-014");
+    const set = gen(s, "card", "pkk", true);
+    allLegal(s, set);
+    expect(plans(set).some((p) => p.op === "pkk.march" && (p.locations ?? []).includes("iran"))).toBe(true);
+    expect(plans(set).some((p) => p.op === "pkk.rally" && (p.locations ?? []).includes("iran"))).toBe(true);
+    expect(plans(set).filter((p) => ["pkk.extort", "pkk.host-pressure"].includes(p.sa?.action ?? "") && (p.sa?.locations ?? []).includes("iran"))).toEqual([]);
+  });
+
+  it("offers a March into Iran that fits its last free Guerrilla slot (IR-16, PR 220 review)", () => {
+    let s = setPieces(camp(rich(turnOf("pkk"))), "iran", "guerrilla", 3);
+    s = setPieces(setPieces(setPieces(s, "hakkari", "guerrilla", 3), "van-rural", "guerrilla", 0), "agri-igdir", "guerrilla", 0);
+    const set = gen(withCard(s, "DK-014"), "card", "pkk", true);
+    allLegal(withCard(s, "DK-014"), set);
+    type Move = { count: number };
+    const arriving = plans(set).filter((p) => p.op === "pkk.march" && (p.locations ?? []).includes("iran"))
+      .map((p) => ((p as { perLocation?: Record<string, { moves: Move[] }> }).perLocation?.["iran"]?.moves ?? []).reduce((n, m) => n + m.count, 0));
+    expect(arriving.length).toBeGreaterThan(0);
+    expect(new Set(arriving)).toEqual(new Set([1]));
+  });
+
+  it("never offers Diplomacy on Iran", () => {
+    const s = withCard(camp(rich(turnOf("state"))), "DK-014");
+    const set = gen(s, "card", "state", true);
+    expect(plans(set).filter((p) => p.sa?.action === "state.diplomacy" && p.sa.locations.includes("iran"))).toEqual([]);
   });
 });

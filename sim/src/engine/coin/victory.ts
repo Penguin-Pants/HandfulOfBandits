@@ -72,7 +72,7 @@ export function recordSheet(ruleset: Ruleset, state: GameState): JsonObject {
     stateInstitutionalEffectiveness: band(ruleset, statePop(state), statePop(setup), "recordSheet.boardGap"),
     pkkOrganizationalLeverage: band(ruleset, leverage(state), leverage(setup), "recordSheet.boardGap"),
     emergencyRule: String(state.tracks[TRACK.emergencyRule]),
-    postures: { syria: String(state.tracks[TRACK.syria]), kdp: String(state.tracks[TRACK.kdp]), puk: String(state.tracks[TRACK.puk]) },
+    postures: { syria: String(state.tracks[TRACK.syria]), kdp: String(state.tracks[TRACK.kdp]), puk: String(state.tracks[TRACK.puk]), iran: String(state.tracks[TRACK.iran]) },
     ceasefire: String(state.tracks["ceasefire"]),
   };
 }

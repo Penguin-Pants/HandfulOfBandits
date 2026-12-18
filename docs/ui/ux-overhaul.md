@@ -6,7 +6,7 @@ Malatya fills the former unlabeled gap with grey hatching and an OUTSIDE PLAY la
 
 ## Board and interaction
 
-The board uses parchment terrain, brown playable-area borders and slate dash-dot country boundaries. Selection is gold. Dashed teal outlines show the selected space's rules connections. Highlighting Diyarbakir hinterland leaves the enclosed city's boundary separate. A country frontier does not grant movement permission. Iran is labeled EVENTS ONLY and Europe TRACK ONLY.
+The board uses parchment terrain, brown playable-area borders and slate dash-dot country boundaries. Selection is gold. Dashed teal outlines show the selected space's rules connections. Highlighting Diyarbakir hinterland leaves the enclosed city's boundary separate. A country frontier does not grant movement permission. Iran shows its posture like the other host boxes (doc 56 IR-50). Europe is labeled TRACK ONLY.
 
 Names use Georgia at 22 SVG units. Status uses 14-unit system type and population uses 16 units. Counted pieces retain their original shapes, with T/P/G letters on State cubes and 18-unit counts. Dense spaces show an explicit remaining-group count. Inspection keeps every piece, face, marker and count available.
 

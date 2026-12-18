@@ -42,7 +42,8 @@ describe("approved atlas geometry", () => {
   it("shares the Syria frontier with KDP without a Mardin–KDP border", () => {
     expect(shares("syria-bekaa", "kdp-zone")).toBe(true);
     expect(shares("mardin", "kdp-zone")).toBe(false);
-    expect(view.links).toHaveLength(36);
+    // 36 links plus the 3 Iran links (doc 56 IR-02).
+    expect(view.links).toHaveLength(39);
     expect(view.links.some(l => [l.a,l.b].includes("syria-bekaa") && [l.a,l.b].includes("kdp-zone"))).toBe(false);
   });
 

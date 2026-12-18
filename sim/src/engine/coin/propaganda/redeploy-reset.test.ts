@@ -58,4 +58,21 @@ describe("P3a-01 (research 05 s6.7, s6.8; DEC-53)", () => {
     expect(codes(at(inCampaign(ruleset, turnOf("pkk"), "C5"), "reset"), {type: "Advance"})).toEqual(["noNextCampaign"]);
   });
 
+  // Doc 56 IR-10 and IR-16: Guerrillas Redeploy into Iran next to its PKK Base, up to 4 in the box.
+  it("IR-16: Redeploy into Iran stops at the Guerrilla limit of 4, over all routes of the plan", () => {
+    const camp = at(setPieces(setPieces(setPieces(setTrack(turnOf("pkk"), "posture.iran", "tolerant"), "iran", "pkkBase", 1), "iran", "guerrilla", 3), "van-rural", "guerrilla", 1), "redeploy");
+    expect(codes(camp, choose({guerrilla: [{from: "hakkari", to: "iran", count: 2}]}))).toContain("stackingLimit");
+    expect(codes(camp, choose({guerrilla: [{from: "hakkari", to: "iran", count: 1}, {from: "van-rural", to: "iran", count: 1}]}))).toContain("stackingLimit");
+    expect(codes(camp, choose({guerrilla: [{from: "hakkari", to: "iran", count: 1}]}))).toEqual([]);
+    expect(play(camp, choose({guerrilla: [{from: "hakkari", to: "iran", count: 1}]})).state.spaces["iran"]?.pieces["guerrilla"]).toEqual({underground: 4, active: 0});
+  });
+
+  it("IR-10: Redeploy into Iran is closed at Hostile and Activates the group at Restricted", () => {
+    const camp = (posture: string): GameState => at(setPieces(setTrack(turnOf("pkk"), "posture.iran", posture), "iran", "pkkBase", 1), "redeploy");
+    expect(codes(camp("hostile"), choose({guerrilla: [{from: "hakkari", to: "iran", count: 1}]}))).toContain("redeployWhere");
+    const {state} = play(camp("restricted"), choose({guerrilla: [{from: "hakkari", to: "iran", count: 1}]}));
+    expect(state.spaces["iran"]?.pieces["guerrilla"]).toEqual({underground: 0, active: 1});
+    expect(state.tracks["resources.pkk"]).toBe(4);
+  });
+
 });

@@ -99,7 +99,7 @@ export function snapshot(r: Ruleset, s: GameState): JsonObject {
     legitimacy: Number(s.tracks["legitimacy"]),
     europe: Number(s.tracks["europe"]),
     emergencyRule: String(s.tracks["emergencyRule"]),
-    postures: { syria: String(s.tracks["posture.syria"]), kdp: String(s.tracks["posture.kdp"]), puk: String(s.tracks["posture.puk"]) },
+    postures: { syria: String(s.tracks["posture.syria"]), kdp: String(s.tracks["posture.kdp"]), puk: String(s.tracks["posture.puk"]), iran: String(s.tracks["posture.iran"]) },
     markers: markerTotals,
     scores: view.scores,
     harm: view.harm,
