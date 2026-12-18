@@ -3,7 +3,7 @@ import type { ResolutionStep } from "../src/engine/core/exec.ts";
 import type { AnyCommand, GameState, LogEntry } from "../src/engine/core/types.ts";
 import { reviewSteps } from "../src/server/bot-review.ts";
 import type { LogEntryRow } from "../src/store/repos/log-entries.ts";
-import { engine, inCampaign, op, ruleset, setPieces, setTrack, turnOf, withCard, withRoll } from "./board.ts";
+import { engine, inCampaign, op, ruleset, setMarkers, setPieces, setTrack, turnOf, withCard, withRoll } from "./board.ts";
 import { kurdish } from "./kurdish-package.ts";
 
 function review(state: GameState, command: AnyCommand, faction: string) {
@@ -72,7 +72,10 @@ describe("committed bot review", () => {
     expect(pending.live.pending?.resume?.op).toBe("pkk.rally");
     expect(pending.steps.map(s => s.name)).toEqual(["pkk.host-pressure"]);
     expect(pending.steps[0]?.notice).toMatch(/Choose new legal Rally/);
-    const skipped = review(withRoll(setTrack(noSupply, "resources.pkk", 3), 1), command, "pkk");
+    // No open Rally space after Host Pressure: every domestic space Displaced, PUK and Syria Hostile,
+    // Europe capped. A map take (DEC-107) cannot help, so the Operation ends.
+    const closed = setTrack(setTrack(ruleset.spaces.filter((x) => x.kind === "domestic").reduce((s, x) => setMarkers(s, x.id, "displacement", 1), noSupply), "posture.puk", "hostile"), "posture.syria", "hostile");
+    const skipped = review(withRoll(setTrack(closed, "resources.pkk", 3), 1), command, "pkk");
     expect(skipped.steps.map(s => s.name)).toEqual(["pkk.host-pressure", "pkk.rally"]);
     expect(skipped.steps[1]?.locations).toEqual([]);
     expect(effectData(skipped.steps[1]?.entries ?? [])).toEqual([expect.objectContaining({ reason: "noLegalReplacement" })]);

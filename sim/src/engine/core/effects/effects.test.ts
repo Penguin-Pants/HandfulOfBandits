@@ -50,6 +50,41 @@ describe("piece primitives", () => {
     expect(entries[1]).toMatchObject({ kind: "EffectSkipped", data: { reason: "supply", count: 2 } });
   });
 
+  // DEC-107: with none Available, a placement takes pieces from the listed map spaces.
+  const drained = (): GameState => {
+    const placed = run(empty, { type: "placePieces", piece: "soldier", count: 6, space: "hills", state: null }).state;
+    return placed;
+  };
+
+  it("placePieces takes the shortfall from a source space when none is Available (DEC-107)", () => {
+    const { state, entries } = run(drained(), { type: "placePieces", piece: "soldier", count: 2, space: "city", state: null, takeFrom: [{ space: "hills", state: null, count: 2 }] });
+    expect(at(state, "city", "soldier")).toBe(2);
+    expect(at(state, "hills", "soldier")).toBe(4);
+    expect(state.pools["soldier"]?.available).toBe(0);
+    // Logged as a move, so the log, bot review and the no-effect rule read source and target (DEC-95).
+    expect(entries[0]).toMatchObject({ kind: "EffectApplied", data: { effect: "movePieces", from: "hills", to: "city", taken: true, count: 2 } });
+  });
+
+  it("placePieces uses Available first and takes only the rest (DEC-107)", () => {
+    const start = run(empty, { type: "placePieces", piece: "soldier", count: 5, space: "hills", state: null }).state;
+    const { state } = run(start, { type: "placePieces", piece: "soldier", count: 3, space: "city", state: null, takeFrom: [{ space: "hills", state: null, count: 3 }] });
+    expect(at(state, "city", "soldier")).toBe(3);
+    expect(at(state, "hills", "soldier")).toBe(3);
+    expect(state.pools["soldier"]?.available).toBe(0);
+  });
+
+  it("placePieces never takes from the target space (DEC-107)", () => {
+    const { state, entries } = run(drained(), { type: "placePieces", piece: "soldier", count: 1, space: "hills", state: null, takeFrom: [{ space: "hills", state: null, count: 1 }] });
+    expect(at(state, "hills", "soldier")).toBe(6);
+    expect(kinds(entries)).toEqual(["EffectSkipped:supply"]);
+  });
+
+  it("placePieces skips a source that holds too few pieces (DEC-107)", () => {
+    const { state, entries } = run(drained(), { type: "placePieces", piece: "soldier", count: 2, space: "city", state: null, takeFrom: [{ space: "refuge", state: null, count: 2 }] });
+    expect(at(state, "city", "soldier")).toBeLessThanOrEqual(0);
+    expect(kinds(entries)).toContain("EffectSkipped:absent");
+  });
+
   it("placePieces into a space where the type may not stack places none", () => {
     const { state, entries } = run(empty, { type: "placePieces", piece: "soldier", count: 1, space: "refuge", state: null });
     expect(at(state, "refuge", "soldier")).toBe(0);

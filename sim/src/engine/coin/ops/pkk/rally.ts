@@ -12,6 +12,7 @@ import { adjustEurope, count, europeCap, hasTag, isTerrain, markers, pay, space 
 import { rallyBaseOpen, rallyGuerrillasOpen } from "../common-pkk.ts";
 import { EUROPE_SPACE, FACE, FACTION, MARKER, PIECE, TAG, TERRAIN, TRACK } from "../ids.ts";
 import { asCount, asString } from "../plan.ts";
+import { draftsTakes, readTakes, remainingSources, sourcesFor, takenTotal, takeRun, takeViolations } from "../take.ts";
 import { agitationCost, agitationExecute, agitationViolations, canAgitate, readAgitation, type AgitationSpend } from "./agitation.ts";
 
 const ruleRef = "06 s4.1";
@@ -116,6 +117,9 @@ export function rallySpaceViolations(ruleset: Ruleset, state: GameState, part: A
     // flip
     v("rallyFlipGuerrilla", "Flipping needs a Guerrilla here.");
   }
+  // DEC-107: pieces this option places may come from the map when none is Available.
+  const placed = [...(choice === "place" || (extra ?? 0) > 0 ? [PIECE.guerrilla] : []), ...(choice === "base" ? [PIECE.pkkBase] : [])];
+  out.push(...takeViolations(ruleset, state, loc, part.perLocation[loc], placed));
   return out;
 }
 
@@ -130,20 +134,23 @@ export function rallyDemand(ruleset: Ruleset, state: GameState, part: ActionPart
 export const NO_BASE_AVAILABLE = "No PKK Base is Available.";
 export const NO_GUERRILLA_AVAILABLE = "No Guerrilla is Available.";
 
-/** The Base pool is short when the `base` choices need more Bases than are Available. */
-export function baseShort(state: GameState, basing: number): boolean {
-  return basing > (state.pools[PIECE.pkkBase]?.available ?? 0);
+/** The Base pool is short when the `base` choices need more Bases than are Available plus `fromMap` (DEC-107). */
+export function baseShort(state: GameState, basing: number, fromMap = 0): boolean {
+  return basing > (state.pools[PIECE.pkkBase]?.available ?? 0) + fromMap;
 }
 
-/** The Guerrilla pool is short when Guerrillas are needed, none is Available and no `base` returns any (decision 13). */
-export function guerrillaShort(state: GameState, placing: number, basing: number): boolean {
-  return placing > 0 && (state.pools[PIECE.guerrilla]?.available ?? 0) === 0 && basing === 0;
+/**
+ * The Guerrilla pool is short when Guerrillas are needed, none is Available, no `base` returns any
+ * (decision 13) and none can come from the map (`fromMap`, DEC-107).
+ */
+export function guerrillaShort(state: GameState, placing: number, basing: number, fromMap = 0): boolean {
+  return placing > 0 && (state.pools[PIECE.guerrilla]?.available ?? 0) === 0 && basing === 0 && fromMap === 0;
 }
 
-function supplyViolations(state: GameState, placing: number, basing: number): Violation[] {
+function supplyViolations(state: GameState, part: ActionPart, placing: number, basing: number): Violation[] {
   return [
-    ...(baseShort(state, basing) ? [at(null, "rallySupply", NO_BASE_AVAILABLE, ruleRef)] : []),
-    ...(guerrillaShort(state, placing, basing) ? [at(null, "rallySupply", NO_GUERRILLA_AVAILABLE, ruleRef)] : []),
+    ...(baseShort(state, basing, takenTotal(part, PIECE.pkkBase)) ? [at(null, "rallySupply", NO_BASE_AVAILABLE, ruleRef)] : []),
+    ...(guerrillaShort(state, placing, basing, takenTotal(part, PIECE.guerrilla)) ? [at(null, "rallySupply", NO_GUERRILLA_AVAILABLE, ruleRef)] : []),
   ];
 }
 
@@ -185,7 +192,9 @@ export const rally: ActionHandler = {
       placing += d.guerrillas;
       basing += d.bases;
     }
-    out.push(...supplyViolations(state, placing, basing));
+    out.push(...supplyViolations(state, part, placing, basing));
+    // DEC-107: with drafted takes, each later space is checked again on the board earlier takes leave.
+    if (out.length === 0 && draftsTakes(part)) out.push(...takeRun(ruleset, state, part, (board, loc) => rallySpaceViolations(ruleset, board, part, loc), (ctx, loc) => { placeAll(ctx, { locations: [loc], perLocation: part.perLocation }, { ...options, free: true }); }).violations);
     const agits = agitations(options);
     if (agits.length > modifierLimit(state, MOD.extraAgitate, "maxSpaces", 1) || new Set(agits.map(a => a.space)).size !== agits.length || options.subActions.length > agits.length) out.push(at(null, "rallySubAction", "Choose different Agitate spaces within the current limit.", ruleRef));
     // Agitate runs after the placements, so check it on that board (only when the spaces pass).
@@ -211,8 +220,15 @@ function placeAll(ctx: Exec, part: ActionPart, options: ActionOptions): void {
         adjustEurope(ctx, param(ctx.ruleset, "rally.europeGain", "number"), ruleRef);
         continue;
       }
+      // DEC-107: the shortfall of an empty pool comes from the drafted map sources.
+      const takes = readTakes(part.perLocation[loc]) ?? [];
+      let guerrillaSources = sourcesFor(takes, PIECE.guerrilla);
       const place = (n: number): void => {
-        if (n > 0) ctx.apply({ type: "placePieces", piece: PIECE.guerrilla, count: n, space: loc, state: FACE.underground, ruleRef, assumptionRef: null });
+        if (n <= 0) return;
+        const mark = ctx.entries.length;
+        ctx.apply({ type: "placePieces", piece: PIECE.guerrilla, count: n, space: loc, state: FACE.underground, takeFrom: guerrillaSources, ruleRef, assumptionRef: null });
+        // The Academy extra uses only what `place` left of the drafted takes.
+        guerrillaSources = remainingSources(guerrillaSources, ctx.entries.slice(mark));
       };
       const choice = option(part, loc);
       if (choice === "place") place(placeCount(ctx.ruleset, ctx.state, part, loc) ?? 0);
@@ -225,7 +241,7 @@ function placeAll(ctx: Exec, part: ActionPart, options: ActionOptions): void {
           if (n > 0) ctx.apply({ type: "removePieces", piece: PIECE.guerrilla, state: face, count: n, space: loc, to: "available", ruleRef, assumptionRef: null });
           left -= n;
         }
-        ctx.apply({ type: "placePieces", piece: PIECE.pkkBase, count: 1, space: loc, state: null, ruleRef, assumptionRef: null });
+        ctx.apply({ type: "placePieces", piece: PIECE.pkkBase, count: 1, space: loc, state: null, takeFrom: sourcesFor(takes, PIECE.pkkBase), ruleRef, assumptionRef: null });
       }
       place(asCount(part.perLocation[loc]?.["extra"]) ?? 0);
     }

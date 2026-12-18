@@ -116,6 +116,23 @@ export function shown(fields: readonly FormField[], f: FormField, values: Values
   return Object.entries(f.when ?? {}).every(([key, want]) => (values[key] ?? fields.find((x) => x.key === key)?.default) === want);
 }
 
+/**
+ * A `take` field's value (DEC-107): source spaces with a count each, as `space=count` joined by commas.
+ * One placement may draw its shortfall from several spaces.
+ */
+export function readTakeValue(value: string | undefined): [string, number][] {
+  return (value ?? "").split(",").flatMap((item) => {
+    const [space, n] = item.split("=");
+    const count = Number(n);
+    return space === undefined || space === "" || !Number.isSafeInteger(count) || count < 1 ? [] : [[space, count] as [string, number]];
+  });
+}
+
+/** The `take` field value for these sources; a count below 1 drops the source. */
+export function takeValue(sources: readonly (readonly [string, number])[]): string {
+  return sources.filter(([, n]) => n >= 1).map(([space, n]) => `${space}=${String(n)}`).join(",");
+}
+
 /** One location's per-location object: numbers, choices and its moves. A hidden field is not sent. */
 export function perLocation(fields: readonly FormField[], values: Values, moves: readonly Move[] = [], loc?: string): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -127,6 +144,15 @@ export function perLocation(fields: readonly FormField[], values: Values, moves:
     }
     const v = values[f.key] ?? f.default;
     if (v === undefined || v === "") continue;
+    if (f.kind === "take") {
+      // DEC-107: each source space and its count, packed into the `take` list. Never the target.
+      const piece = f.piece;
+      if (piece === undefined) continue;
+      const entries = readTakeValue(v).filter(([space]) => space !== loc).map(([space, count]) => ({ piece, space, count }));
+      if (entries.length === 0) continue;
+      out["take"] = [...(Array.isArray(out["take"]) ? (out["take"] as unknown[]) : []), ...entries];
+      continue;
+    }
     out[f.key] = f.kind === "number" ? Number(v) : v;
   }
   return out;

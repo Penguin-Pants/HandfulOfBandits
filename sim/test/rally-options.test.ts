@@ -27,6 +27,8 @@ const mod = (state: GameState, id: string, params: Record<string, number>): Game
 
 const start = turnOf("pkk");
 // Şırnak: Pop 1, 1 PKK Base, 1 Underground Guerrilla.
+// DEC-107: an empty pool greys an option only when the map holds no piece to take. `bare` clears a piece type from the map.
+const bare = (state: GameState, piece: string, keep: readonly string[] = []): GameState => ({ ...state, spaces: Object.fromEntries(Object.entries(state.spaces).map(([id, sp]) => [id, keep.includes(id) ? sp : { ...sp, pieces: { ...sp.pieces, [piece]: {} } }])) });
 const lone = guerrillas(start, "sirnak", 1);
 
 describe("Rally options: SA timing and Resources", () => {
@@ -177,7 +179,7 @@ describe("Rally options: invalid parts are dropped from the probe (D6 as revised
 
 describe("Rally options: supply per pool (step 5a)", () => {
   it("no PKK Base Available: base is greyed with the check message; place and flip keep their own flags", () => {
-    const board = pool(guerrillas(start, "mardin", 2), "pkkBase", 0);
+    const board = bare(pool(guerrillas(start, "mardin", 2), "pkkBase", 0), "pkkBase");
     const r = query(board, rally({ mardin: { option: "place" } }));
     expect(flag(r, "mardin", "base")).toEqual({ legal: false, reason: NO_BASE, uncertain: false });
     expect(flag(r, "mardin", "place")).toEqual(legal);
@@ -187,7 +189,7 @@ describe("Rally options: supply per pool (step 5a)", () => {
   });
 
   it("no Guerrilla Available, one Rally space: place is greyed with the check message", () => {
-    const board = pool(lone, "guerrilla", 0);
+    const board = bare(pool(lone, "guerrilla", 0), "guerrilla", ["sirnak"]);
     const r = query(board, rally({ sirnak: { option: "place" } }));
     expect(flag(r, "sirnak", "place")).toEqual({ legal: false, reason: NO_GUERRILLA, uncertain: false });
     expect(engine.validate(ruleset, board, rally({ sirnak: { option: "place" } })).violations.map((v) => v.message)).toContain(NO_GUERRILLA);
@@ -200,14 +202,14 @@ describe("Rally options: supply per pool (step 5a)", () => {
   });
 
   it("no PKK Base Available, base in A and flip in B: A's base is greyed, B's flip stays legal", () => {
-    const board = pool(guerrillas(guerrillas(start, "mardin", 2), "sirnak", 0, 1), "pkkBase", 0);
+    const board = bare(pool(guerrillas(guerrillas(start, "mardin", 2), "sirnak", 0, 1), "pkkBase", 0), "pkkBase");
     const r = query(board, rally({ mardin: { option: "base" }, sirnak: { option: "flip" } }));
     expect(flag(r, "mardin", "base")).toMatchObject({ legal: false, reason: NO_BASE });
     expect(flag(r, "sirnak", "flip")).toEqual(legal);
   });
 
   it("1 PKK Base Available, base in A then B: A stays legal, B is greyed", () => {
-    const board = pool(guerrillas(guerrillas(start, "mardin", 2), "elazig", 2), "pkkBase", 1);
+    const board = bare(pool(guerrillas(guerrillas(start, "mardin", 2), "elazig", 2), "pkkBase", 1), "pkkBase");
     const r = query(board, rally({ mardin: { option: "base" }, elazig: { option: "base" } }));
     expect(flag(r, "mardin", "base")).toEqual(legal);
     expect(flag(r, "elazig", "base")).toMatchObject({ legal: false, reason: NO_BASE });
@@ -220,7 +222,7 @@ describe("Rally options: supply per pool (step 5a)", () => {
   });
 
   it("Academy extra is Guerrilla demand: flip with extra 1 is greyed when none is Available, legal with extra 0", () => {
-    const board = pool(guerrillas(mod(start, "academy", { extra: 2 }), "syria-bekaa", 0, 1), "guerrilla", 0);
+    const board = bare(pool(guerrillas(mod(start, "academy", { extra: 2 }), "syria-bekaa", 0, 1), "guerrilla", 0), "guerrilla", ["syria-bekaa"]);
     expect(flag(query(board, rally({ "syria-bekaa": { option: "flip", extra: 1 } })), "syria-bekaa", "flip")).toEqual({ legal: false, reason: NO_GUERRILLA, uncertain: false });
     expect(flag(query(board, rally({ "syria-bekaa": { option: "flip", extra: 0 } })), "syria-bekaa", "flip")).toEqual(legal);
   });
@@ -232,12 +234,20 @@ describe("Rally options: supply per pool (step 5a)", () => {
     expect(flag(r, "elazig", "base")).toEqual(legal);
   });
 
-  it("no Base and no Guerrilla Available: the Base pass drops A, then the Guerrilla pass greys place in B; B's flip stays legal", () => {
-    const board = pool(pool(guerrillas(guerrillas(start, "mardin", 2), "elazig", 0, 1), "pkkBase", 0), "guerrilla", 0);
+  it("no Base and no Guerrilla Available: the Base pass drops A; place in B may take A's Guerrillas (DEC-107); B's flip stays legal", () => {
+    const board = bare(bare(pool(pool(guerrillas(guerrillas(start, "mardin", 2), "elazig", 0, 1), "pkkBase", 0), "guerrilla", 0), "pkkBase"), "guerrilla", ["mardin", "elazig"]);
     const r = query(board, rally({ mardin: { option: "base" }, elazig: { option: "flip" } }));
     expect(flag(r, "mardin", "base")).toMatchObject({ legal: false, reason: NO_BASE });
-    expect(flag(r, "elazig", "place")).toEqual({ legal: false, reason: NO_GUERRILLA, uncertain: false });
+    expect(flag(r, "elazig", "place")?.legal).toBe(true);
     expect(flag(r, "elazig", "flip")).toEqual(legal);
+  });
+});
+
+describe("Rally options: map take (DEC-107)", () => {
+  it("no PKK Base Available but one on the map: base stays open for Commit to judge", () => {
+    const board = pool(guerrillas(start, "mardin", 2), "pkkBase", 0);
+    const r = query(board, rally({ mardin: { option: "base" } }));
+    expect(flag(r, "mardin", "base")?.legal).toBe(true);
   });
 });
 

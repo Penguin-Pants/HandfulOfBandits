@@ -51,6 +51,7 @@ Status (2026-11-20): Phases 1 and 2 complete. Phases 3a to 3c built; their desig
 | [55-iran-proposal.md](55-iran-proposal.md) | Proposal: Iran's historical role, the Iran box as a limited camp, new and changed cards by priority |
 | [56-iran-requirements.md](56-iran-requirements.md) | Requirements for the Iran change: map, engine, 6 cards and the DK-100 fix, rules text, UI, bots and one balance run (DEC-103 to DEC-106) |
 | [57-iran-build-plan.md](57-iran-build-plan.md) | Build plan for the Iran change: failing tests, data, engine, cards, UI, bots, regeneration and two balance runs |
+| [58-map-piece-take-build-plan.md](58-map-piece-take-build-plan.md) | Build plan: take a piece from the map when none is Available, for Operations, Events and ARGK Formed (DEC-107) |
 
 ## Method
 
