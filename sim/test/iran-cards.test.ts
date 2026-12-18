@@ -173,10 +173,10 @@ describe("DK-116 Border Incident at Piranshahr", () => {
 });
 
 describe("DK-100 Neighbors Condemn the Raid, shaded (IR-34)", () => {
-  it("moves Iran one step toward Tolerant, or Europe +1 at Tolerant; PKK Resources +1; Syria never changes", () => {
+  it("moves Iran one step toward Tolerant, or PKK Resources +2 at Tolerant (P-04); PKK Resources +1; Syria never changes", () => {
     const restricted = event(setTrack(iran(pkk, "restricted"), "posture.syria", "tolerant"), "DK-100", "shaded");
     expect([posture(restricted), restricted.tracks["europe"], restricted.tracks["resources.pkk"], restricted.tracks["posture.syria"]]).toEqual(["tolerant", 1, 6, "tolerant"]);
     const tolerant = event(iran(pkk, "tolerant"), "DK-100", "shaded");
-    expect([posture(tolerant), tolerant.tracks["europe"], tolerant.tracks["posture.syria"]]).toEqual(["tolerant", 2, "host"]);
+    expect([posture(tolerant), tolerant.tracks["europe"], tolerant.tracks["resources.pkk"], tolerant.tracks["posture.syria"]]).toEqual(["tolerant", 1, 8, "host"]);
   });
 });
