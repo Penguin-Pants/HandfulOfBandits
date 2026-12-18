@@ -104,7 +104,19 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Ankara names the raid a reprisal for the loss of its soldiers: Legitimacy +1. State Resources +1.
 
-**S:** Iran and Libya condemn the raid: shift Syria posture one step toward Host, or Europe +1 if Syria is already Host. PKK Resources +1.
+**S:** Iran and Libya condemn the raid: Iran posture one step toward Tolerant, or Europe +1 if Iran is already Tolerant. PKK Resources +1.
+
+### DK-110 · Tehran Refuses Hot Pursuit (Oct-Nov 1984)
+
+**U:** Security agreement of 28 November: Iran posture one step toward Hostile. Activate all Guerrillas in Iran.
+
+**S:** No hot pursuit into Iran: move up to 2 Guerrillas from Hakkari or Van hinterland to Iran, free and Underground. They ignore posture entry limits.
+
+### DK-113 · War Trade with Iran (1984-1986)
+
+**U:** Neutral and profitable: State Resources +3. Iran posture one step toward Hostile.
+
+**S:** Oil price collapse of 1986: State Resources -2. Iran posture one step toward Tolerant.
 
 ## A.2 Campaign C2: 1987–1989
 
@@ -227,6 +239,16 @@ Current package text is reproduced below for reading beside the rules. Original 
 ### DK-035 · Propaganda
 
 **Propaganda:** Conduct a Propaganda round (6.0). No player Event choice.
+
+### DK-111 · Camps on the Iranian Border (1987-1989)
+
+**Mandatory structural card.**
+
+**Always:** Set Iran posture to Tolerant. DEC-104: mandatory in C2, so the Iran camp opens in every game, from any posture. Evidence: Moderate (Gunter 1991; Jenkins 2012).
+
+**U:** Turkish intelligence maps the camps: place 2 Troops in Van hinterland or Ağrı-Iğdır, then a free Sweep in that space.
+
+**S:** Infiltration of April 1989: place 1 PKK Base and 1 Guerrilla in Iran. Then move up to 2 Guerrillas from Iran to Hakkari, Van hinterland or Ağrı-Iğdır, Underground.
 
 ## A.3 Campaign C3: 1990–1992
 
@@ -470,6 +492,12 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **Propaganda:** Conduct a Propaganda round (6.0). No player Event choice.
 
+### DK-112 · Tehran Pledges to Curb the PKK (Nov 1993 and Jun 1994)
+
+**U:** Iran posture one step toward Hostile. Remove 1 Guerrilla from Iran.
+
+**S:** On paper only: if Iran is Restricted, set it to Tolerant. Otherwise PKK Resources +2.
+
 ## A.5 Campaign C5: 1996–1999
 
 ### DK-093 · Capture (Feb 1999)
@@ -599,6 +627,18 @@ Current package text is reproduced below for reading beside the rules. Original 
 ### DK-099 · Propaganda
 
 **Propaganda:** Conduct a Propaganda round (6.0). No player Event choice.
+
+### DK-115 · Joint Border Operation Agreed (Aug-Oct 1996)
+
+**U:** Erbakan in Tehran: Iran posture one step toward Hostile. The State conducts a free Sweep in Hakkari, Van hinterland or Ağrı-Iğdır.
+
+**S:** Iran fails to cooperate: flip all Guerrillas in Iran Underground. Move up to 3 Guerrillas from Iran to one linked space, free and Underground. State Resources -1.
+
+### DK-116 · Border Incident at Piranshahr (Jul-Aug 1999)
+
+**U:** Hot pursuit at the frontier: remove up to 2 Guerrillas from Iran, Active first.
+
+**S:** Tehran detains Turkish soldiers: Legitimacy -1. Iran posture one step toward Tolerant.
 
 ## A.6 Pivotal Events in Hand
 
