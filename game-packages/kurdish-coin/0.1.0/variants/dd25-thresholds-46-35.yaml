@@ -1,4 +1,4 @@
 # TEST VARIANT (doc 40), not the game rules: thresholds State 46 and PKK 35 only; setup unchanged.
-base: d86e0fb767e58066705e7363b1280003882e3ddbc3b635389bd7da8d692cb4a3
+base: e5b4b351d1d5c37778bc9991e115de3f8ff468ec8f2d14fc9011f3d6f3075a95
 scenario: full-campaign
 thresholds: {state: 46, pkk: 35}

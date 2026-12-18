@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { GameState } from "../src/engine/core/types.ts";
 import { controlOf } from "../src/engine/coin/ops/common.ts";
 import { mapSupply, remainingSources, takeSources } from "../src/engine/coin/ops/take.ts";
-import { codes, inCampaign, op, pieces, play, ruleset, setPieces, turnOf, withCard, withRoll } from "./board.ts";
+import { codes, inCampaign, op, pieces, play, ruleset, setPieces, setTrack, turnOf, withCard, withRoll } from "./board.ts";
 
 // DEC-107 (rules 1.4.2): with none Available, the owner takes a piece of the needed type from a map space.
 const pool = (state: GameState, piece: string, available: number): GameState => ({ ...state, pools: { ...state.pools, [piece]: { ...state.pools[piece], outOfPlay: state.pools[piece]?.outOfPlay ?? 0, available } } });
@@ -136,6 +136,22 @@ describe("ARGK Formed takes from the map (DEC-107)", () => {
     expect(pieces(state, "sirnak", "guerrilla")["underground"]).toBe(at + 1);
     expect(pieces(state, "mardin", "guerrilla")["underground"]).toBe(before - 1);
     expect(codes(board, { ...command, take: { sirnak: [{ piece: "guerrilla", space: "sirnak", count: 1 }] } })).toEqual(["takeSameSpace"]);
+  });
+});
+
+describe("A take keeps the Iran limits (DEC-107; doc 56 IR-16, IR-11)", () => {
+  // Iran at Tolerant with 4 Guerrillas, no Guerrilla Available and Guerrillas in Hakkari to take.
+  const board = pool(setPieces(setPieces(setTrack(turnOf("pkk"), "posture.iran", "tolerant"), "iran", "guerrilla", 4), "hakkari", "guerrilla", 2), "guerrilla", 0);
+
+  it("refuses a take that would make a 5th Guerrilla in Iran", () => {
+    expect(codes(board, rally({ iran: { option: "place", count: 1, take: [{ piece: "guerrilla", space: "hakkari", count: 1 }] } }))).toContain("rallyPlaceCount");
+    // Place at the limit (no count) with a drafted take is refused too, so Iran keeps 4.
+    expect(codes(board, rally({ iran: { option: "place", take: [{ piece: "guerrilla", space: "hakkari", count: 1 }] } }))).not.toEqual([]);
+  });
+
+  it("refuses a Base taken into Iran", () => {
+    const base = pool(setPieces(board, "kdp-zone", "pkkBase", 1), "pkkBase", 0);
+    expect(codes(base, rally({ iran: { option: "base", take: [{ piece: "pkkBase", space: "kdp-zone" }] } }))).toContain("rallyBaseHost");
   });
 });
 

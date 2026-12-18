@@ -82,6 +82,8 @@ export const cardsSchema = elementList(
       campaign: id,
       title: text,
       date: text.optional(),
+      /** Editorial context line, 1 to 400 characters. Printed and shown only. No rule reads it (DEC-108). */
+      flavor: text.max(400).optional(),
       type: z.enum(["event", "capability", "momentum", "pivotal", "propaganda"]),
       mandatory: z.boolean().default(false),
       always: z.array(effect).default([]),

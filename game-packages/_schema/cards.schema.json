@@ -20,6 +20,11 @@
         "type": "string",
         "minLength": 1
       },
+      "flavor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 400
+      },
       "type": {
         "type": "string",
         "enum": [

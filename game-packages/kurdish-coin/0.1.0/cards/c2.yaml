@@ -84,6 +84,7 @@
   - S-0246
   - S-0251
   date: '1987-03-04'
+  flavor: "On 4 March 1987 Turkish jets bombed camps in northern Iraq after PKK raids. Civilian casualties were reported and disputed."
   eventConfidence: Moderate
 - id: DK-018
   campaign: C2
@@ -162,6 +163,7 @@
   - E-0169
   - S-0158
   date: '1987-06-20'
+  flavor: "Pınarcık village, Mardin province, 20 June 1987. Many villagers were killed. Reports of the toll and of responsibility differ."
   eventConfidence: Moderate
 - id: DK-019
   campaign: C2
@@ -209,6 +211,7 @@
     value: tolerant
     ifEquals: host
   date: 1987-07
+  flavor: "In July 1987 Özal visited Damascus and signed a security protocol in which Syria promised to curb anti-Turkish groups. The PKK kept its Syrian and Bekaa bases."
   eventConfidence: High
   mandatory: true
 - id: DK-020
@@ -260,6 +263,7 @@
     value: ohal
     ifEquals: martialLaw
   date: '1987-07-19'
+  flavor: "In July 1987 a civilian state of emergency replaced martial law in the southeast. A regional 'super-governor' coordinated security forces across eight, later more, provinces."
   eventConfidence: High
   mandatory: true
 - id: DK-021
@@ -314,6 +318,7 @@
   - E-0167
   - S-0246
   date: 1987-03
+  flavor: "Şırnak and Mardin provinces, March 1987. No source for this event has been found."
   eventConfidence: Moderate
 - id: DK-022
   campaign: C2
@@ -352,6 +357,7 @@
   - E-0280
   - S-0361
   date: 1987-07
+  flavor: "Southeastern Turkey, 1987. The date and the unit for this event are not established."
   eventConfidence: Moderate
 - id: DK-023
   campaign: C2
@@ -394,6 +400,7 @@
   - S-0451
   - S-0209
   date: '1988-08-25'
+  flavor: "In August 1988 Iraqi forces launched the final Anfal offensive in Badinan, using chemical weapons. Turkey closed and reinforced the border as refugees fled north."
   eventConfidence: High
 - id: DK-024
   campaign: C2
@@ -434,6 +441,7 @@
   - S-0248
   - S-0461
   date: 1988-09
+  flavor: "Turkey admitted tens of thousands of Iraqi Kurds fleeing Anfal in 1988. They stayed for years in camps near Diyarbakır, Mardin and Muş."
   eventConfidence: High
 - id: DK-025
   campaign: C2
@@ -498,6 +506,7 @@
   - S-0453
   - S-0454
   date: 1988-11
+  flavor: "The PKK burned village schools and killed teachers in the late 1980s, calling them agents of assimilation. Many schools in the region closed."
   eventConfidence: Moderate
 - id: DK-026
   campaign: C2
@@ -542,6 +551,7 @@
   - S-0457
   - S-0458
   date: '1989-03-26'
+  flavor: "In March 1989 the social democratic SHP swept southeastern town halls with Kurdish candidates. Local politics became a channel for Kurdish demands."
   eventConfidence: High
 - id: DK-027
   campaign: C2
@@ -734,6 +744,7 @@
   - E-0301
   - S-0455
   date: 1989-08
+  flavor: "Southeastern Turkey, 1989. The date and scale of this force increase are not established."
   eventConfidence: Moderate
 - id: DK-028
   campaign: C2
@@ -774,6 +785,7 @@
   - S-0024
   - S-0453
   date: '1989-10-14'
+  flavor: "In October 1989 the Kurdish Institute of Paris hosted an international conference on the Kurds, with Danielle Mitterrand's support. Several Turkish deputies attended."
   eventConfidence: High
 - id: DK-029
   campaign: C2
@@ -829,6 +841,7 @@
   chainAfter:
   - DK-028
   date: 1989-11
+  flavor: "The SHP expelled seven Kurdish deputies after the Paris conference. The expulsions led directly to the first pro-Kurdish legal party, HEP, in 1990."
   eventConfidence: Moderate
 - id: DK-030
   campaign: C2
@@ -876,6 +889,7 @@
   - S-0453
   - S-0460
   date: '1989-11-24'
+  flavor: "On 24 November 1989 PKK fighters killed 28 people, including children, in İkiyaka village near Yüksekova. Many victims belonged to village-guard families."
   eventConfidence: Moderate
 - id: DK-031
   campaign: C2
@@ -928,6 +942,7 @@
   - E-0308
   - S-0453
   date: '1989-12-22'
+  flavor: "Çukurca district, Hakkari province, 1989. No source for this event has been found."
   eventConfidence: Moderate
 - id: DK-032
   campaign: C2
@@ -960,6 +975,7 @@
   - E-0304
   - S-0453
   date: '1989-09-26'
+  flavor: "A September 1989 decree promised detainees immediate access to a lawyer. Human rights groups reported that police and gendarmes rarely allowed it."
   eventConfidence: Moderate
 - id: DK-033
   campaign: C2
@@ -1028,6 +1044,7 @@
   - S-0454
   - S-0453
   date: '1989'
+  flavor: "Amnesty International and Helsinki Watch reported systematic torture and deaths in custody in the southeast at the end of the 1980s. The reports fed European criticism of Turkey."
   eventConfidence: Moderate
 - id: DK-034
   campaign: C2
@@ -1067,10 +1084,12 @@
   - E-0303
   - S-0454
   date: 1989-09
+  flavor: "Southeastern Turkey, September 1989. No source for this event has been found. Decree 413 of April 1990 later covered exile."
   eventConfidence: Moderate
 - id: DK-035
   campaign: C2
   title: Propaganda
+  flavor: "1987-1989: emergency rule, the village guards and attacks on villages widen the war."
   type: propaganda
   deckEligible: false
   unshaded:
@@ -1087,6 +1106,7 @@
   campaign: C2
   title: "Camps on the Iranian Border (1987-1989)"
   date: "1987"
+  flavor: "From the late 1980s PKK units operated in the mountains along the Iranian border."
   type: event
   mandatory: true
   always:

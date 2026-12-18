@@ -8,7 +8,7 @@ export function ActiveCards({ view }: { readonly view: BoardView }) {
   return (
     <section className="panel card-face active-cards" aria-label="Active cards">
       <header><h3>Active cards</h3></header>
-      <ul>{modifiers.map((m) => <li key={m.id}>{m.title}: {m.duration === "untilReset" ? "until Reset" : "for the rest of the game"}</li>)}</ul>
+      <ul>{modifiers.map((m) => <li key={m.id}>{m.title}: {m.duration === "untilReset" ? "until Reset" : "for the rest of the game"}{m.flavor === null ? null : <p className="card-flavor"><em>{m.flavor}</em></p>}</li>)}</ul>
     </section>
   );
 }
