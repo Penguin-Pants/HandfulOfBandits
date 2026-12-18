@@ -230,15 +230,12 @@
     tier: T0
     blockOnly: false
   shaded:
-    text: 'Emergency rule draws scrutiny: Legitimacy -1. Europe +1.'
+    text: 'Emergency rule draws scrutiny: Legitimacy -1.'
     owner: pkk
     effects:
     - type: adjustTrack
       track: legitimacy
       delta: -1
-    - type: adjustTrack
-      track: europe
-      delta: 1
     tier: T0
     blockOnly: false
   encoding:
@@ -416,15 +413,12 @@
     tier: T0
     blockOnly: false
   shaded:
-    text: 'Camps under strain: place 1 Reception marker in Diyarbakır City. Europe +1.'
+    text: 'Camps under strain: place 1 Reception marker in Diyarbakır City.'
     owner: pkk
     effects:
     - type: placeMarker
       marker: reception
       space: diyarbakir-city
-    - type: adjustTrack
-      track: europe
-      delta: 1
     tier: T0
     blockOnly: false
   encoding:
@@ -815,12 +809,9 @@
     tier: T0
     blockOnly: false
   shaded:
-    text: 'Expelled deputies speak abroad: Europe +1. Shift Diyarbakır City one level toward Opposition.'
+    text: 'Expelled deputies speak abroad: shift Diyarbakır City one level toward Opposition.'
     owner: pkk
     effects:
-    - type: adjustTrack
-      track: europe
-      delta: 1
     - type: shiftLevel
       space: diyarbakir-city
       direction: opposition
@@ -953,15 +944,12 @@
     tier: T0
     blockOnly: false
   shaded:
-    text: 'Lawyers barred again: Legitimacy -1. Europe +1.'
+    text: 'Lawyers barred again: Legitimacy -1.'
     owner: pkk
     effects:
     - type: adjustTrack
       track: legitimacy
       delta: -1
-    - type: adjustTrack
-      track: europe
-      delta: 1
     tier: T0
     blockOnly: false
   encoding:

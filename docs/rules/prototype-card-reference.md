@@ -94,7 +94,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Tolerated civil society: Legitimacy +1.
 
-**S:** Documentation begins: Europe +1.
+**S:** Documentation begins: PKK Resources +1.
 
 ### DK-016 · Propaganda
 
@@ -104,7 +104,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Ankara names the raid a reprisal for the loss of its soldiers: Legitimacy +1. State Resources +1.
 
-**S:** Iran and Libya condemn the raid: Iran posture one step toward Tolerant, or Europe +1 if Iran is already Tolerant. PKK Resources +1.
+**S:** Iran and Libya condemn the raid: Iran posture one step toward Tolerant, or PKK Resources +2 if Iran is already Tolerant. PKK Resources +1.
 
 ### DK-110 · Tehran Refuses Hot Pursuit (Oct-Nov 1984)
 
@@ -150,7 +150,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Regional governor: the State conducts a free Garrison, then a free Sweep in one space.
 
-**S:** Emergency rule draws scrutiny: Legitimacy -1. Europe +1.
+**S:** Emergency rule draws scrutiny: Legitimacy -1.
 
 ### DK-021 · Attacks on Rival Newroz Gatherings (Mar 1987)
 
@@ -174,7 +174,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Humanitarian opening: Legitimacy +2. State Resources -2.
 
-**S:** Camps under strain: place 1 Reception marker in Diyarbakır City. Europe +1.
+**S:** Camps under strain: place 1 Reception marker in Diyarbakır City.
 
 ### DK-025 · Attacks on Village Schools (Nov 1988)
 
@@ -204,7 +204,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Party discipline holds: shift Şanlıurfa or Adıyaman one level toward Support if it has State Control and Police.
 
-**S:** Expelled deputies speak abroad: Europe +1. Shift Diyarbakır City one level toward Opposition.
+**S:** Expelled deputies speak abroad: shift Diyarbakır City one level toward Opposition.
 
 ### DK-030 · İkikaya Village Killings (Nov 1989)
 
@@ -222,7 +222,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Custody reform: Legitimacy +2.
 
-**S:** Lawyers barred again: Legitimacy -1. Europe +1.
+**S:** Lawyers barred again: Legitimacy -1.
 
 ### DK-033 · Abuse and Killings in Custody Reported (1989)
 
@@ -256,7 +256,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** If Emergency Rule is OHAL, set it to OHAL Extended Powers. Village Clearance is now available (DD-07.2; 07, section 8.2).
 
-**S:** Press curbs: Legitimacy -2. Europe +1.
+**S:** Press curbs: Legitimacy -2.
 
 ### DK-037 · HEP Founded (Jun 1990)
 
@@ -278,7 +278,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Language ban lifted: Legitimacy +2. Shift one City with State Control and Police one level toward Support.
 
-**S:** Article 8 prosecutions: Legitimacy -1. Europe +1.
+**S:** Article 8 prosecutions: Legitimacy -1.
 
 ### DK-040 · Northern Iraq Vacuum (Apr 1991)
 
@@ -306,7 +306,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Block only: place a State Harm marker in Mardin and in Şırnak. No other effect.
 
-**S:** Place a State Harm marker in Mardin and in Şırnak. Legitimacy -1. Europe +1. Shift Mardin one level toward Opposition.
+**S:** Place a State Harm marker in Mardin and in Şırnak. Legitimacy -1. Shift Mardin one level toward Opposition.
 
 ### DK-044 · Turkey-Syria Accord (1992)
 
@@ -330,25 +330,25 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Block only: place a State Harm marker in Diyarbakır hinterland. No other effect.
 
-**S:** Place a State Harm marker in Diyarbakır hinterland. Legitimacy -1. Europe +1.
+**S:** Place a State Harm marker in Diyarbakır hinterland. Legitimacy -1.
 
 ### DK-049 · Journalists and Press Staff Killed (1992)
 
 **U:** Block only: place a Disputed Harm marker in Diyarbakır City. No other effect.
 
-**S:** Place a Disputed Harm marker in Diyarbakır City. Reveal 1 Covert marker at random. Europe +1.
+**S:** Place a Disputed Harm marker in Diyarbakır City. Reveal 1 Covert marker at random.
 
 ### DK-050 · Özgür Gündem Begins Publication (May 1992)
 
 **U:** Press prosecutions: State Momentum: until the next Reset, Agitation in Diyarbakır City costs 1 more per step.
 
-**S:** Reporting raises the cost of harm: Europe +1. PKK Momentum: until the next Reset, each revealed Covert marker costs Legitimacy 1 more.
+**S:** Reporting raises the cost of harm. PKK Momentum: until the next Reset, each revealed Covert marker costs Legitimacy 1 more.
 
 ### DK-051 · Prosecutor Files to Close HEP (Jul 1992)
 
 **U:** Place the Closure Case marker now if none is on the track. Legal Space to Prosecuted.
 
-**S:** The case draws attention abroad: Europe +1.
+**S:** The case draws donors abroad: PKK Resources +1.
 
 ### DK-052 · Attack on Boğazköy Gendarme Station (Nov 1992)
 
@@ -360,7 +360,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Apply 07, section 10.1: remove 1 Office or 1 Guerrilla, in that priority, from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there.
 
-**S:** Apply 07, section 10.1 as unshaded. Then Europe +1 (calls for an inquiry).
+**S:** Apply 07, section 10.1 as unshaded. Then Legitimacy -1 (calls for an inquiry).
 
 ### DK-055 · Propaganda
 
@@ -378,7 +378,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** If Ceasefire is Declared, the State may accept now: Ceasefire to Reciprocal Restraint and Legitimacy +1. Otherwise no effect.
 
-**S:** If Ceasefire is None, set it to Declared. PUK posture one step toward Host. Europe +1.
+**S:** If Ceasefire is None, set it to Declared. PUK posture one step toward Host.
 
 ### DK-058 · President Özal Dies (Apr 1993)
 
@@ -408,7 +408,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Place a Disputed Harm marker in Batman City. A prosecution opens: Legitimacy +1.
 
-**S:** Place a Disputed Harm marker in Batman City. Reveal 1 Covert marker at random. Europe +1.
+**S:** Place a Disputed Harm marker in Batman City. Reveal 1 Covert marker at random.
 
 ### DK-063 · Destruction in Lice (Oct 1993)
 
@@ -462,7 +462,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** The State conducts a free Sweep and a free Assault in the KDP Zone through Cross-Border, moving up to 10 Troops from Hakkari or Şırnak (access and Disputed Harm rules apply).
 
-**S:** Fighters disperse and return: move up to 4 Guerrillas from the KDP Zone to Hakkari or Şırnak, Underground. Legitimacy -1. Europe +1.
+**S:** Fighters disperse and return: move up to 4 Guerrillas from the KDP Zone to Hakkari or Şırnak, Underground. Legitimacy -1.
 
 ### DK-072 · EU-Turkey Customs Union (Mar 1995)
 
@@ -514,7 +514,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Contained inquiry: reveal 1 Covert marker at random. A minister resigns: Legitimacy +1.
 
-**S:** Reveal up to 2 Covert markers at random (07, section 10.2). Europe +1.
+**S:** Reveal up to 2 Covert markers at random (07, section 10.2).
 
 ### DK-080 · Susurluk Commission Report (May 1997)
 
@@ -604,7 +604,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Province relief: Legitimacy +1. The State may move Emergency Rule one step toward Normalizing now.
 
-**S:** Emergency rule renewed elsewhere: Legitimacy -1. Europe +1.
+**S:** Emergency rule renewed elsewhere: Legitimacy -1.
 
 ### DK-094 · HADEP Wins Local Offices (Apr 1999)
 

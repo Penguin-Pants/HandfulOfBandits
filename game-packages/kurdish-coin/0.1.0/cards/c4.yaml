@@ -52,7 +52,7 @@
                     then: [{type: adjustTrack, track: legitimacy, delta: 1}]
               - {label: Do not accept, effects: []}
   shaded:
-    text: "If Ceasefire is None, set it to Declared. PUK posture one step toward Host. Europe +1."
+    text: "If Ceasefire is None, set it to Declared. PUK posture one step toward Host."
     owner: pkk
     tier: T0
     effects:
@@ -62,7 +62,6 @@
           - {type: setTrack, track: ceasefire, value: declared}
           - {type: setFlag, flag: ceasefireDeclaredByPkk, value: true}
       - {type: stepOrdinal, track: posture.puk, direction: previous, steps: 1}
-      - {type: adjustTrack, track: europe, delta: 1}
   encoding: {status: encoded, encodedBy: "P3b-07e", reviewedAgainstText: true, note: "U: not with the State Restraint Broken marker, as the ceasefire step (DEC-73). S: a PKK declaration without the declaration's own Europe +1 (DEC-69 point 6)"}
   eventConfidence: Moderate
   deckEligible: true
@@ -183,13 +182,12 @@
       - {type: placeMarker, marker: disputedHarm, space: batman-city}
       - {type: adjustTrack, track: legitimacy, delta: 1}
   shaded:
-    text: "Place a Disputed Harm marker in Batman City. Reveal 1 Covert marker at random. Europe +1."
+    text: "Place a Disputed Harm marker in Batman City. Reveal 1 Covert marker at random."
     owner: pkk
     tier: T3
     effects:
       - {type: placeMarker, marker: disputedHarm, space: batman-city}
       - {type: procedure, id: covert.revealRandom}
-      - {type: adjustTrack, track: europe, delta: 1}
   encoding: {status: encoded, encodedBy: "P3b-07f", reviewedAgainstText: true, note: "Perpetrators disputed (C-035): Disputed Harm. Random reveal as DK-049 (procedure covert.revealRandom)"}
   eventConfidence: High
   deckEligible: true
@@ -436,7 +434,7 @@
       - {type: freeAction, action: state.sweep, constraints: {spaces: [kdp-zone], sa: state.cross-border, maxLift: 10}}
       - {type: freeAction, action: state.assault, constraints: {spaces: [kdp-zone], sa: state.cross-border, noLift: true}}
   shaded:
-    text: "Fighters disperse and return: move up to 4 Guerrillas from the KDP Zone to Hakkari or Şırnak, Underground. Legitimacy -1. Europe +1."
+    text: "Fighters disperse and return: move up to 4 Guerrillas from the KDP Zone to Hakkari or Şırnak, Underground. Legitimacy -1."
     owner: pkk
     tier: T1
     effects:
@@ -445,7 +443,6 @@
           - {label: Hakkari, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 4}, from: kdp-zone, to: hakkari}]}
           - {label: Şırnak, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 4}, from: kdp-zone, to: sirnak}]}
       - {type: adjustTrack, track: legitimacy, delta: -1}
-      - {type: adjustTrack, track: europe, delta: 1}
   encoding: {status: encoded, encodedBy: "P3b-07g", reviewedAgainstText: true, note: "As DK-041: one lift of up to 10 Troops with the Sweep (maxLift, B5); the Assault lifts none (noLift). Shaded: one destination"}
   eventConfidence: High
   deckEligible: true
