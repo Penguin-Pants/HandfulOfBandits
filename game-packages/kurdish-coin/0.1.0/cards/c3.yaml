@@ -13,12 +13,11 @@
     effects:
       - {type: setTrack, track: emergencyRule, value: ohalExtendedPowers, ifEquals: ohal}
   shaded:
-    text: "Press curbs: Legitimacy -2. Europe +1."
+    text: "Press curbs: Legitimacy -2."
     owner: pkk
     tier: T0
     effects:
       - {type: adjustTrack, track: legitimacy, delta: -2}
-      - {type: adjustTrack, track: europe, delta: 1}
   encoding: {status: encoded, encodedBy: "P3b-07a", reviewedAgainstText: true, note: "Village Clearance is open from C3 (switch.on.C3, 10 s6.2), so the second unshaded sentence needs no effect (DEC-68)"}
   eventConfidence: Moderate
   deckEligible: true
@@ -108,12 +107,11 @@
         effects:
           - {type: shiftLevel, space: selected, direction: support, steps: 1}
   shaded:
-    text: "Article 8 prosecutions: Legitimacy -1. Europe +1."
+    text: "Article 8 prosecutions: Legitimacy -1."
     owner: pkk
     tier: T0
     effects:
       - {type: adjustTrack, track: legitimacy, delta: -1}
-      - {type: adjustTrack, track: europe, delta: 1}
   encoding: {status: encoded, encodedBy: "P3b-07a", reviewedAgainstText: true}
   eventConfidence: High
   deckEligible: true
@@ -231,14 +229,13 @@
       - {type: placeMarker, marker: stateHarm, space: mardin}
       - {type: placeMarker, marker: stateHarm, space: sirnak}
   shaded:
-    text: "Place a State Harm marker in Mardin and in Şırnak. Legitimacy -1. Europe +1. Shift Mardin one level toward Opposition."
+    text: "Place a State Harm marker in Mardin and in Şırnak. Legitimacy -1. Shift Mardin one level toward Opposition."
     owner: pkk
     tier: T2
     effects:
       - {type: placeMarker, marker: stateHarm, space: mardin}
       - {type: placeMarker, marker: stateHarm, space: sirnak}
       - {type: adjustTrack, track: legitimacy, delta: -1}
-      - {type: adjustTrack, track: europe, delta: 1}
       - {type: shiftLevel, space: mardin, direction: opposition, steps: 1}
   encoding: {status: encoded, encodedBy: "P3b-07b", reviewedAgainstText: true, note: "Block-only harmer side (08 s7.2 item 3)"}
   eventConfidence: High
@@ -347,13 +344,12 @@
     effects:
       - {type: placeMarker, marker: stateHarm, space: diyarbakir-rural}
   shaded:
-    text: "Place a State Harm marker in Diyarbakır hinterland. Legitimacy -1. Europe +1."
+    text: "Place a State Harm marker in Diyarbakır hinterland. Legitimacy -1."
     owner: pkk
     tier: T2
     effects:
       - {type: placeMarker, marker: stateHarm, space: diyarbakir-rural}
       - {type: adjustTrack, track: legitimacy, delta: -1}
-      - {type: adjustTrack, track: europe, delta: 1}
   encoding: {status: encoded, encodedBy: "P3b-07b", reviewedAgainstText: true, note: "Block-only harmer side (08 s7.2 item 3)"}
   eventConfidence: High
   deckEligible: true
@@ -372,13 +368,12 @@
     effects:
       - {type: placeMarker, marker: disputedHarm, space: diyarbakir-city}
   shaded:
-    text: "Place a Disputed Harm marker in Diyarbakır City. Reveal 1 Covert marker at random. Europe +1."
+    text: "Place a Disputed Harm marker in Diyarbakır City. Reveal 1 Covert marker at random."
     owner: pkk
     tier: T3
     effects:
       - {type: placeMarker, marker: disputedHarm, space: diyarbakir-city}
       - {type: procedure, id: covert.revealRandom}
-      - {type: adjustTrack, track: europe, delta: 1}
   encoding: {status: encoded, encodedBy: "P3b-07b", reviewedAgainstText: true, note: "Perpetrators disputed (F-019): Disputed Harm. Random reveal per 07 s10.2 item 2 (procedure covert.revealRandom)"}
   eventConfidence: High
   deckEligible: true
@@ -396,11 +391,10 @@
     effects:
       - {type: addModifier, id: press-prosecutions, duration: untilReset, params: {extra: 1}}
   shaded:
-    text: "Reporting raises the cost of harm: Europe +1. PKK Momentum: until the next Reset, each revealed Covert marker costs Legitimacy 1 more."
+    text: "Reporting raises the cost of harm. PKK Momentum: until the next Reset, each revealed Covert marker costs Legitimacy 1 more."
     owner: pkk
     tier: T0
     effects:
-      - {type: adjustTrack, track: europe, delta: 1}
       - {type: addModifier, id: press-reporting, duration: untilReset, params: {extra: 1}}
   encoding: {status: encoded, encodedBy: "P3b-07c", reviewedAgainstText: true, note: "Per step = per shift level, Rally and Propaganda Agitation (DEC-68)"}
   eventConfidence: High
@@ -425,11 +419,11 @@
           - {type: setFlag, flag: closureCase, value: true}
           - {type: setTrack, track: legalSpace, value: prosecuted}
   shaded:
-    text: "The case draws attention abroad: Europe +1."
+    text: "The case draws donors abroad: PKK Resources +1."
     owner: pkk
     tier: T0
     effects:
-      - {type: adjustTrack, track: europe, delta: 1}
+      - {type: adjustTrack, track: resources.pkk, delta: 1}
   encoding: {status: encoded, encodedBy: "P3b-07a", reviewedAgainstText: true, note: "As the HEP Founded filing; with a case already filed (DEC-68) or Legal Space Banned (DEC-72) nothing happens"}
   eventConfidence: High
   deckEligible: true
@@ -470,12 +464,12 @@
     effects:
       - {type: procedure, id: hizbullah.unattributed}
   shaded:
-    text: "Apply 07, section 10.1 as unshaded. Then Europe +1 (calls for an inquiry)."
+    text: "Apply 07, section 10.1 as unshaded. Then Legitimacy -1 (calls for an inquiry)."
     owner: pkk
     tier: T3
     effects:
       - {type: procedure, id: hizbullah.unattributed}
-      - {type: adjustTrack, track: europe, delta: 1}
+      - {type: adjustTrack, track: legitimacy, delta: -1}
   encoding: {status: encoded, encodedBy: "P3b-07b", reviewedAgainstText: true, note: "Non-player procedure; open to both factions (05 s5 item 1 exception, DEC-68). Underground Guerrilla first; no target: nothing"}
   eventConfidence: Moderate
   deckEligible: true

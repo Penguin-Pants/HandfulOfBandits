@@ -120,7 +120,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Tolerated civil society: Legitimacy +1.
 
-**S:** Documentation begins: Europe +1.
+**S:** Documentation begins: PKK Resources +1.
 
 *Lawyers, writers and former prisoners founded the Human Rights Association in July 1986. Its branches in the southeast became the main civilian record of abuses by all sides.*
 
@@ -134,7 +134,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Ankara names the raid a reprisal for the loss of its soldiers: Legitimacy +1. State Resources +1.
 
-**S:** Iran and Libya condemn the raid: Iran posture one step toward Tolerant, or Europe +1 if Iran is already Tolerant. PKK Resources +1.
+**S:** Iran and Libya condemn the raid: Iran posture one step toward Tolerant, or PKK Resources +2 if Iran is already Tolerant. PKK Resources +1.
 
 *Northern Iraq, 1986. Iran and Libya condemned a Turkish air raid, according to press reports.*
 
@@ -192,7 +192,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Regional governor: the State conducts a free Garrison, then a free Sweep in one space.
 
-**S:** Emergency rule draws scrutiny: Legitimacy -1. Europe +1.
+**S:** Emergency rule draws scrutiny: Legitimacy -1.
 
 *In July 1987 a civilian state of emergency replaced martial law in the southeast. A regional 'super-governor' coordinated security forces across eight, later more, provinces.*
 
@@ -224,7 +224,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Humanitarian opening: Legitimacy +2. State Resources -2.
 
-**S:** Camps under strain: place 1 Reception marker in Diyarbakır City. Europe +1.
+**S:** Camps under strain: place 1 Reception marker in Diyarbakır City.
 
 *Turkey admitted tens of thousands of Iraqi Kurds fleeing Anfal in 1988. They stayed for years in camps near Diyarbakır, Mardin and Muş.*
 
@@ -264,7 +264,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Party discipline holds: shift Şanlıurfa or Adıyaman one level toward Support if it has State Control and Police.
 
-**S:** Expelled deputies speak abroad: Europe +1. Shift Diyarbakır City one level toward Opposition.
+**S:** Expelled deputies speak abroad: shift Diyarbakır City one level toward Opposition.
 
 *The SHP expelled seven Kurdish deputies after the Paris conference. The expulsions led directly to the first pro-Kurdish legal party, HEP, in 1990.*
 
@@ -288,7 +288,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Custody reform: Legitimacy +2.
 
-**S:** Lawyers barred again: Legitimacy -1. Europe +1.
+**S:** Lawyers barred again: Legitimacy -1.
 
 *A September 1989 decree promised detainees immediate access to a lawyer. Human rights groups reported that police and gendarmes rarely allowed it.*
 
@@ -332,7 +332,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** If Emergency Rule is OHAL, set it to OHAL Extended Powers. Village Clearance is now available (DD-07.2; 07, section 8.2).
 
-**S:** Press curbs: Legitimacy -2. Europe +1.
+**S:** Press curbs: Legitimacy -2.
 
 *Decree 413 of April 1990 let the regional governor censor the press, ban strikes and exile people he judged a threat. Critics called it a censorship and exile decree.*
 
@@ -360,7 +360,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Language ban lifted: Legitimacy +2. Shift one City with State Control and Police one level toward Support.
 
-**S:** Article 8 prosecutions: Legitimacy -1. Europe +1.
+**S:** Article 8 prosecutions: Legitimacy -1.
 
 *The April 1991 Anti-Terror Law lifted the ban on spoken Kurdish. Its Article 8 also made 'separatist propaganda' a crime, which jailed hundreds of writers and politicians.*
 
@@ -396,7 +396,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Block only: place a State Harm marker in Mardin and in Şırnak. No other effect.
 
-**S:** Place a State Harm marker in Mardin and in Şırnak. Legitimacy -1. Europe +1. Shift Mardin one level toward Opposition.
+**S:** Place a State Harm marker in Mardin and in Şırnak. Legitimacy -1. Shift Mardin one level toward Opposition.
 
 *At Newroz in March 1992 security forces opened fire on crowds in Cizre, Nusaybin and Şırnak. Dozens died, and the killings deepened the urban uprising (serhildan).*
 
@@ -428,7 +428,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Block only: place a State Harm marker in Diyarbakır hinterland. No other effect.
 
-**S:** Place a State Harm marker in Diyarbakır hinterland. Legitimacy -1. Europe +1.
+**S:** Place a State Harm marker in Diyarbakır hinterland. Legitimacy -1.
 
 *In November 1992 houses in Kelekçi village near Diyarbakır were burned. In 1996 the European Court of Human Rights held Turkey responsible in Akdivar and Others.*
 
@@ -436,7 +436,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Block only: place a Disputed Harm marker in Diyarbakır City. No other effect.
 
-**S:** Place a Disputed Harm marker in Diyarbakır City. Reveal 1 Covert marker at random. Europe +1.
+**S:** Place a Disputed Harm marker in Diyarbakır City. Reveal 1 Covert marker at random.
 
 *In 1992 gunmen killed journalists, distributors and the veteran writer Musa Anter. Most cases were never solved, and suspicion fell on state-linked groups.*
 
@@ -444,7 +444,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Press prosecutions: State Momentum: until the next Reset, Agitation in Diyarbakır City costs 1 more per step.
 
-**S:** Reporting raises the cost of harm: Europe +1. PKK Momentum: until the next Reset, each revealed Covert marker costs Legitimacy 1 more.
+**S:** Reporting raises the cost of harm. PKK Momentum: until the next Reset, each revealed Covert marker costs Legitimacy 1 more.
 
 *The daily Özgür Gündem began publishing in May 1992. Prosecutors seized issues and its staff were killed or jailed, but it gave the conflict a Kurdish-perspective press.*
 
@@ -452,7 +452,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Place the Closure Case marker now if none is on the track. Legal Space to Prosecuted.
 
-**S:** The case draws attention abroad: Europe +1.
+**S:** The case draws donors abroad: PKK Resources +1.
 
 *In July 1992 the chief prosecutor asked the Constitutional Court to close HEP for separatism. The case set a pattern repeated against each successor party.*
 
@@ -468,7 +468,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Apply 07, section 10.1: remove 1 Office or 1 Guerrilla, in that priority, from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there.
 
-**S:** Apply 07, section 10.1 as unshaded. Then Europe +1 (calls for an inquiry).
+**S:** Apply 07, section 10.1 as unshaded. Then Legitimacy -1 (calls for an inquiry).
 
 *In the early 1990s hundreds of Kurdish activists, journalists and suspected PKK supporters were shot by 'unknown perpetrators'. Kurdish Hizbullah carried out many killings; state links were alleged.*
 
@@ -492,7 +492,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** If Ceasefire is Declared, the State may accept now: Ceasefire to Reciprocal Restraint and Legitimacy +1. Otherwise no effect.
 
-**S:** If Ceasefire is None, set it to Declared. PUK posture one step toward Host. Europe +1.
+**S:** If Ceasefire is None, set it to Declared. PUK posture one step toward Host.
 
 *In April 1993 Öcalan extended the ceasefire without a time limit. Kurdish politicians urged Ankara to respond.*
 
@@ -532,7 +532,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Place a Disputed Harm marker in Batman City. A prosecution opens: Legitimacy +1.
 
-**S:** Place a Disputed Harm marker in Batman City. Reveal 1 Covert marker at random. Europe +1.
+**S:** Place a Disputed Harm marker in Batman City. Reveal 1 Covert marker at random.
 
 *In September 1993 DEP deputy Mehmet Sincar was shot dead in Batman while investigating killings there. Suspects named by police were later acquitted.*
 
@@ -604,7 +604,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** The State conducts a free Sweep and a free Assault in the KDP Zone through Cross-Border, moving up to 10 Troops from Hakkari or Şırnak (access and Disputed Harm rules apply).
 
-**S:** Fighters disperse and return: move up to 4 Guerrillas from the KDP Zone to Hakkari or Şırnak, Underground. Legitimacy -1. Europe +1.
+**S:** Fighters disperse and return: move up to 4 Guerrillas from the KDP Zone to Hakkari or Şırnak, Underground. Legitimacy -1.
 
 *In March 1995 some 35,000 Turkish troops crossed into northern Iraq in Operation Steel. Many PKK fighters slipped away before the six-week operation ended.*
 
@@ -672,7 +672,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Contained inquiry: reveal 1 Covert marker at random. A minister resigns: Legitimacy +1.
 
-**S:** Reveal up to 2 Covert markers at random (07, section 10.2). Europe +1.
+**S:** Reveal up to 2 Covert markers at random (07, section 10.2).
 
 *In November 1996 a crash near Susurluk killed a police chief and a fugitive gunman in the same car as a village-guard leader and MP. It exposed links between state, militia and crime.*
 
@@ -792,7 +792,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Province relief: Legitimacy +1. The State may move Emergency Rule one step toward Normalizing now.
 
-**S:** Emergency rule renewed elsewhere: Legitimacy -1. Europe +1.
+**S:** Emergency rule renewed elsewhere: Legitimacy -1.
 
 *From the mid-1990s Ankara removed provinces from emergency rule one by one, starting with Mardin in 1996 and Batman, Bingöl and Bitlis in 1997. Others stayed until 2002.*
 

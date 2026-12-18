@@ -60,7 +60,7 @@
       - {type: procedure, id: covert.revealRandom}
       - {type: adjustTrack, track: legitimacy, delta: 1}
   shaded:
-    text: "Reveal up to 2 Covert markers at random (07, section 10.2). Europe +1."
+    text: "Reveal up to 2 Covert markers at random (07, section 10.2)."
     owner: pkk
     tier: T3
     effects:
@@ -72,7 +72,6 @@
             options:
               - {label: Reveal a second Covert marker, effects: [{type: procedure, id: covert.revealRandom}]}
               - {label: Stop after one, effects: []}
-      - {type: adjustTrack, track: europe, delta: 1}
   encoding: {status: encoded, encodedBy: "P3b-07h", reviewedAgainstText: true, note: "Random reveals (07 s10.2 item 2); the executor may stop after 1 (DEC-75 point 1); no second question with no Covert marker left (markersAtLeast, P3b-07k)"}
   eventConfidence: High
   deckEligible: true
@@ -549,12 +548,11 @@
                     else: [{type: setTrack, track: emergencyRule, value: normalizing}]
               - {label: Do not move, effects: []}
   shaded:
-    text: "Emergency rule renewed elsewhere: Legitimacy -1. Europe +1."
+    text: "Emergency rule renewed elsewhere: Legitimacy -1."
     owner: pkk
     tier: T0
     effects:
       - {type: adjustTrack, track: legitimacy, delta: -1}
-      - {type: adjustTrack, track: europe, delta: 1}
   encoding: {status: encoded, encodedBy: "P3b-07k", reviewedAgainstText: true, note: "U: the 07 s8.2 moves, free and not the Propaganda step: OHAL Extended Powers to OHAL, OHAL to Normalizing; no move at Normalizing or Martial Law (DEC-75 point 2)"}
   eventConfidence: Moderate
   deckEligible: true

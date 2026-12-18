@@ -532,11 +532,11 @@
     effects:
       - {type: adjustTrack, track: legitimacy, delta: 1}
   shaded:
-    text: "Documentation begins: Europe +1."
+    text: "Documentation begins: PKK Resources +1."
     owner: pkk
     tier: T0
     effects:
-      - {type: adjustTrack, track: europe, delta: 1}
+      - {type: adjustTrack, track: resources.pkk, delta: 1}
   encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true}
   eventConfidence: Moderate
   deckEligible: true
@@ -562,16 +562,16 @@
       - {type: adjustTrack, track: legitimacy, delta: 1}
       - {type: adjustTrack, track: resources.state, delta: 1}
   shaded:
-    text: "Iran and Libya condemn the raid: Iran posture one step toward Tolerant, or Europe +1 if Iran is already Tolerant. PKK Resources +1."
+    text: "Iran and Libya condemn the raid: Iran posture one step toward Tolerant, or PKK Resources +2 if Iran is already Tolerant. PKK Resources +1."
     owner: pkk
     tier: T0
     effects:
       - type: conditional
         if: {type: trackIn, track: posture.iran, values: [tolerant]}
-        then: [{type: adjustTrack, track: europe, delta: 1}]
+        then: [{type: adjustTrack, track: resources.pkk, delta: 2}]
         else: [{type: stepOrdinal, track: posture.iran, direction: previous, steps: 1}]
       - {type: adjustTrack, track: resources.pkk, delta: 1}
-  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Shaded (doc 56 IR-34): the condemning neighbor is Iran, so the step moves the Iran posture, not Syria (audit contradiction resolved). Europe +1 replaces the step at Tolerant"}
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Shaded (doc 56 IR-34): the condemning neighbor is Iran, so the step moves the Iran posture, not Syria (audit contradiction resolved). PKK Resources +2 replaces the step at Tolerant (P-04)"}
   eventConfidence: Moderate
   deckEligible: true
   sources: [E-0340, E-0165, S-0534, S-0532, R-CSM86]

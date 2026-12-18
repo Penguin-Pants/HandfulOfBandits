@@ -26,9 +26,9 @@ describe("OHAL Powers (DK-036)", () => {
     expect(track(play(martial, event("state", "unshaded")).state, "emergencyRule")).toBe("martialLaw");
   });
 
-  it("S: Legitimacy -2, Europe +1", () => {
+  it("S: Legitimacy -2, Europe unchanged (P-04)", () => {
     const { state } = play(board("pkk", "DK-036"), event("pkk", "shaded"));
-    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([3, 2]);
+    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([3, 1]);
   });
 });
 
@@ -45,9 +45,9 @@ describe("Law 3713 (DK-039)", () => {
     expect(codes(noPolice, event("state", "unshaded", [["western-cities"]]))).toEqual([]);
   });
 
-  it("S: Legitimacy -1, Europe +1", () => {
+  it("S: Legitimacy -1, Europe unchanged (P-04)", () => {
     const { state } = play(board("pkk", "DK-039"), event("pkk", "shaded"));
-    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([4, 2]);
+    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([4, 1]);
   });
 });
 
@@ -109,8 +109,11 @@ describe("Prosecutor Files to Close HEP (DK-051)", () => {
     expect(codes(board("pkk", "DK-051"), event("pkk", "unshaded"))).toEqual(["sideRestricted"]);
   });
 
-  it("S: Europe +1", () => {
-    expect(track(play(board("pkk", "DK-051"), event("pkk", "shaded")).state, "europe")).toBe(2);
+  it("S: PKK Resources +1, Europe unchanged (P-04)", () => {
+    const start = board("pkk", "DK-051");
+    const after = play(start, event("pkk", "shaded")).state;
+    expect(track(after, "europe")).toBe(1);
+    expect((track(after, "resources.pkk") as number) - (track(start, "resources.pkk") as number)).toBe(1);
   });
 });
 
@@ -146,10 +149,10 @@ describe("Newroz Killings (DK-043)", () => {
     expect([track(state, "legitimacy"), track(state, "europe"), level(state, "mardin")]).toEqual([5, 1, 0]);
   });
 
-  it("S: the markers, Legitimacy -1, Europe +1, Mardin toward Opposition", () => {
+  it("S: the markers, Legitimacy -1, Europe unchanged (P-04), Mardin toward Opposition", () => {
     const state = harmCard("DK-043", "pkk", "shaded");
     expect([marker(state, "mardin", "stateHarm"), marker(state, "sirnak", "stateHarm")]).toEqual([1, 1]);
-    expect([track(state, "legitimacy"), track(state, "europe"), level(state, "mardin")]).toEqual([4, 2, -1]);
+    expect([track(state, "legitimacy"), track(state, "europe"), level(state, "mardin")]).toEqual([4, 1, -1]);
   });
 });
 
@@ -175,9 +178,9 @@ describe("Houses Burned at Kelekçi (DK-048)", () => {
     expect([marker(state, "diyarbakir-rural", "stateHarm"), track(state, "legitimacy"), track(state, "europe")]).toEqual([1, 5, 1]);
   });
 
-  it("S: State Harm, Legitimacy -1, Europe +1", () => {
+  it("S: State Harm, Legitimacy -1, Europe unchanged (P-04)", () => {
     const state = harmCard("DK-048", "pkk", "shaded");
-    expect([marker(state, "diyarbakir-rural", "stateHarm"), track(state, "legitimacy"), track(state, "europe")]).toEqual([1, 4, 2]);
+    expect([marker(state, "diyarbakir-rural", "stateHarm"), track(state, "legitimacy"), track(state, "europe")]).toEqual([1, 4, 1]);
   });
 });
 
@@ -188,19 +191,19 @@ describe("Journalists and Press Staff Killed (DK-049)", () => {
     expect([marker(state, "diyarbakir-city", "disputedHarm"), track(state, "europe")]).toEqual([1, 1]);
   });
 
-  it("S: Disputed Harm, one Covert marker revealed at random, Europe +1", () => {
+  it("S: Disputed Harm, one Covert marker revealed at random, Europe unchanged (P-04)", () => {
     const covert = setMarkers(setMarkers(board("pkk", "DK-049"), "hakkari", "covert", 1), "sirnak", "covert", 1);
     const { state, entries } = play(covert, event("pkk", "shaded"));
     expect(marker(state, "diyarbakir-city", "disputedHarm")).toBe(1);
     expect(marker(state, "hakkari", "covert") + marker(state, "sirnak", "covert")).toBe(1);
     expect(marker(state, "hakkari", "stateHarm") + marker(state, "sirnak", "stateHarm")).toBe(1);
-    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([3, 2]);
+    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([3, 1]);
     expect(entries.filter((e) => e.kind === "DieRolled")).toHaveLength(1);
   });
 
   it("S: with no Covert marker on the map, no reveal", () => {
     const state = harmCard("DK-049", "pkk", "shaded");
-    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([5, 2]);
+    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([5, 1]);
   });
 });
 
@@ -222,11 +225,12 @@ describe("Unattributed Killings in the Southeast (DK-053)", () => {
     expect(marker(state, "mardin", "disputedHarm")).toBe(1);
   });
 
-  it("with no target, nothing happens; S still gives Europe +1 (DEC-68)", () => {
+  it("with no target, no marker; S still gives Legitimacy -1 and no Europe (DEC-68, P-04)", () => {
     const empty = setPieces(setPieces(board("pkk", "DK-053"), "mardin", "guerrilla", 0), "sirnak", "guerrilla", 0);
     const state = play(empty, event("pkk", "shaded")).state;
     expect(ruleset.spaces.map((x) => marker(state, x.id, "disputedHarm")).reduce((a, n) => a + n, 0)).toBe(0);
-    expect(track(state, "europe")).toBe(2);
+    expect(track(state, "europe")).toBe(1);
+    expect(track(state, "legitimacy")).toBe((track(empty, "legitimacy") as number) - 1);
   });
 
   it("both factions may execute both sides (05 s5 item 1 exception, DEC-68)", () => {
@@ -326,9 +330,9 @@ describe("Özgür Gündem Begins Publication (DK-050)", () => {
     expect(state.modifiers.map((m) => m.duration)).toEqual(["untilReset"]);
   });
 
-  it("S: Europe +1; PKK Momentum, each revealed Covert marker costs Legitimacy 1 more", () => {
+  it("S: Europe unchanged (P-04); PKK Momentum, each revealed Covert marker costs Legitimacy 1 more", () => {
     const { state } = play(board("pkk", "DK-050"), event("pkk", "shaded"));
-    expect(track(state, "europe")).toBe(2);
+    expect(track(state, "europe")).toBe(1);
     const reveal = setMarkers({ ...board("pkk", "DK-049"), modifiers: state.modifiers }, "hakkari", "covert", 1);
     expect(track(play(reveal, event("pkk", "shaded")).state, "legitimacy")).toBe(2);
   });
