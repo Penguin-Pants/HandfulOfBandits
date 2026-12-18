@@ -64,7 +64,7 @@ Notes:
 | Syria-Bekaa | PKK only | Rally if Syria posture permits; March to or from Mardin or Şanlıurfa if Syria is Host or Tolerant | 0 | Holds the PKK Leadership marker. State pieces never enter (CT 1.3.4, 5.1.8 pattern) [F-007; F-020; E-0053; L-088] |
 | KDP Zone | PKK; State by Cross-Border only | March from Hakkari, Şırnak or PUK Zone; Rally if KDP posture permits | 0 | Bahdinan border area [L-031; F-022] |
 | PUK Zone | PKK; State by Cross-Border only | March from KDP Zone only; Rally if PUK posture permits | 0 | Soran area near Iran [L-032; F-022] |
-| Iran | PKK only, by event | No Rally, no March. Events may place or remove up to 2 Guerrillas | 0 | Evidence is Low [F-025; E-0166]. A Low-confidence event carries no hard effect (DD-15.4) |
+| Iran | PKK only | Rally of Guerrillas if Iran posture permits, never a Base; March to or from Hakkari, Van hinterland or Ağrı-Iğdır if Iran posture permits | 0 | Camps near the northeast border. At most 1 PKK Base (Events only) and 4 Guerrillas. No Extort. Only Events change the posture (DEC-103, DEC-105). Evidence is Moderate [F-025; E-0166; doc 55 s3] |
 | Europe | No pieces | Off-map track (04, section 3.6) | 0 | Diaspora resources and international pressure [L-033; F-040] |
 
 Rules for all external boxes:
@@ -82,7 +82,7 @@ Rules for all external boxes:
 | Syria-Bekaa | Leadership safety, training Base, entry to the Syrian border spaces | Diplomacy SA, Pivotal Event "Coercive Diplomacy on Syria", events | Syria posture reaches Hostile. Leadership flips to its Abroad side. Capture is an event effect only (DD-09.6) [F-020; F-021] |
 | KDP Zone | Camps near the border, staging into Hakkari and Şırnak | Cross-Border SA, Diplomacy SA, events | KDP posture reaches Restricted or worse. Cross-Border opens [F-022; F-023; F-059] |
 | PUK Zone | Rear area behind the KDP Zone | Cross-Border SA (only if KDP posture also permits), Diplomacy SA | PUK posture reaches Restricted or worse [F-022] |
-| Iran | Event-driven deniable use | Events only | Never by rule |
+| Iran | Camps, escape route from Hakkari and Van, infiltration into the northeast | Events only. No Diplomacy, Host Pressure or Cross-Border (DEC-103) | Iran posture reaches Hostile (doc 55 s4) |
 | Europe | Resources and political pressure | Diplomacy SA, events (bans) | Ban marker caps the track (04) [E-0064] |
 
 Posture effects are in 07, section 5. Closing one host never moves another automatically (DD-09.1).
@@ -117,13 +117,13 @@ Two corrections to the input concepts follow from this check. Elazığ does not 
 
 | Space | Adjacent domestic spaces | Special links |
 |---|---|---|
-| Hakkari | Şırnak, Van hinterland, Van City | KDP Zone |
+| Hakkari | Şırnak, Van hinterland, Van City | KDP Zone, Iran |
 | Şırnak | Hakkari, Siirt, Mardin, Van hinterland | KDP Zone |
 | Siirt | Şırnak, Batman hinterland, Van hinterland, Bitlis | none |
 | Batman hinterland | Siirt, Batman City, Mardin, Bitlis, Muş, Diyarbakır hinterland | none |
 | Batman City | Batman hinterland | none |
 | Mardin | Şırnak, Batman hinterland, Diyarbakır hinterland, Şanlıurfa | Syria-Bekaa (PKK only, Syria Host or Tolerant) |
-| Van hinterland | Hakkari, Şırnak, Siirt, Van City, Bitlis, Ağrı-Iğdır | Iran (events only) |
+| Van hinterland | Hakkari, Şırnak, Siirt, Van City, Bitlis, Ağrı-Iğdır | Iran |
 | Van City | Hakkari, Van hinterland | none |
 | Bitlis | Siirt, Batman hinterland, Van hinterland, Muş, Ağrı-Iğdır | none |
 | Muş | Batman hinterland, Bitlis, Bingöl-Tunceli, Diyarbakır hinterland, Ağrı-Iğdır | none |
@@ -133,12 +133,13 @@ Two corrections to the input concepts follow from this check. Elazığ does not 
 | Diyarbakır City | Diyarbakır hinterland | none |
 | Şanlıurfa | Mardin, Diyarbakır hinterland, Adıyaman | Syria-Bekaa (PKK only, Syria Host or Tolerant) |
 | Adıyaman | Diyarbakır hinterland, Şanlıurfa | none |
-| Ağrı-Iğdır | Van hinterland, Bitlis, Muş | Iran (events only) |
+| Ağrı-Iğdır | Van hinterland, Bitlis, Muş | Iran |
 | Western Cities | none | No land adjacency (section 4.2) |
 | KDP Zone | Hakkari, Şırnak, PUK Zone | Restricted (section 3) |
 | PUK Zone | KDP Zone | Restricted (section 3) |
+| Iran | Hakkari, Van hinterland, Ağrı-Iğdır | Restricted (section 3). No link to the PUK Zone (DEC-106) |
 
-Count check: 31 domestic links (30 shared borders of the atlas plus Van City to Hakkari by designer decision), 3 KDP and PUK links (Hakkari and Şırnak to the KDP Zone, and KDP Zone to PUK Zone: 3 links in all), 2 Syria-Bekaa links.
+Count check: 31 domestic links (30 shared borders of the atlas plus Van City to Hakkari by designer decision), 3 KDP and PUK links (Hakkari and Şırnak to the KDP Zone, and KDP Zone to PUK Zone: 3 links in all), 2 Syria-Bekaa links, 3 Iran links (DEC-103).
 
 Design choices in the list:
 
@@ -194,7 +195,7 @@ graph TD
   kdp -.- puk[PUK Zone]
   mardin -.- syr[Syria-Bekaa]
   sanliurfa -.- syr
-  hakkari -.- irn[Iran events only]
+  hakkari -.- irn[Iran]
   van_rural -.- irn
   agri_igdir -.- irn
   wc[Western Cities C3 no land links]
@@ -205,7 +206,7 @@ Solid lines are ordinary adjacency. Dotted lines are restricted links. M, P and 
 ## 5. Stacking
 
 1. Maximum two Bases of each faction in a domestic space. A State Base and a PKK Base may share a space.
-2. Maximum two PKK Bases in each external box (CT 1.4.2).
+2. Maximum two PKK Bases in each external box (CT 1.4.2). Iran holds at most 1 PKK Base and 4 Guerrillas (DEC-105; doc 55 s4).
 3. No PKK Base in Western Cities. No State Base in an external box.
 4. Village Guards may stack only in Mountain or Plain spaces. Maximum three Guards per space [tune].
 5. Only PKK pieces may be in Syria-Bekaa and Iran. State Troops may be in the KDP Zone or PUK Zone only through Cross-Border (DD-05).

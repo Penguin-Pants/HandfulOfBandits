@@ -28,7 +28,7 @@ Reading: the State side acts mainly through free Operations and placements. The 
 
 1. **Europe saturation (theoretical, high likelihood).** 32 shaded sides raise Europe; the track holds 0 to 5, capped at 3 after DK-064. When Europe is at its cap, these sides lose most of their value. Europe 4 to 5 also drains one Legitimacy per round (6.4 step 6), so early Europe gains compound. Test H-01.
 2. **Legitimacy drain in C3 and C4 (theoretical).** 22 shaded sides lower Legitimacy; C4 adds DK-069 and up to 3 per card for displacement. Research 08 s12 test 3 already asks whether Legitimacy reaches 0 before C4. Test H-02.
-3. **Dead components (demonstrated).** The Iran box is never used by any card (P-03). DK-013 unshaded is usually a no-op (fixed in proposal).
+3. **Dead components (demonstrated).** The Iran box was never used by any card (P-03, resolved by doc 56). DK-013 unshaded is usually a no-op (fixed in proposal).
 4. **Dead or weak sides by board state (demonstrated).** DK-004 unshaded removal (fixed in proposal); DK-006 shaded Guard Abuse in C1 (no Harm yet: acceptable); DK-057, DK-058 and DK-059 depend on a ceasefire (chain-protected).
 5. **Overlap with Pivotals (theoretical).** DK-090 at Syria Restricted reproduces DK-098 without its Legitimacy condition (research 08 s12 test 5). Test H-05.
 6. **Syria reversal (theoretical).** DK-091 shaded can return Syria from Hostile to Restricted after the 1998 break. Plausible as an alternative, but it can undo DK-098. Test H-06.
@@ -57,7 +57,7 @@ Reading: the State side acts mainly through free Operations and placements. The 
 |:--|:--|:--|
 | P-01 | Add an optional `flavor` field to the card schema and print it | Brief requires flavor text; schema has no field. Needs `make schema` and print updates |
 | P-02 | Restore or summarize the source registry, or cite `references.yaml` | `S-` and `E-` IDs cannot be checked in this repository |
-| P-03 | Define the Iran box (entry and exit for Event-placed Guerrillas) or remove it | No card uses it; pieces placed there could not leave under 10.4 |
+| P-03 | Define the Iran box (entry and exit for Event-placed Guerrillas) or remove it | No card uses it; pieces placed there could not leave under 10.4. **Resolved** by doc 56 (DEC-103 to DEC-106): Iran is a host box with a posture track, three links, stacking limits and six cards |
 | P-04 | Convert some Europe +1 shaded sides to Opposition shifts or PKK Resources | Europe saturation (3.1) |
 | P-05 | Record the DK-018 attribution change as a DEC entry | Reverses DD-15.4 |
 | P-06 | Chain pair DK-093 before DK-097 (optional) | DK-097's text assumes the leader is in custody; it still works without it |

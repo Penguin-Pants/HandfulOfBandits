@@ -1,5 +1,5 @@
 # TEST VARIANT (doc 37), not the game rules: thresholds State 43 and PKK 38; +1 Police in Siirt and Bitlis.
-base: 375f824dffb6e436cd7c4d5f864bef51a91824cf46100d241212c3395ac59d4f
+base: 2f3f385ea7d5814bdad1353bf658756ec5015c236e053fa129be4514b39e0b58
 scenario: full-campaign
 thresholds: {state: 43, pkk: 38}
 spaces:

@@ -23,7 +23,7 @@ spaces:
   - {id: syria-bekaa, name: Syria-Bekaa, kind: external, pop: 0, hasSupportScale: false, layout: {x: 1019, y: 1163}, source: "03 s3"}
   - {id: kdp-zone, name: KDP Zone, kind: external, terrain: mountain, pop: 0, hasSupportScale: false, layout: {x: 1698, y: 1103}, source: "03 s3; 06 s3.2 item 3"}
   - {id: puk-zone, name: PUK Zone, kind: external, terrain: mountain, pop: 0, hasSupportScale: false, layout: {x: 2150, y: 1188}, source: "03 s3; 06 s3.2 item 3"}
-  - {id: iran, name: Iran, kind: external, pop: 0, hasSupportScale: false, layout: {x: 2183, y: 523}, confidence: "Evidence Moderate; doc 55", source: "03 s3; doc 55 s4; DEC-103"}
+  - {id: iran, name: Iran, kind: external, pop: 0, hasSupportScale: false, layout: {x: 2183, y: 523}, confidence: "Evidence Moderate; doc 55", source: "03 s3; DEC-103 (doc 55 section 4)"}
   - {id: europe, name: Europe, kind: external, pop: 0, hasSupportScale: false, layout: {x: 70, y: 200}, tags: [noPieces], source: "03 s3; 04 s3.6"}
 # 03 s4.1: 31 domestic land links (every shared border of the atlas, plus Van City to Hakkari by designer decision), 8 external links.
 # Iran links to Hakkari, Van hinterland and Ağrı-Iğdır, not to the PUK Zone (DEC-103, DEC-106). Europe is a track, so it has no link.

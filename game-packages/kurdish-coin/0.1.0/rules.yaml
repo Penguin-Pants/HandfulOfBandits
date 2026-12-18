@@ -520,7 +520,7 @@
     | Syria-Bekaa | PKK only | Rally if Syria posture permits; March to or from Mardin or Şanlıurfa if Syria is Host or Tolerant | 0 | Holds the PKK Leadership marker. State pieces never enter (CT 1.3.4, 5.1.8 pattern) [F-007; F-020; E-0053; L-088] |
     | KDP Zone | PKK; State by Cross-Border only | March from Hakkari, Şırnak or PUK Zone; Rally if KDP posture permits | 0 | Bahdinan border area [L-031; F-022] |
     | PUK Zone | PKK; State by Cross-Border only | March from KDP Zone only; Rally if PUK posture permits | 0 | Soran area near Iran [L-032; F-022] |
-    | Iran | PKK only, by event | No Rally, no March. Events may place or remove up to 2 Guerrillas | 0 | Evidence is Low [F-025; E-0166]. A Low-confidence event carries no hard effect (DD-15.4) |
+    | Iran | PKK only | Rally of Guerrillas if Iran posture permits, never a Base; March to or from Hakkari, Van hinterland or Ağrı-Iğdır if Iran posture permits | 0 | Camps near the northeast border. At most 1 PKK Base (Events only) and 4 Guerrillas. No Extort. Only Events change the posture (DEC-103, DEC-105). Evidence is Moderate [F-025; E-0166; doc 55 s3] |
     | Europe | No pieces | Off-map track (04, section 3.6) | 0 | Diaspora resources and international pressure [L-033; F-040] |
 
     Rules for all external boxes:
@@ -541,7 +541,7 @@
     | Syria-Bekaa | Leadership safety, training Base, entry to the Syrian border spaces | Diplomacy SA, Pivotal Event "Coercive Diplomacy on Syria", events | Syria posture reaches Hostile. Leadership flips to its Abroad side. Capture is an event effect only (DD-09.6) [F-020; F-021] |
     | KDP Zone | Camps near the border, staging into Hakkari and Şırnak | Cross-Border SA, Diplomacy SA, events | KDP posture reaches Restricted or worse. Cross-Border opens [F-022; F-023; F-059] |
     | PUK Zone | Rear area behind the KDP Zone | Cross-Border SA (only if KDP posture also permits), Diplomacy SA | PUK posture reaches Restricted or worse [F-022] |
-    | Iran | Event-driven deniable use | Events only | Never by rule |
+    | Iran | Camps, escape route from Hakkari and Van, infiltration into the northeast | Events only. No Diplomacy, Host Pressure or Cross-Border (DEC-103) | Iran posture reaches Hostile (doc 55 s4) |
     | Europe | Resources and political pressure | Diplomacy SA, events (bans) | Ban marker caps the track (04) [E-0064] |
 
     Posture effects are in 07, section 5. Closing one host never moves another automatically (DD-09.1).
@@ -583,13 +583,13 @@
   text: |-
     | Space | Adjacent domestic spaces | Special links |
     |---|---|---|
-    | Hakkari | Şırnak, Van hinterland, Van City | KDP Zone |
+    | Hakkari | Şırnak, Van hinterland, Van City | KDP Zone, Iran |
     | Şırnak | Hakkari, Siirt, Mardin, Van hinterland | KDP Zone |
     | Siirt | Şırnak, Batman hinterland, Van hinterland, Bitlis | none |
     | Batman hinterland | Siirt, Batman City, Mardin, Bitlis, Muş, Diyarbakır hinterland | none |
     | Batman City | Batman hinterland | none |
     | Mardin | Şırnak, Batman hinterland, Diyarbakır hinterland, Şanlıurfa | Syria-Bekaa (PKK only, Syria Host or Tolerant) |
-    | Van hinterland | Hakkari, Şırnak, Siirt, Van City, Bitlis, Ağrı-Iğdır | Iran (events only) |
+    | Van hinterland | Hakkari, Şırnak, Siirt, Van City, Bitlis, Ağrı-Iğdır | Iran |
     | Van City | Hakkari, Van hinterland | none |
     | Bitlis | Siirt, Batman hinterland, Van hinterland, Muş, Ağrı-Iğdır | none |
     | Muş | Batman hinterland, Bitlis, Bingöl-Tunceli, Diyarbakır hinterland, Ağrı-Iğdır | none |
@@ -599,12 +599,13 @@
     | Diyarbakır City | Diyarbakır hinterland | none |
     | Şanlıurfa | Mardin, Diyarbakır hinterland, Adıyaman | Syria-Bekaa (PKK only, Syria Host or Tolerant) |
     | Adıyaman | Diyarbakır hinterland, Şanlıurfa | none |
-    | Ağrı-Iğdır | Van hinterland, Bitlis, Muş | Iran (events only) |
+    | Ağrı-Iğdır | Van hinterland, Bitlis, Muş | Iran |
     | Western Cities | none | No land adjacency (section 4.2) |
     | KDP Zone | Hakkari, Şırnak, PUK Zone | Restricted (section 3) |
     | PUK Zone | KDP Zone | Restricted (section 3) |
+    | Iran | Hakkari, Van hinterland, Ağrı-Iğdır | Restricted (section 3). No link to the PUK Zone (DEC-106) |
 
-    Count check: 31 domestic links (30 shared borders of the atlas plus Van City to Hakkari by designer decision), 3 KDP and PUK links (Hakkari and Şırnak to the KDP Zone, and KDP Zone to PUK Zone: 3 links in all), 2 Syria-Bekaa links.
+    Count check: 31 domestic links (30 shared borders of the atlas plus Van City to Hakkari by designer decision), 3 KDP and PUK links (Hakkari and Şırnak to the KDP Zone, and KDP Zone to PUK Zone: 3 links in all), 2 Syria-Bekaa links, 3 Iran links (DEC-103).
 
     Design choices in the list:
 
@@ -664,7 +665,7 @@
       kdp -.- puk[PUK Zone]
       mardin -.- syr[Syria-Bekaa]
       sanliurfa -.- syr
-      hakkari -.- irn[Iran events only]
+      hakkari -.- irn[Iran]
       van_rural -.- irn
       agri_igdir -.- irn
       wc[Western Cities C3 no land links]
@@ -677,7 +678,7 @@
   heading: Stacking
   text: |-
     1. Maximum two Bases of each faction in a domestic space. A State Base and a PKK Base may share a space.
-    2. Maximum two PKK Bases in each external box (CT 1.4.2).
+    2. Maximum two PKK Bases in each external box (CT 1.4.2). Iran holds at most 1 PKK Base and 4 Guerrillas (DEC-105; doc 55 s4).
     3. No PKK Base in Western Cities. No State Base in an external box.
     4. Village Guards may stack only in Mountain or Plain spaces. Maximum three Guards per space [tune].
     5. Only PKK pieces may be in Syria-Bekaa and Iran. State Troops may be in the KDP Zone or PUK Zone only through Cross-Border (DD-05).
@@ -1322,7 +1323,7 @@
     2. PUK Zone: legal if PUK posture is Restricted, Hostile or Aligned with Turkey and KDP posture is also one of these.
     3. Hot pursuit, C1 and C2 only: the KDP Zone is legal at any KDP posture, with at most 3 Troops [E-0154; Q-380; F-024 is Low].
     4. From C3, after the Northern Iraq Vacuum card: also legal at Tolerant [F-023; E-0176].
-    5. Never Syria-Bekaa or Iran.
+    5. Never Syria-Bekaa or Iran. No State piece ever enters Iran (DEC-103).
 
     Procedure:
 
@@ -1341,7 +1342,7 @@
     Accompanies: any Op.
 
     1. Pay 2 Resources.
-    2. Choose one target: Syria posture, KDP posture, PUK posture or the Europe track.
+    2. Choose one target: Syria posture, KDP posture, PUK posture or the Europe track. Never Iran: only Events change the Iran posture (DEC-103; doc 55 s4).
     3. Roll one die. Modifiers: +1 if Legitimacy is 12 or more; -1 if Legitimacy is 5 or less; -1 for Syria before C5; +1 for KDP from C3.
     4. Modified 5 or more: shift the posture one step toward Hostile, or lower Europe by 1. A shift from Hostile to Aligned with Turkey needs a modified 6 or more.
     5. Otherwise no effect. Diplomacy never moves two hosts.
@@ -1408,13 +1409,13 @@
     Locations:
 
     1. Any domestic space without a Displacement marker. A City only if it is Neutral or Opposition, except that Western Cities may also be selected at Passive Support or Active Support (03, section 2.1) [tune].
-    2. An external box whose host posture permits (07, section 5).
+    2. An external box whose host posture permits (07, section 5). In Iran the PKK places Guerrillas or flips them Underground, never a Base, and never above 4 Guerrillas (DEC-105).
     3. The Europe track: Europe +1. With the Ban marker, the cost is 2 and Europe cannot rise above 3.
 
     In each selected space or box:
 
     1. Place 1 Guerrilla from Available, or
-    2. Replace 2 Guerrillas with 1 PKK Base (stacking limits apply; never in Western Cities; external Bases only where the host is Host, or Tolerant in the KDP Zone and PUK Zone after the Northern Iraq Vacuum card (07, section 5.1)), or
+    2. Replace 2 Guerrillas with 1 PKK Base (stacking limits apply; never in Western Cities; external Bases only where the host is Host, or Tolerant in the KDP Zone and PUK Zone after the Northern Iraq Vacuum card (07, section 5.1); never in Iran (DEC-105)), or
     3. If a PKK Base is there: place Guerrillas up to Pop + PKK Bases there (an external box counts Pop 1), or
     4. Flip all Guerrillas there Underground. No PKK Base is required.
 
@@ -1431,8 +1432,9 @@
     1. Move any Guerrillas from adjacent spaces or boxes into each destination. One step only.
     2. Entry into an external box: Host or Tolerant, normal; Restricted, pay 1 more Resource and the group Activates; Hostile or Aligned with Turkey, not allowed. Leaving a box is always allowed.
     3. No March into or out of Western Cities.
-    4. Activation: a moving group flips Active if (the destination is at Support, or the group crosses into or out of an external box) and (group size + State pieces in the destination) is more than 3.
-    5. Limited Op: one destination.
+    4. Iran holds at most 4 Guerrillas. A March that would put a fifth there is not allowed (DEC-105).
+    5. Activation: a moving group flips Active if (the destination is at Support, or the group crosses into or out of an external box) and (group size + State pieces in the destination) is more than 3.
+    6. Limited Op: one destination.
 
     Evidence: movement between sanctuary and mountain spaces [F-007; F-023]; host limits [F-022]. Adapts CT 3.3.2.
   subsections: []
@@ -1491,7 +1493,7 @@
   text: |-
     Accompanies: any Op.
 
-    Flip an Underground Guerrilla to Active and gain 1 Resource in each selected space with Pop 1 or more and an Underground Guerrilla and no Displacement marker, and in each external box whose host is Host or Tolerant with an Underground Guerrilla.
+    Flip an Underground Guerrilla to Active and gain 1 Resource in each selected space with Pop 1 or more and an Underground Guerrilla and no Displacement marker, and in each external box other than Iran whose host is Host or Tolerant with an Underground Guerrilla. No Extort in Iran: the PKK had no population base there (DEC-105; doc 55 s4).
 
     Evidence: taxation mixed willing and coerced payment; Low confidence [F-034; Q-359 not used for values]. Adapts CT 4.3.1.
   subsections: []
@@ -1517,7 +1519,7 @@
   text: |-
     Accompanies: Rally or March.
 
-    1. Select one host (Syria, KDP or PUK) whose box holds a PKK piece. Not Syria while the Leadership is Abroad.
+    1. Select one host (Syria, KDP or PUK) whose box holds a PKK piece. Not Syria while the Leadership is Abroad. Never Iran (DEC-103).
     2. Pay 2 Resources. Roll one die.
     3. Syria or PUK: 4 to 6, shift one step toward Host; 1, shift one step toward Hostile (backfire); 2 to 3, no effect.
     4. KDP: 5 to 6, shift one step toward Host; 1 to 2, shift one step toward Hostile (backfire); 3 to 4, no effect.
@@ -1706,18 +1708,20 @@
     | Aligned with Turkey (KDP, PUK) | None | Not allowed. Guerrillas Active, except that Reset flips them Underground (prototype DEC-53) | 0 | Allowed, no extra cost; no Mountain modifier for Assault |
 
     Syria-Bekaa never allows Cross-Border. The C1 and C2 hot pursuit exception for the KDP Zone is in 06, section 3.2.
+
+    Iran uses this table with three steps only: Tolerant, Restricted and Hostile. It starts at Restricted. At Tolerant the PKK may Rally Guerrillas there but never a Base. A PKK Base in Iran comes only from Events (at most 1) and earns +1 at Tolerant. Iran holds at most 4 Guerrillas. No Extort and no State piece in Iran, ever (DEC-103; DEC-105; doc 55 s4).
   subsections: []
 - id: 07 s5.2
   file: 07-political-civilian-and-sanctuary-systems.md
   heading: Rules
   text: |-
     1. Each posture moves on its own. Closing one never moves another (DD-09.1).
-    2. Moves: State Diplomacy (06, section 3.3), PKK Host Pressure (06, section 5.4), events, State Pivotal "Coercive Diplomacy on Syria". No automatic reset (DD-09.4; ADP 6.6.1 reset rejected).
+    2. Moves: State Diplomacy (06, section 3.3), PKK Host Pressure (06, section 5.4), events, State Pivotal "Coercive Diplomacy on Syria". Only events move the Iran posture (DEC-103). No automatic reset (DD-09.4; ADP 6.6.1 reset rejected).
     3. A posture change never removes pieces. It suspends Rally and income (DD-09.5).
     4. Leadership: the marker sits in Syria-Bekaa on its Present side. When Syria reaches Hostile, flip it to Abroad. While Abroad it gives no income and Host Pressure on Syria is not allowed. Capture is an event effect only, on the mandatory C5 Capture card, and applies only if the Leadership is Abroad (DD-09.6) [E-0018; E-0130; E-0020; F-021].
     5. After Capture: remove the Leadership marker. PKK income -1 per Propaganda for the rest of the game [tune]. The PKK keeps its pieces. Capture does not end the game (CT lessons; F-021; F-045).
 
-    Evidence: Syria phases [F-020; E-0170; E-0078; E-0062]; KDP order of 1985, Oct 1992 attack, later alignment [E-0160; E-0082; F-022]; PUK as the more tolerant host [F-022]; host interests [F-051]. Iran stays event-only [F-025; E-0166].
+    Evidence: Syria phases [F-020; E-0170; E-0078; E-0062]; KDP order of 1985, Oct 1992 attack, later alignment [E-0160; E-0082; F-022]; PUK as the more tolerant host [F-022]; host interests [F-051]. Iran as a restricted camp host, open to the PKK at times and never to the State [F-025; E-0166; doc 55 s3].
   subsections: []
 - id: 07 s6
   file: 07-political-civilian-and-sanctuary-systems.md
@@ -1959,6 +1963,7 @@
     - 3.1 The rule
     - 3.2 Counts
     - 3.3 C1 meets the DD-13.2 minimum
+    - 3.4 Iran cards (doc 55; DEC-104)
 - id: 08 s3.1
   file: 08-event-deck.md
   heading: The rule
@@ -1979,11 +1984,11 @@
   text: |-
     | Campaign | Register rows | Deck-eligible in register | Pool in deck | Deck-eligible in pool | Pile size | Draw choice |
     |---|---:|---:|---:|---:|---:|---|
-    | C1 | 19 | 16 | 15 | 15 | 12 | 12 of 15 |
-    | C2 | 22 | 20 | 18 | 18 | 12 | 12 of 18 |
+    | C1 | 19 | 16 | 17 | 17 | 12 | 12 of 17 |
+    | C2 | 22 | 20 | 19 | 19 | 12 | 12 of 19 |
     | C3 | 35 | 24 | 18 | 17 | 12 | 12 of 17 (DK-046 is a research lead since E-0082 fell to Low) |
-    | C4 | 41 | 34 | 20 | 20 | 12 | 12 of 20 |
-    | C5 | 43 | 33 | 20 | 20 | 12 | 12 of 20 |
+    | C4 | 41 | 34 | 21 | 21 | 12 | 12 of 21 |
+    | C5 | 43 | 33 | 22 | 22 | 12 | 12 of 22 |
 
     The register holds 159 rows. K-111 is counted in three Campaigns and K-112 in none. Eligible rows that are not in a pool stay in the register as reserves. Examples are the Akdivar judgment [K-090], the Saturday Mothers sit-in [K-060] and Article 8 amended [K-061]. The Pivotal source cards (K-006, K-052, K-053, K-072, K-074, K-114, K-115) leave the pools (section 4).
   subsections: []
@@ -1998,6 +2003,23 @@
     3. DK-100 Neighbors Condemn the Raid [K-158; E-0340]. New. Moderate. One contemporary report [S-0534].
 
     The pile holds 12 cards, so each C1 game now draws 12 of 15. The leads no longer fill the pool. K-159 (martial law lifted in 11 more provinces, Mar 1985) is a research lead only: the source text could not be read [E-0341; S-0535].
+  subsections: []
+- id: 08 s3.4
+  file: 08-event-deck.md
+  heading: Iran cards (doc 55; DEC-104)
+  text: |-
+    Doc 55 adds six cards for the Iran box. They are not in the candidate register, so the register columns above do not count them. The pool columns do.
+
+    | Campaign | Card | Sources |
+    |---|---|---|
+    | C1 | DK-110 Tehran Refuses Hot Pursuit | R-GUNDOGAN03, R-GUNTER91, R-JENKINS12 |
+    | C1 | DK-113 War Trade with Iran | R-GUNDOGAN03 |
+    | C2 | DK-111 Camps on the Iranian Border (mandatory: Iran posture to Tolerant) | R-GUNTER91, R-JENKINS12 |
+    | C4 | DK-112 Tehran Pledges to Curb the PKK | R-JENKINS12 |
+    | C5 | DK-115 Joint Border Operation Agreed | R-JENKINS12, R-USDOS96 |
+    | C5 | DK-116 Border Incident at Piranshahr | R-RFERL99, R-IRISHTIMES99 |
+
+    DK-111 goes to the top 8 of the C2 pile, like the other mandatory cards (section 2.1). DK-100 shaded now moves the Iran posture one step toward Tolerant, or Europe +1 if Iran is already Tolerant (doc 56 IR-34).
   subsections: []
 - id: 08 s4
   file: 08-event-deck.md
@@ -2475,6 +2497,7 @@
     | Syria posture | Host | Leadership in Syria from 1979; active host to 1987 [E-0071; F-020] | High for direction |
     | KDP posture | Host | Sep 1982 agreement let PKK fighters move north [E-0048; F-022] | Moderate |
     | PUK posture | Tolerant | PUK the more tolerant host, with no 1984 agreement in the data [F-022] | Low |
+    | Iran posture | Restricted | The 1984 border accord held, but fighters could still escape into Iran (doc 55 s3.1; DEC-103) | Moderate |
     | Europe | 1 | Diaspora networks small and not yet banned [F-040; M-013] | Low |
     | Ceasefire | None | No ceasefire before 1993 [E-0089] | High |
     | Legal Space | Absent | No legal pro-Kurdish party before HEP (7 Jun 1990) [E-0007; O-030; DD-02] | High |

@@ -87,7 +87,7 @@ Campaign piles already keep cards in their phase. Leftover cards below a Propaga
 | Syria's sanctuary and its end | DK-009, DK-019, DK-044, DK-090, DK-091, DK-098; Syria posture | Adequate | Edit DK-044 |
 | Iraq: hot pursuit, Anfal, refugees, vacuum | DK-023, DK-024, DK-040, DK-100 (replaced) | Adequate after DK-100 replacement | Replace DK-100 |
 | KDP and PUK relations with the PKK and Turkey | DK-005, DK-070, DK-084, DK-089 | Adequate after DK-089 redesign | Redesign DK-089 |
-| Iran's tolerance of PKK units | none; Iran box unused | Missing | Design proposal P-03 before any card |
+| Iran's tolerance of PKK units | DK-110, DK-111, DK-112, DK-113, DK-115, DK-116 | Adequate | P-03 resolved by doc 56 |
 | European governments and courts | DK-064, DK-072, DK-086; Europe track | Adequate | Add DK-101 |
 | United States | DK-074, DK-083 | Adequate | Keep |
 | Diaspora politics | DK-028, DK-061, DK-092 | Partial | Essential DK-103; optional DK-107 |

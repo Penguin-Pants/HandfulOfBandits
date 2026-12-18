@@ -1,6 +1,6 @@
 # 08 Event Deck
 
-Status: rules draft. Binding decisions: DD-13 as amended by DD-17.1, DD-15 and DD-16. Every card effect is a design hypothesis with status "Candidate; untested; not balanced; not for print". Card text is in `../data/prototype-deck.csv` (deck IDs DK-001 to DK-100). The candidate register is `../data/event-card-candidates.csv` (K-001 to K-159). CT means Colonial Twilight rules.
+Status: rules draft. Binding decisions: DD-13 as amended by DD-17.1, DD-15 and DD-16. Every card effect is a design hypothesis with status "Candidate; untested; not balanced; not for print". Card text is in `../data/prototype-deck.csv` (deck IDs DK-001 to DK-100). The six Iran cards (DK-110 to DK-116, no DK-114) are in the game package only (section 3.4). The candidate register is `../data/event-card-candidates.csv` (K-001 to K-159). CT means Colonial Twilight rules.
 
 ## 1. What the deck contains
 
@@ -79,11 +79,11 @@ The result is in the `deck_eligibility` column of the register. The `scenarios` 
 
 | Campaign | Register rows | Deck-eligible in register | Pool in deck | Deck-eligible in pool | Pile size | Draw choice |
 |---|---:|---:|---:|---:|---:|---|
-| C1 | 19 | 16 | 15 | 15 | 12 | 12 of 15 |
-| C2 | 22 | 20 | 18 | 18 | 12 | 12 of 18 |
+| C1 | 19 | 16 | 17 | 17 | 12 | 12 of 17 |
+| C2 | 22 | 20 | 19 | 19 | 12 | 12 of 19 |
 | C3 | 35 | 24 | 18 | 17 | 12 | 12 of 17 (DK-046 is a research lead since E-0082 fell to Low) |
-| C4 | 41 | 34 | 20 | 20 | 12 | 12 of 20 |
-| C5 | 43 | 33 | 20 | 20 | 12 | 12 of 20 |
+| C4 | 41 | 34 | 21 | 21 | 12 | 12 of 21 |
+| C5 | 43 | 33 | 22 | 22 | 12 | 12 of 22 |
 
 The register holds 159 rows. K-111 is counted in three Campaigns and K-112 in none. Eligible rows that are not in a pool stay in the register as reserves. Examples are the Akdivar judgment [K-090], the Saturday Mothers sit-in [K-060] and Article 8 amended [K-061]. The Pivotal source cards (K-006, K-052, K-053, K-072, K-074, K-114, K-115) leave the pools (section 4).
 
@@ -96,6 +96,21 @@ C1 has 15 deck-eligible pool cards. DD-13.2 asks for 14. The C1 register has 16 
 3. DK-100 Neighbors Condemn the Raid [K-158; E-0340]. New. Moderate. One contemporary report [S-0534].
 
 The pile holds 12 cards, so each C1 game now draws 12 of 15. The leads no longer fill the pool. K-159 (martial law lifted in 11 more provinces, Mar 1985) is a research lead only: the source text could not be read [E-0341; S-0535].
+
+### 3.4 Iran cards (doc 55; DEC-104)
+
+Doc 55 adds six cards for the Iran box. They are not in the candidate register, so the register columns above do not count them. The pool columns do.
+
+| Campaign | Card | Sources |
+|---|---|---|
+| C1 | DK-110 Tehran Refuses Hot Pursuit | R-GUNDOGAN03, R-GUNTER91, R-JENKINS12 |
+| C1 | DK-113 War Trade with Iran | R-GUNDOGAN03 |
+| C2 | DK-111 Camps on the Iranian Border (mandatory: Iran posture to Tolerant) | R-GUNTER91, R-JENKINS12 |
+| C4 | DK-112 Tehran Pledges to Curb the PKK | R-JENKINS12 |
+| C5 | DK-115 Joint Border Operation Agreed | R-JENKINS12, R-USDOS96 |
+| C5 | DK-116 Border Incident at Piranshahr | R-RFERL99, R-IRISHTIMES99 |
+
+DK-111 goes to the top 8 of the C2 pile, like the other mandatory cards (section 2.1). DK-100 shaded now moves the Iran posture one step toward Tolerant, or Europe +1 if Iran is already Tolerant (doc 56 IR-34).
 
 ## 4. Pivotal Events
 
@@ -257,7 +272,7 @@ Resolved: 10, section 5.2, note 2 now places a Disputed Harm marker in Mardin fo
 ### C2 (1987 to 1989)
 
 1. Three 1987 attacks on villages rest on one pro-government press family and are Low [E-0278; E-0279; E-0281]. They stay leads (K-140).
-2. Iran's role in 1987 is Low [E-0166]. The Iran box has no card.
+2. Iran's role in 1987 was Low [E-0166]. Doc 55 raises it to Moderate with new sources. DK-111 now opens the Iran box in C2 (DEC-104).
 3. The 1989 water threat to Syria is Low and its speaker is unclear [E-0306].
 4. The harm cards are dense here. Check in playtest that C2 does not feel like a harm list.
 

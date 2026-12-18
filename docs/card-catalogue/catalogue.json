@@ -2257,6 +2257,138 @@
         "research/research-final/package-b-coin-design/08-event-deck.md"
       ],
       "unresolved_questions": []
+    },
+    {
+      "id": "DK-110",
+      "printed": {
+        "flavor": "In November 1984 Tehran refused a Turkish hot pursuit pact but signed a security agreement against hostile activity from either side’s soil.",
+        "flavor_source_kind": "New editorial historical context; not present in implemented package."
+      },
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c1.yaml",
+        "research/research-final/package-b-coin-design/08-event-deck.md",
+        "docs/prototype/55-iran-proposal.md"
+      ],
+      "unresolved_questions": []
+    },
+    {
+      "id": "DK-111",
+      "printed": {
+        "flavor": "From the late 1980s PKK units operated in the mountains along the Iranian border, and in 1989 Turkish sources named camps near Urmia.",
+        "flavor_source_kind": "New editorial historical context; not present in implemented package."
+      },
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c2.yaml",
+        "research/research-final/package-b-coin-design/08-event-deck.md",
+        "docs/prototype/55-iran-proposal.md"
+      ],
+      "unresolved_questions": []
+    },
+    {
+      "id": "DK-112",
+      "printed": {
+        "flavor": "Iran pledged in November 1993 and June 1994 to suppress PKK activity on its soil, but in practice little changed.",
+        "flavor_source_kind": "New editorial historical context; not present in implemented package."
+      },
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c4.yaml",
+        "research/research-final/package-b-coin-design/08-event-deck.md",
+        "docs/prototype/55-iran-proposal.md"
+      ],
+      "unresolved_questions": []
+    },
+    {
+      "id": "DK-113",
+      "printed": {
+        "flavor": "Neutral in the Iran-Iraq War, Turkey traded about $2.3 billion a year with Iran in 1984 and 1985, until the 1986 oil price collapse.",
+        "flavor_source_kind": "New editorial historical context; not present in implemented package."
+      },
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c1.yaml",
+        "research/research-final/package-b-coin-design/08-event-deck.md",
+        "docs/prototype/55-iran-proposal.md"
+      ],
+      "unresolved_questions": []
+    },
+    {
+      "id": "DK-115",
+      "printed": {
+        "flavor": "After Erbakan’s visit to Tehran in August 1996, Turkey and Iran agreed a joint operation to clear the PKK from the border, but Iran reportedly failed to cooperate.",
+        "flavor_source_kind": "New editorial historical context; not present in implemented package."
+      },
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c5.yaml",
+        "research/research-final/package-b-coin-design/08-event-deck.md",
+        "docs/prototype/55-iran-proposal.md"
+      ],
+      "unresolved_questions": []
+    },
+    {
+      "id": "DK-116",
+      "printed": {
+        "flavor": "In 1999 Iran said Turkish jets struck near Piranshahr, which Turkey denied, and Iran held two Turkish soldiers before it freed them.",
+        "flavor_source_kind": "New editorial historical context; not present in implemented package."
+      },
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c5.yaml",
+        "research/research-final/package-b-coin-design/08-event-deck.md",
+        "docs/prototype/55-iran-proposal.md"
+      ],
+      "unresolved_questions": []
     }
   ]
 }

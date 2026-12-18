@@ -27,7 +27,7 @@ The deck is **historically sound at its core and mechanically valid almost every
 ## Major historical findings
 
 - ❌ **Unverified central events (7 cards).** No independent source was found for DK-021, DK-031 and DK-052. DK-002, DK-007, DK-022 and DK-027 rest on one weak source or none. They must not stay in the draw pool until verified (research 08 s3.1 already sets this rule).
-- ❌ **Contradicted effects (2 cards).** DK-100 shaded moves Syria toward Host; the contemporary source says Syria did not react. DK-089 shaded moves PUK toward Host; the Washington Agreement pledged to deny the PKK bases.
+- ❌ **Contradicted effects (2 cards).** DK-100 shaded moved Syria toward Host; the contemporary source says Syria did not react (resolved by doc 56 IR-34: the shaded side now moves Iran toward Tolerant). DK-089 shaded moves PUK toward Host; the Washington Agreement pledged to deny the PKK bases.
 - ⚠️ **Attribution weaker than the evidence (DK-018 Pınarcık).** Mainstream accounts attribute the massacre to the PKK. The card uses a Disputed marker and gives the PKK a benefit. This reverses an earlier design decision (DD-15.4), so it needs an owner decision.
 - ⚠️ **Date and name errors (5 cards).** DK-005 (KDP break is 1985-1987, not October 1985), DK-011 (attack wave is spring 1985), DK-030 (village is İkiyaka), DK-034 (exile powers date from April 1990), DK-080 (commission report April 1997).
 - ✅ Most C3 to C5 cards are well documented and correctly dated.
@@ -45,7 +45,7 @@ The deck is **historically sound at its core and mechanically valid almost every
 - ❌ **DK-013:** a free Assault cannot remove Underground Guerrillas (3.5), so the unshaded side is usually dead. Fix: Sweep then Assault, as DK-041 does.
 - ⚠️ **DK-017:** removes Underground Guerrillas without saying so, which 3.5 requires.
 - ⚠️ **DK-004:** its removal target (two named Cities) is almost always empty.
-- ⚠️ **Iran box:** the map has an Event-only Iran box, but no card touches it. It is a dead component (design proposal P-03).
+- ✅ **Iran box:** resolved by doc 56. Iran is a host box with its own posture track, three links and six cards (design proposal P-03; DEC-103 to DEC-106).
 
 ## Major coverage gaps
 

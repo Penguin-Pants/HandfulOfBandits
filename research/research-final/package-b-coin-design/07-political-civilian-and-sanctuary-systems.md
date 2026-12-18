@@ -112,15 +112,17 @@ Return removes one Displacement marker for 3 Resources by Civic Action. It is le
 
 Syria-Bekaa never allows Cross-Border. The C1 and C2 hot pursuit exception for the KDP Zone is in 06, section 3.2.
 
+Iran uses this table with three steps only: Tolerant, Restricted and Hostile. It starts at Restricted. At Tolerant the PKK may Rally Guerrillas there but never a Base. A PKK Base in Iran comes only from Events (at most 1) and earns +1 at Tolerant. Iran holds at most 4 Guerrillas. No Extort and no State piece in Iran, ever (DEC-103; DEC-105; doc 55 s4).
+
 ### 5.2 Rules
 
 1. Each posture moves on its own. Closing one never moves another (DD-09.1).
-2. Moves: State Diplomacy (06, section 3.3), PKK Host Pressure (06, section 5.4), events, State Pivotal "Coercive Diplomacy on Syria". No automatic reset (DD-09.4; ADP 6.6.1 reset rejected).
+2. Moves: State Diplomacy (06, section 3.3), PKK Host Pressure (06, section 5.4), events, State Pivotal "Coercive Diplomacy on Syria". Only events move the Iran posture (DEC-103). No automatic reset (DD-09.4; ADP 6.6.1 reset rejected).
 3. A posture change never removes pieces. It suspends Rally and income (DD-09.5).
 4. Leadership: the marker sits in Syria-Bekaa on its Present side. When Syria reaches Hostile, flip it to Abroad. While Abroad it gives no income and Host Pressure on Syria is not allowed. Capture is an event effect only, on the mandatory C5 Capture card, and applies only if the Leadership is Abroad (DD-09.6) [E-0018; E-0130; E-0020; F-021].
 5. After Capture: remove the Leadership marker. PKK income -1 per Propaganda for the rest of the game [tune]. The PKK keeps its pieces. Capture does not end the game (CT lessons; F-021; F-045).
 
-Evidence: Syria phases [F-020; E-0170; E-0078; E-0062]; KDP order of 1985, Oct 1992 attack, later alignment [E-0160; E-0082; F-022]; PUK as the more tolerant host [F-022]; host interests [F-051]. Iran stays event-only [F-025; E-0166].
+Evidence: Syria phases [F-020; E-0170; E-0078; E-0062]; KDP order of 1985, Oct 1992 attack, later alignment [E-0160; E-0082; F-022]; PUK as the more tolerant host [F-022]; host interests [F-051]. Iran as a restricted camp host, open to the PKK at times and never to the State [F-025; E-0166; doc 55 s3].
 
 ## 6. Legal Politics (DD-10)
 

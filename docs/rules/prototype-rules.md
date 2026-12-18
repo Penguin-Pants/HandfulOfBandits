@@ -86,7 +86,7 @@ Support and Opposition are levels on the space, not markers (1.6). Events and la
 
 **1.3.2 Adjacency.** A shared gameplay border or listed link determines adjacency. Decorative rivers and relief have no additional rule effect. Each City inside a province (Diyarbakır, Van and Batman) touches only its hinterland. Van City also links to Hakkari. Section 10.4 lists all movement links.
 
-**1.3.3 External boxes.** Syria-Bekaa, KDP Zone, PUK Zone, Iran and Europe are external. They have no Support, Opposition or Control and do not contribute Bases to the PKK victory score. Syria-Bekaa, KDP and PUK hold camps subject to host posture (8.1). KDP and PUK are Mountain for combat. Iran is Event-only. Europe holds a track and **no pieces**.
+**1.3.3 External boxes.** Syria-Bekaa, KDP Zone, PUK Zone, Iran and Europe are external. They have no Support, Opposition or Control and do not contribute Bases to the PKK victory score. Syria-Bekaa, KDP, PUK and Iran hold camps subject to host posture (8.1). KDP and PUK are Mountain for combat. Only Events change the Iran posture. Europe holds a track and **no pieces**.
 
 **1.3.4 Western Cities.** This domestic City is an abstract political node with no land adjacency. No Garrison, Sweep or March enters or leaves it. State pieces can enter or leave by Air Mobility or Redeploy, or be placed by Train or Events. The PKK can Rally there; its Guerrillas cannot March out. At Redeploy they may move to any domestic space with a PKK Base (6.8). No PKK Base or Village Guard may be placed there.
 
@@ -96,9 +96,9 @@ Support and Opposition are levels on the space, not markers (1.6). Events and la
 
 **1.4.2 Finite supply.** An ordinary Operation must meet its placement and stacking requirements. An Event does as much as possible with the available supply (5.1). Rally is the one exception: it places as many Guerrillas as are Available (3.3.1). The simulator does not provide voluntary on-map piece withdrawal to replenish supply; see Appendix B for the difference from the wider research draft.
 
-**1.4.3 Stacking.** Each domestic space may hold at most two Bases of each faction. Each external camp box may hold at most two PKK Bases. No PKK Base in Western Cities; no State Base in an external box. A Mountain or Plain may hold at most three Guards. Troops, Police and Guerrillas have no general stacking limit.
+**1.4.3 Stacking.** Each domestic space may hold at most two Bases of each faction. Each external camp box may hold at most two PKK Bases. Iran may hold at most one PKK Base and four Guerrillas. No PKK Base in Western Cities; no State Base in an external box. A Mountain or Plain may hold at most three Guards. Troops, Police and Guerrillas have no other stacking limit.
 
-**1.4.4 Foreign access.** Only PKK pieces may occupy Syria-Bekaa or Iran. State Troops enter KDP or PUK only through Cross-Border. No Police, Guards or State Bases enter an external box. Markers do not count for stacking or Control.
+**1.4.4 Foreign access.** Only PKK pieces may occupy Syria-Bekaa or Iran. No State piece ever enters Iran, by any action or Event. State Troops enter KDP or PUK only through Cross-Border. No Police, Guards or State Bases enter an external box. Markers do not count for stacking or Control.
 
 ## 1.5 Control
 
@@ -249,7 +249,7 @@ Remove **Active Guerrillas first**. A PKK Base may be removed only when no Guerr
 
 **Cost:** 1 Resource per selected location.
 
-A domestic space must have no Displacement marker. A City must be Neutral or Opposition, except Western Cities may also be selected at Support. A host box must permit Rally (8.1). Iran cannot Rally. Europe is a separate Rally location.
+A domestic space must have no Displacement marker. A City must be Neutral or Opposition, except Western Cities may also be selected at Support. A host box must permit Rally (8.1). In Iran, Rally never builds a Base and never places a fifth Guerrilla. Europe is a separate Rally location.
 
 Choose one option in each selected space or camp:
 
@@ -268,7 +268,7 @@ After Rally placement, the PKK may Agitate in one selected domestic space with a
 
 **Cost:** 1 Resource per destination; add 1 for a Restricted host destination.
 
-Move Guerrillas one step from adjacent spaces or camp boxes into each selected destination. A moving piece can move only once. No March enters or leaves Western Cities. No March enters Europe or Iran. Leaving a camp is allowed even if its posture is closed to entry.
+Move Guerrillas one step from adjacent spaces or camp boxes into each selected destination. A moving piece can move only once. No March enters or leaves Western Cities. No March enters Europe. No March may put a fifth Guerrilla in Iran. Leaving a camp is allowed even if its posture is closed to entry.
 
 A **group** is all Guerrillas that move from one origin to one destination in this March. Two origins that enter one destination are two groups. A moving group becomes Active if both conditions hold:
 
@@ -365,7 +365,7 @@ If Cross-Border Assault removes any PKK piece and the zone has no Disputed Harm,
 
 **Accompanies:** any State Op. **Cost:** 2 Resources.
 
-Target one of Syria, KDP, PUK or Europe. Roll one die, adding or subtracting:
+Target one of Syria, KDP, PUK or Europe. Diplomacy never targets Iran (8.1). Roll one die, adding or subtracting:
 
 - +1 at Legitimacy 12 or more; −1 at Legitimacy 5 or less.
 - −1 for Syria in C1 to C4. The penalty ends in C5.
@@ -423,7 +423,7 @@ Ambush Momentum increases the limit to three spaces. The same procedure applies 
 
 **Accompanies:** any PKK Op. **Cost:** free.
 
-Choose any subset of qualifying locations. In each, activate one Underground Guerrilla and gain one Resource. A domestic space needs Pop of at least one, an Underground Guerrilla and no Displacement. PKK Control is not needed. An external camp needs Host or Tolerant posture and an Underground Guerrilla. Europe and Iran do not qualify as host camps.
+Choose any subset of qualifying locations. In each, activate one Underground Guerrilla and gain one Resource. A domestic space needs Pop of at least one, an Underground Guerrilla and no Displacement. PKK Control is not needed. An external camp needs Host or Tolerant posture and an Underground Guerrilla. Europe and Iran never qualify.
 
 ### 4.3.3 Strike Collaborators
 
@@ -437,7 +437,7 @@ This SA gives no Support/Opposition shift. The resulting PKK Harm blocks subsequ
 
 **Accompanies:** Rally or March. **Cost:** 2 Resources.
 
-Select one host box with a PKK piece. Syria also requires Leadership Present. Roll one die:
+Select one host box other than Iran with a PKK piece. Syria also requires Leadership Present. Roll one die:
 
 | Host | Toward Host | Toward Hostile | No change |
 |:---|:---|:---|:---|
@@ -509,6 +509,7 @@ These cards must be in their Campaign pile and in its top eight Event positions.
 | C1: DK-005 KDP Orders PKK Out | If KDP is Host, set it to Tolerant. |
 | C2: DK-019 Syria Security Protocol | If Syria is Host, set it to Tolerant. |
 | C2: DK-020 OHAL | If Emergency Rule is Martial Law, set it to OHAL. |
+| C2: DK-111 Camps on the Iranian Border | Set Iran posture to Tolerant. |
 | C3: DK-037 HEP Founded | Set Legal Space to Open. Then run Legal Politics lines 3 and 4 twice (8.5). Lines 5 and 6 do not run. |
 | C3: DK-040 Northern Iraq Vacuum | Set the Vacuum in effect for the rest of the game. A Tolerant KDP or PUK then allows Cross-Border (4.2.2) and PKK Bases in its box (8.1.2). |
 | C5: DK-093 Capture | If the Leadership is Abroad, apply Capture (8.1.5). If it is Present, nothing happens. |
@@ -590,7 +591,7 @@ In a non-final round, use Control and the piece inventory from **before** Redepl
 
 - State may move Troops to any domestic City or domestic space with a State Base. **All Troops in KDP and PUK must leave** this way.
 - State may move Police to any space it Controlled before Redeploy. Guards never move. Bases never move.
-- PKK may move Guerrillas to an adjacent space or box with a PKK Base. Guerrillas in Western Cities may move to any domestic space with a PKK Base. Host entry limits apply. A Restricted camp costs one Resource per destination and activates arrivals. No entry into a Hostile or Aligned camp.
+- PKK may move Guerrillas to an adjacent space or box with a PKK Base. Guerrillas in Western Cities may move to any domestic space with a PKK Base. Host entry limits apply, and Iran holds at most four Guerrillas. A Restricted camp costs one Resource per destination and activates arrivals. No entry into a Hostile or Aligned camp.
 
 Optional movements may be omitted. Required Iraqi Troop departures may not be skipped. Recompute Control after both factions finish.
 
@@ -647,11 +648,11 @@ Also record the Emergency Rule step, the Leadership side (Present, Abroad or Cap
 
 ## 8.1 Host Postures
 
-Syria, KDP and PUK each have a separate posture track. From most open to most closed:
+Syria, KDP, PUK and Iran each have a separate posture track. From most open to most closed:
 
 **Host → Tolerant → Restricted → Hostile → Aligned with Turkey.**
 
-Syria stops at Hostile. Postures never reset automatically and one host's change does not move another. No posture change deletes pieces.
+Syria stops at Hostile. Iran has only Tolerant, Restricted and Hostile and starts at Restricted. Only Events change the Iran posture: Diplomacy and Host Pressure never target Iran. A PKK Base in Iran comes only from Events. Postures never reset automatically and one host's change does not move another. No posture change deletes pieces.
 
 **8.1.1 Host.** Rally may recruit Guerrillas or build Bases. March entry is normal. Each Base earns one PKK income at non-final Propaganda. Normal State Cross-Border access is closed, subject to the early KDP exception.
 
@@ -839,7 +840,7 @@ The prototype defaults allow hot pursuit and Restricted Syria March. The hot-pur
 
 ## 10.2 Starting Position
 
-Set State Resources 12, PKK Resources 5, Legitimacy 10, Europe 1 and Campaign C1. Emergency Rule is Martial Law. Syria is Host, KDP Host and PUK Tolerant. Legal Space is Absent and Ceasefire None. There are no Harm, Coercion, Reception, Displacement, Covert or Office markers.
+Set State Resources 12, PKK Resources 5, Legitimacy 10, Europe 1 and Campaign C1. Emergency Rule is Martial Law. Syria is Host, KDP Host, PUK Tolerant and Iran Restricted. Legal Space is Absent and Ceasefire None. There are no Harm, Coercion, Reception, Displacement, Covert or Office markers.
 
 All Guerrillas below start Underground. Unlisted spaces or piece types are empty. State abbreviations: T = Troops, P = Police, B = State Base. PKK: G = Guerrillas, B = PKK Base.
 
@@ -866,6 +867,7 @@ All Guerrillas below start Underground. Unlisted spaces or piece types are empty
 | KDP Zone | — | 4G, 1B |
 | Syria-Bekaa | — | 2G, 1B, Leadership Present |
 | PUK Zone | — | — |
+| Iran | — | — |
 
 Set **Passive Opposition** in Hakkari, Şırnak, Siirt, Batman hinterland and Van hinterland. Set **Passive Support** in Şanlıurfa, Adıyaman, Elazığ and Western Cities. All other domestic spaces are Neutral.
 
@@ -914,7 +916,7 @@ Use each link in both directions, subject to action and posture restrictions. Th
 - Diyarbakır City–Diyarbakır hinterland; Diyarbakır hinterland–Şanlıurfa; Diyarbakır hinterland–Adıyaman.
 - Şanlıurfa–Adıyaman.
 
-External movement links are Hakkari–KDP, Şırnak–KDP, KDP–PUK, Mardin–Syria-Bekaa and Şanlıurfa–Syria-Bekaa. There is no gameplay movement link to Iran, Europe or Western Cities. Iran's geographical border does not grant March access.
+External movement links are Hakkari–KDP, Şırnak–KDP, KDP–PUK, Mardin–Syria-Bekaa, Şanlıurfa–Syria-Bekaa, Hakkari–Iran, Van hinterland–Iran and Ağrı-Iğdır–Iran. There is no gameplay movement link to Europe or Western Cities, and none between Iran and PUK.
 
 ## 10.5 End and Debrief
 

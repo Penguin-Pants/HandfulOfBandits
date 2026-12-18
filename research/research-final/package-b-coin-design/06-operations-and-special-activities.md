@@ -83,7 +83,7 @@ Access:
 2. PUK Zone: legal if PUK posture is Restricted, Hostile or Aligned with Turkey and KDP posture is also one of these.
 3. Hot pursuit, C1 and C2 only: the KDP Zone is legal at any KDP posture, with at most 3 Troops [E-0154; Q-380; F-024 is Low].
 4. From C3, after the Northern Iraq Vacuum card: also legal at Tolerant [F-023; E-0176].
-5. Never Syria-Bekaa or Iran.
+5. Never Syria-Bekaa or Iran. No State piece ever enters Iran (DEC-103).
 
 Procedure:
 
@@ -100,7 +100,7 @@ Evidence: operations in Aug 1991, Oct 1992, Mar to May 1995, May to Jul 1997 and
 Accompanies: any Op.
 
 1. Pay 2 Resources.
-2. Choose one target: Syria posture, KDP posture, PUK posture or the Europe track.
+2. Choose one target: Syria posture, KDP posture, PUK posture or the Europe track. Never Iran: only Events change the Iran posture (DEC-103; doc 55 s4).
 3. Roll one die. Modifiers: +1 if Legitimacy is 12 or more; -1 if Legitimacy is 5 or less; -1 for Syria before C5; +1 for KDP from C3.
 4. Modified 5 or more: shift the posture one step toward Hostile, or lower Europe by 1. A shift from Hostile to Aligned with Turkey needs a modified 6 or more.
 5. Otherwise no effect. Diplomacy never moves two hosts.
@@ -154,13 +154,13 @@ Cost: 1 Resource per selected location.
 Locations:
 
 1. Any domestic space without a Displacement marker. A City only if it is Neutral or Opposition, except that Western Cities may also be selected at Passive Support or Active Support (03, section 2.1) [tune].
-2. An external box whose host posture permits (07, section 5).
+2. An external box whose host posture permits (07, section 5). In Iran the PKK places Guerrillas or flips them Underground, never a Base, and never above 4 Guerrillas (DEC-105).
 3. The Europe track: Europe +1. With the Ban marker, the cost is 2 and Europe cannot rise above 3.
 
 In each selected space or box:
 
 1. Place 1 Guerrilla from Available, or
-2. Replace 2 Guerrillas with 1 PKK Base (stacking limits apply; never in Western Cities; external Bases only where the host is Host, or Tolerant in the KDP Zone and PUK Zone after the Northern Iraq Vacuum card (07, section 5.1)), or
+2. Replace 2 Guerrillas with 1 PKK Base (stacking limits apply; never in Western Cities; external Bases only where the host is Host, or Tolerant in the KDP Zone and PUK Zone after the Northern Iraq Vacuum card (07, section 5.1); never in Iran (DEC-105)), or
 3. If a PKK Base is there: place Guerrillas up to Pop + PKK Bases there (an external box counts Pop 1), or
 4. Flip all Guerrillas there Underground. No PKK Base is required.
 
@@ -175,8 +175,9 @@ Cost: 1 Resource per destination.
 1. Move any Guerrillas from adjacent spaces or boxes into each destination. One step only.
 2. Entry into an external box: Host or Tolerant, normal; Restricted, pay 1 more Resource and the group Activates; Hostile or Aligned with Turkey, not allowed. Leaving a box is always allowed.
 3. No March into or out of Western Cities.
-4. Activation: a moving group flips Active if (the destination is at Support, or the group crosses into or out of an external box) and (group size + State pieces in the destination) is more than 3.
-5. Limited Op: one destination.
+4. Iran holds at most 4 Guerrillas. A March that would put a fifth there is not allowed (DEC-105).
+5. Activation: a moving group flips Active if (the destination is at Support, or the group crosses into or out of an external box) and (group size + State pieces in the destination) is more than 3.
+6. Limited Op: one destination.
 
 Evidence: movement between sanctuary and mountain spaces [F-007; F-023]; host limits [F-022]. Adapts CT 3.3.2.
 
@@ -220,7 +221,7 @@ Evidence: guerrilla tactics against patrols [E-0162]. Adapts CT 4.3.3.
 
 Accompanies: any Op.
 
-Flip an Underground Guerrilla to Active and gain 1 Resource in each selected space with Pop 1 or more and an Underground Guerrilla and no Displacement marker, and in each external box whose host is Host or Tolerant with an Underground Guerrilla.
+Flip an Underground Guerrilla to Active and gain 1 Resource in each selected space with Pop 1 or more and an Underground Guerrilla and no Displacement marker, and in each external box other than Iran whose host is Host or Tolerant with an Underground Guerrilla. No Extort in Iran: the PKK had no population base there (DEC-105; doc 55 s4).
 
 Evidence: taxation mixed willing and coerced payment; Low confidence [F-034; Q-359 not used for values]. Adapts CT 4.3.1.
 
@@ -242,7 +243,7 @@ Evidence: guards were the PKK's main local target; attacks also hit families and
 
 Accompanies: Rally or March.
 
-1. Select one host (Syria, KDP or PUK) whose box holds a PKK piece. Not Syria while the Leadership is Abroad.
+1. Select one host (Syria, KDP or PUK) whose box holds a PKK piece. Not Syria while the Leadership is Abroad. Never Iran (DEC-103).
 2. Pay 2 Resources. Roll one die.
 3. Syria or PUK: 4 to 6, shift one step toward Host; 1, shift one step toward Hostile (backfire); 2 to 3, no effect.
 4. KDP: 5 to 6, shift one step toward Host; 1 to 2, shift one step toward Hostile (backfire); 3 to 4, no effect.
