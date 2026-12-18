@@ -59,3 +59,19 @@ describe("P3a-01 (research 05 s6.7, s6.8; DEC-53)", () => {
   });
 
 });
+
+describe("Redeploy into Iran (doc 56 IR-16)", () => {
+  // Iran at Tolerant with its Base and 3 Guerrillas: room for 1 more. Hakkari holds 2 Guerrillas, Van hinterland 1.
+  const start = at(setPieces(setPieces(setTrack(turnOf("pkk"), "posture.iran", "tolerant"), "iran", "pkkBase", 1), "iran", "guerrilla", 3), "redeploy");
+  it("rejects one route of 2 into Iran with 3 there", () => {
+    expect(codes(start, choose({guerrilla: [{from: "hakkari", to: "iran", count: 2}]}))).toContain("stackingLimit");
+  });
+  it("rejects two routes of 1 each into Iran with 3 there", () => {
+    expect(codes(start, choose({guerrilla: [{from: "hakkari", to: "iran", count: 1}, {from: "van-rural", to: "iran", count: 1}]}))).toContain("stackingLimit");
+  });
+  it("accepts one route of 1 into Iran with 3 there", () => {
+    const command = choose({guerrilla: [{from: "hakkari", to: "iran", count: 1}]});
+    expect(codes(start, command)).toEqual([]);
+    expect(play(start, command).state.spaces["iran"]?.pieces["guerrilla"]?.["underground"]).toBe(4);
+  });
+});

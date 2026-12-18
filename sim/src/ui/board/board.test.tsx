@@ -379,6 +379,9 @@ describe("map boxes and terrain (UC-7)", () => {
     expect(kdp.querySelector("[aria-current]")?.textContent).toBe("KDP: Host");
     expect(screen.getByLabelText("Syria posture track")).toBeTruthy();
     expect(screen.getByLabelText("PUK posture track")).toBeTruthy();
+    // Doc 56 IR-50: Iran is a host box with a posture counter, no longer an events-only box.
+    expect(screen.getByLabelText("Iran posture track").querySelector("[aria-current]")?.textContent).toBe("Iran: Restricted");
+    expect(screen.queryByText("EVENTS ONLY")).toBeNull();
     const europe = screen.getByLabelText("Europe track");
     expect([...europe.querySelectorAll("[data-track-value]")].map(el => el.textContent)).toEqual(["5", "4", "3", "2", "1", "0"]);
     expect(europe.getAttribute("aria-valuenow")).toBe(String(view.status.tracks.find(t => t.id === "europe")?.value));

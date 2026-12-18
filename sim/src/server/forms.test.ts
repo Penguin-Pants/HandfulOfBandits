@@ -55,8 +55,15 @@ describe("action summaries match the engine", () => {
     expect(summary("pkk.rally")).toMatch(/City at Support only in Western Cities/);
     expect(summary("pkk.rally")).toMatch(/host box whose posture allows it/);
   });
-  it("March: no March into Western Cities, Europe or Iran (marchWhere, marchHost)", () => {
-    expect(summary("pkk.march")).toMatch(/never into Western Cities, Europe or Iran/);
+  it("March: no March into Western Cities or Europe; Iran holds at most 4 Guerrillas (marchWhere, marchHost, stackingLimit; doc 56 IR-51)", () => {
+    expect(summary("pkk.march")).toMatch(/never into Western Cities or Europe;/);
+    expect(summary("pkk.march")).toMatch(/Iran holds at most 4 Guerrillas/);
+  });
+  it("Iran: no Rally Base, Extort, Diplomacy or Host Pressure there (doc 56 IR-11 to IR-14, IR-51)", () => {
+    expect(summary("pkk.rally")).toMatch(/1 Base \(never in Iran\)/);
+    expect(summary("pkk.extort")).toMatch(/other than Iran/);
+    expect(summary("state.diplomacy")).toMatch(/host box other than Iran/);
+    expect(summary("pkk.host-pressure")).toMatch(/host box other than Iran/);
   });
   it("Sweep: never Western Cities (sweepWhere)", () => {
     expect(summary("state.sweep")).toMatch(/other than Western Cities/);

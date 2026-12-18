@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { codes, inCampaign, op, play, ruleset, setMarkers, setPieces, setTrack, turnOf, withRoll } from "../../../../test/board.ts";
 import type { GameState } from "../../core/types.ts";
 const pressure = op("pkk", "opSa", {op: "pkk.rally", locations: ["kdp-zone"], sa: {action: "pkk.host-pressure", timing: "before", locations: ["kdp-zone"]}});
@@ -120,7 +120,7 @@ it("PA-02 caps a multi-step Syria posture effect at Hostile", async () => {
   shiftHost(ctx,"syria-bekaa",2,"PA-02");
   expect(ctx.state.tracks["posture.syria"]).toBe("hostile");
   expect(ctx.state.spaces["syria-bekaa"]?.markers["leadership"]?.["abroad"]).toBe(1);
-  expect(() => {shiftHost(ctx,"iran",1,"PA-02");}).toThrow(/No host/);
+  expect(() => {shiftHost(ctx,"europe",1,"PA-02");}).toThrow(/No host/);
 });
 
 // DEC-56 and DEC-54 as amended 2026-11-04 (Option A): with no legal, affordable replacement, the
@@ -172,4 +172,32 @@ it("probes replacements without the original Agitate choices, so a legal replace
   expect(next.state.tracks["posture.kdp"]).toBe("restricted");
   expect(next.state.pending?.resume?.op).toBe("pkk.rally");
   expect(next.entries.some((e) => e.data["reason"] === "noLegalReplacement")).toBe(false);
+});
+
+// Doc 56 IR-13 to IR-15 and IR-17 (DEC-103): Iran is a host box, but only Events move its posture and no State piece enters it.
+describe("Iran host rules (doc 56 IR-13 to IR-15, IR-17)", () => {
+  const iran = (posture: string, s: GameState): GameState => setTrack(s, "posture.iran", posture);
+  it("IR-13: Diplomacy cannot target Iran", () => {
+    const command = op("state", "opSa", {op: "state.train", locations: ["diyarbakir-city"], perLocation: {"diyarbakir-city": {option: "place", police: 1}}, sa: {action: "state.diplomacy", timing: "after", locations: ["iran"]}});
+    expect(codes(iran("restricted", turnOf("state")), command)).toEqual(["diplomacyTarget"]);
+  });
+  it("IR-14: Host Pressure cannot target Iran, even with PKK pieces there", () => {
+    const board = setPieces(iran("restricted", turnOf("pkk")), "iran", "guerrilla", 2);
+    const command = op("pkk", "opSa", {op: "pkk.rally", locations: ["sirnak"], sa: {action: "pkk.host-pressure", timing: "before", locations: ["iran"]}});
+    expect(codes(board, command)).toContain("hostPressureTarget");
+  });
+  it("IR-15: Cross-Border cannot target Iran and no State piece fits in Iran", async () => {
+    const command = op("state", "opSa", {op: "state.sweep", locations: ["iran"], perLocation: {iran: {moves: []}}, sa: {action: "state.cross-border", timing: "before", locations: ["iran"], perLocation: {iran: {moves: [{from: "hakkari", count: 1}]}}}});
+    expect(codes(turnOf("state"), command)).toContain("crossBorderTarget");
+    const {stackingRoom} = await import("../../core/effects/common.ts");
+    for (const piece of ["troops", "police", "guards", "stateBase"]) expect(stackingRoom(ruleset, turnOf("state"), "iran", piece), piece).toBe(0);
+  });
+  it("IR-17: a posture step to Hostile Activates all Guerrillas in Iran", async () => {
+    const {createExec} = await import("../../core/exec.ts");
+    const {shiftHost} = await import("./sa/host-actions.ts");
+    const ctx = createExec(ruleset, setPieces(iran("restricted", turnOf("state")), "iran", "guerrilla", 3));
+    shiftHost(ctx, "iran", 1, "doc 56 IR-17");
+    expect(ctx.state.tracks["posture.iran"]).toBe("hostile");
+    expect(ctx.state.spaces["iran"]?.pieces["guerrilla"]).toEqual({underground: 0, active: 3});
+  });
 });

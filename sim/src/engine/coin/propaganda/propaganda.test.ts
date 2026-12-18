@@ -39,6 +39,20 @@ describe("T-PROP: Resources (05 s6.2)", () => {
   });
 });
 
+describe("Iran income and score (doc 56 IR-18, IR-19)", () => {
+  const based = setPieces(s0, "iran", "pkkBase", 1);
+  it("IR-18: a PKK Base in Iran earns 1 at Tolerant and nothing at Restricted or Hostile", () => {
+    const pkk = (posture: string): number => income(ruleset, setTrack(based, "posture.iran", posture)).pkk;
+    expect(pkk("tolerant")).toBe(income(ruleset, s0).pkk + 1);
+    expect(pkk("restricted")).toBe(income(ruleset, s0).pkk);
+    expect(pkk("hostile")).toBe(income(ruleset, s0).pkk);
+  });
+  it("IR-19: the Iran Base is external and adds no victory score", () => {
+    const tolerant = setTrack(based, "posture.iran", "tolerant");
+    expect(checkStandings(ruleset, tolerant, false).map((x) => x.score)).toEqual(checkStandings(ruleset, s0, false).map((x) => x.score));
+  });
+});
+
 describe("T-PROP: Upkeep (05 s6.3)", () => {
   const guarded = setPieces(setPieces(s0, "bingol-tunceli", "guards", 2), "agri-igdir", "guards", 1);
   it("pays 1 per 2 Guards, round up", () => {
