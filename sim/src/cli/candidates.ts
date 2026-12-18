@@ -263,7 +263,7 @@ function rallyPlans(r: Ruleset, s: GameState, limited: boolean, wide: number): P
     const space = r.spaces.find((x) => x.id === l);
     if (space === undefined) return false;
     if (l === "europe") return true;
-    if (space.kind === "external") { const p = postureOf(s, l); return (p === "host" || p === "tolerant") && stackingRoom(r, s, l, "guerrilla") > 0; } // DEC-105: Iran holds at most 4 Guerrillas
+    if (space.kind === "external") { const p = postureOf(s, l); return p === "host" || p === "tolerant"; }
     return markers(s, l, "displacement") === 0 && !(isTerrain(r, l, "city") && level(s, l) > 0 && !space.tags.includes("rallyAtSupport"));
   };
   const atoms = (l: string): JsonObject[] => {
@@ -273,13 +273,15 @@ function rallyPlans(r: Ruleset, s: GameState, limited: boolean, wide: number): P
     const academy = l === "syria-bekaa" && s.modifiers.some((m) => m.id === "academy") ? 2 : 0; // literal-ok: Academy extra recruits (rules 5.2)
     // One place atom per space (D1 of plan 48): place resolves to the limit, so place at 1 is not listed.
     const place = { option: "place", ...(base && academy > 0 ? { extra: academy } : {}) };
-    if (base) out.push(place);
+    // DEC-105: a full Iran takes no place atom; flip adds no piece, so it stays (PR 221 review).
+    const room = stackingRoom(r, s, l, "guerrilla") > 0;
+    if (base && room) out.push(place);
     if (count(s, l, "guerrilla") >= 2 && l !== "western-cities" && l !== IRAN_BOX) out.push({ option: "base" }); // IR-11: no Rally Base in Iran
-    if (!base) out.push(place);
+    if (!base && room) out.push(place);
     if (count(s, l, "guerrilla", "active") > 0) out.push({ option: "flip" });
     return out;
   };
-  const locs = [...domestic(r), ...HOSTS, "europe"].filter(open).sort((a, b) => Number(count(s, b, "pkkBase") > 0) - Number(count(s, a, "pkkBase") > 0));
+  const locs = [...domestic(r), ...HOSTS, "europe"].filter((l) => open(l) && atoms(l).length > 0).sort((a, b) => Number(count(s, b, "pkkBase") > 0) - Number(count(s, a, "pkkBase") > 0));
   // Agitation meets the board after Rally placement (06 s4.1; DEC-97), as in the engine check.
   const placed = (p: Plan): GameState => rallyAgitationPosition(r, s, opCommand("pkk", limited ? "limitedOp" : "opOnly", "pkk.rally", p))?.state ?? s;
   const agitate = (l: string, board: GameState): JsonObject[] => !canAgitate(r, board, l, { rally: true }) ? [] : [1, 2].filter((n) => level(board, l) - n >= -2).map((n) => ({ action: "agitate", space: l, params: agitationSpend(board, l, n) }));

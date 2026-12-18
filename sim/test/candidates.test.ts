@@ -501,6 +501,15 @@ describe("Iran candidates (doc 56 IR-60)", () => {
     expect(rallies.map((r) => r.option)).not.toContain("base");
   });
 
+  it("offers Rally flip in a full Iran, and no place there (DEC-105; PR 221 review)", () => {
+    const s = withCard(setPieces(setPieces(setTrack(rich(turnOf("pkk")), "posture.iran", "tolerant"), "iran", "guerrilla", 3), "iran", "guerrilla", 1, "active"), "DK-014");
+    const set = gen(s, "card", "pkk", true);
+    allLegal(s, set);
+    const options = set.candidates.flatMap((c) => { const p = (c.command["plan"] ?? {}) as Plan & { perLocation?: Record<string, { option?: string }> }; return p.op === "pkk.rally" && p.perLocation?.["iran"] !== undefined ? [p.perLocation["iran"].option] : []; });
+    expect(options).toContain("flip");
+    expect(options).not.toContain("place");
+  });
+
   it("cuts Redeploy routes into an Iran Base to its room (IR-16)", () => {
     let s = setPieces(setPieces(setTrack(turnOf("state"), "posture.iran", "tolerant"), "iran", "pkkBase", 1), "iran", "guerrilla", 3);
     s = propaganda(setPieces(setPieces(s, "agri-igdir", "guerrilla", 3), "van-rural", "guerrilla", 2), "redeploy");
