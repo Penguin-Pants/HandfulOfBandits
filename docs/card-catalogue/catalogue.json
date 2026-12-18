@@ -1,13 +1,9 @@
 {
   "schema_version": 1,
-  "description": "Editorial print data only: flavor text, images, source references and open questions. Titles, types and side text come from the game package; Always text comes from rules 5.4 (docs/printdata.py). Flavor is new editorial context and is not implemented package text. Null means absent.",
+  "description": "Editorial print data only: images, source references and open questions. Titles, types, flavor and side text come from the game package; Always text comes from rules 5.4 (docs/printdata.py). Null means absent.",
   "cards": [
     {
       "id": "DK-001",
-      "printed": {
-        "flavor": "On 15 August 1984, PKK fighters attacked Eruh and Şemdinli, opening a new phase of armed conflict in southeastern Turkey.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/923edce095.png",
@@ -28,10 +24,6 @@
     },
     {
       "id": "DK-002",
-      "printed": {
-        "flavor": "Two days after the Eruh and Şemdinli attacks, another raid struck the Siirt area.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/df30eb7ae1.png",
@@ -52,10 +44,6 @@
     },
     {
       "id": "DK-003",
-      "printed": {
-        "flavor": "In 1985, Law 3175 created the legal basis for recruiting temporary village guards in the southeast.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/bcf7d314e2.jpg",
@@ -77,10 +65,6 @@
     },
     {
       "id": "DK-004",
-      "printed": {
-        "flavor": "The PKK established the National Liberation Front of Kurdistan, or ERNK, as a political front in 1985.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/641ff38cf8.svg",
@@ -101,10 +85,6 @@
     },
     {
       "id": "DK-005",
-      "printed": {
-        "flavor": "Relations between the PKK and the Kurdistan Democratic Party were strained as the PKK sought bases in northern Iraq.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/29784d694c.svg",
@@ -126,10 +106,6 @@
     },
     {
       "id": "DK-006",
-      "printed": {
-        "flavor": "The village guard system drew on local alliances and armed networks as the Turkish state expanded its rural security forces.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/bcf7d314e2.jpg",
@@ -150,10 +126,6 @@
     },
     {
       "id": "DK-007",
-      "printed": {
-        "flavor": "The ERNK organized a campaign of actions in 1985 as the PKK sought to broaden its political reach.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/641ff38cf8.svg",
@@ -174,10 +146,6 @@
     },
     {
       "id": "DK-008",
-      "printed": {
-        "flavor": "A former PKK member was killed abroad in 1985, amid disputes extending beyond Turkey’s borders.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/641ff38cf8.svg",
@@ -198,10 +166,6 @@
     },
     {
       "id": "DK-009",
-      "printed": {
-        "flavor": "The PKK maintained training facilities in Lebanon’s Bekaa Valley, a region shaped by Syrian influence.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/088eb41f26.jpg",
@@ -222,10 +186,6 @@
     },
     {
       "id": "DK-010",
-      "printed": {
-        "flavor": "Rival Kurdish groups formed the TSK in 1986, reflecting divisions within the wider Kurdish political movement.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/641ff38cf8.svg",
@@ -246,10 +206,6 @@
     },
     {
       "id": "DK-011",
-      "printed": {
-        "flavor": "A PKK spring offensive in 1986 formed part of the widening armed conflict in the southeast.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/b10660e339.jpg",
@@ -270,10 +226,6 @@
     },
     {
       "id": "DK-012",
-      "printed": {
-        "flavor": "By 1985, Turkish authorities were publicly describing the violence as a guerrilla war.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/ea520fba3e.jpg",
@@ -294,10 +246,6 @@
     },
     {
       "id": "DK-013",
-      "printed": {
-        "flavor": "A border attack in August 1986 was followed by a Turkish air raid into northern Iraq.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/ea520fba3e.jpg",
@@ -318,10 +266,6 @@
     },
     {
       "id": "DK-014",
-      "printed": {
-        "flavor": "Turkey’s Human Rights Association was founded in 1986, adding an organized voice documenting abuses.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/023a3c8070.svg",
@@ -342,10 +286,6 @@
     },
     {
       "id": "DK-015",
-      "printed": {
-        "flavor": "The PKK formed the ARGK as its military wing in 1986, giving its armed campaign a distinct organizational name.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/41de3c75e9.svg",
@@ -366,10 +306,6 @@
     },
     {
       "id": "DK-016",
-      "printed": {
-        "flavor": "The first campaign covers the opening years of the conflict, from the 1984 raids to the expansion of armed networks.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/641ff38cf8.svg",
@@ -390,10 +326,6 @@
     },
     {
       "id": "DK-017",
-      "printed": {
-        "flavor": "In March 1987, Turkish aircraft struck camps in northern Iraq as the conflict crossed the border.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/ea520fba3e.jpg",
@@ -414,10 +346,6 @@
     },
     {
       "id": "DK-018",
-      "printed": {
-        "flavor": "The killings at Pınarcık in June 1987 brought the conflict’s violence against villagers into sharp focus.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/a575a12286.png",
@@ -438,10 +366,6 @@
     },
     {
       "id": "DK-019",
-      "printed": {
-        "flavor": "Turkey and Syria signed a security protocol in July 1987 amid Turkish pressure over PKK activity from Syrian territory.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/fb8529c5ae.png",
@@ -463,10 +387,6 @@
     },
     {
       "id": "DK-020",
-      "printed": {
-        "flavor": "Turkey introduced the OHAL emergency rule region in 1987, concentrating special powers in the southeast.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/28bd5a8ca7.jpg",
@@ -488,10 +408,6 @@
     },
     {
       "id": "DK-021",
-      "printed": {
-        "flavor": "Rival Newroz gatherings became sites of violence in March 1987, reflecting divisions among Kurdish political groups.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/4d98bb5080.jpg",
@@ -512,10 +428,6 @@
     },
     {
       "id": "DK-022",
-      "printed": {
-        "flavor": "In 1987, plans for a special strike force formed part of the state’s response to the insurgency.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/28bd5a8ca7.jpg",
@@ -536,10 +448,6 @@
     },
     {
       "id": "DK-023",
-      "printed": {
-        "flavor": "The final Anfal campaign in Badinan in 1988 brought mass violence to Iraqi Kurdish communities near the Turkish border.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/ba6a091dbb.jpg",
@@ -560,10 +468,6 @@
     },
     {
       "id": "DK-024",
-      "printed": {
-        "flavor": "After the 1988 Anfal campaign, Iraqi Kurdish refugees crossed into Turkey seeking safety.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/7d991cc36f.jpeg",
@@ -584,10 +488,6 @@
     },
     {
       "id": "DK-025",
-      "printed": {
-        "flavor": "Attacks on village schools in 1988 exposed teachers, pupils and rural communities to the conflict.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/077717eef1.jpg",
@@ -608,10 +508,6 @@
     },
     {
       "id": "DK-026",
-      "printed": {
-        "flavor": "Turkey’s March 1989 local elections took place as the southeast faced mounting political and security pressures.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/f53c0f5a76.jpg",
@@ -632,10 +528,6 @@
     },
     {
       "id": "DK-027",
-      "printed": {
-        "flavor": "The expansion of regional forces in 1989 reflected the state’s growing security commitment in the southeast.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/995ba848eb.jpg",
@@ -656,10 +548,6 @@
     },
     {
       "id": "DK-028",
-      "printed": {
-        "flavor": "A Kurdish conference in Paris in October 1989 brought the issue before an international audience.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/kendal-nezan-960.jpg",
@@ -681,10 +569,6 @@
     },
     {
       "id": "DK-029",
-      "printed": {
-        "flavor": "The SHP expelled Kurdish deputies in 1989 after their participation in a Kurdish conference in Paris.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/f53c0f5a76.jpg",
@@ -705,10 +589,6 @@
     },
     {
       "id": "DK-030",
-      "printed": {
-        "flavor": "Villagers were killed at İkikaya in November 1989 as violence continued across the southeast.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/703058887e.png",
@@ -729,10 +609,6 @@
     },
     {
       "id": "DK-031",
-      "printed": {
-        "flavor": "In 1989, villagers in Çukurca refused village guard duty, highlighting the pressures placed on rural communities.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/b5c556d747.png",
@@ -753,10 +629,6 @@
     },
     {
       "id": "DK-032",
-      "printed": {
-        "flavor": "A September 1989 decree addressed lawyers’ access to detainees amid concern about detention practices.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/023a3c8070.svg",
@@ -777,10 +649,6 @@
     },
     {
       "id": "DK-033",
-      "printed": {
-        "flavor": "Reports of abuse and deaths in custody drew attention to the treatment of detainees in 1989.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/023a3c8070.svg",
@@ -801,10 +669,6 @@
     },
     {
       "id": "DK-034",
-      "printed": {
-        "flavor": "In 1989, emergency-rule governors used their powers against local political figures in the southeast.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/f53c0f5a76.jpg",
@@ -825,10 +689,6 @@
     },
     {
       "id": "DK-035",
-      "printed": {
-        "flavor": "During the late 1980s, emergency rule, cross-border operations and the village guard system reshaped the conflict.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "illustrative",
         "path": "assets/641ff38cf8.svg",
@@ -849,10 +709,6 @@
     },
     {
       "id": "DK-036",
-      "printed": {
-        "flavor": "Decree KHK 413 expanded the emergency governor’s powers in April 1990.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -871,10 +727,6 @@
     },
     {
       "id": "DK-037",
-      "printed": {
-        "flavor": "The People’s Labour Party, HEP, was founded in June 1990 as Kurdish political representation developed in legal party politics.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -894,10 +746,6 @@
     },
     {
       "id": "DK-038",
-      "printed": {
-        "flavor": "Decree KHK 430 granted further powers to the emergency-rule administration in December 1990.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -916,10 +764,6 @@
     },
     {
       "id": "DK-039",
-      "printed": {
-        "flavor": "Turkey adopted the Anti-Terror Law, Law 3713, in April 1991.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -938,10 +782,6 @@
     },
     {
       "id": "DK-040",
-      "printed": {
-        "flavor": "The 1991 Gulf War and Kurdish uprising left a power vacuum in northern Iraq, changing conditions along Turkey’s border.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -961,10 +801,6 @@
     },
     {
       "id": "DK-041",
-      "printed": {
-        "flavor": "Turkish forces conducted an operation in northern Iraq in August 1991 against PKK positions.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -983,10 +819,6 @@
     },
     {
       "id": "DK-042",
-      "printed": {
-        "flavor": "In the 1991 election, HEP candidates entered parliament on an electoral alliance with the SHP.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1005,10 +837,6 @@
     },
     {
       "id": "DK-043",
-      "printed": {
-        "flavor": "Newroz celebrations in March 1992 were marked by deadly confrontations in southeastern Turkey.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1027,10 +855,6 @@
     },
     {
       "id": "DK-044",
-      "printed": {
-        "flavor": "Turkey and Syria reached an accord in 1992 amid continued Turkish concern about PKK activity linked to Syria.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1049,10 +873,6 @@
     },
     {
       "id": "DK-045",
-      "printed": {
-        "flavor": "A battle in Şırnak in August 1992 brought heavy fighting and destruction to the town.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1071,10 +891,6 @@
     },
     {
       "id": "DK-047",
-      "printed": {
-        "flavor": "Turkish forces and the KDP took part in a large operation against PKK forces in northern Iraq in late 1992.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1093,10 +909,6 @@
     },
     {
       "id": "DK-048",
-      "printed": {
-        "flavor": "Houses were burned at Kelekçi in November 1992, part of the conflict’s toll on rural settlements.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1115,10 +927,6 @@
     },
     {
       "id": "DK-049",
-      "printed": {
-        "flavor": "Journalists and press workers were killed in 1992 while reporting on the conflict and Kurdish politics.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1137,10 +945,6 @@
     },
     {
       "id": "DK-050",
-      "printed": {
-        "flavor": "The newspaper Özgür Gündem began publication in May 1992, reporting on Kurdish issues and the conflict.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1159,10 +963,6 @@
     },
     {
       "id": "DK-051",
-      "printed": {
-        "flavor": "In July 1992, a prosecutor sought the closure of HEP, placing the party under legal threat.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1181,10 +981,6 @@
     },
     {
       "id": "DK-052",
-      "printed": {
-        "flavor": "An attack on the Boğazköy gendarme station in November 1992 was one of the armed clashes of the period.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1203,10 +999,6 @@
     },
     {
       "id": "DK-053",
-      "printed": {
-        "flavor": "A wave of killings in the southeast in 1992 remained unattributed, deepening fear and demands for accountability.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1225,10 +1017,6 @@
     },
     {
       "id": "DK-054",
-      "printed": {
-        "flavor": "Serhildan, Kurdish for uprising, came to describe a wave of popular protests in the Kurdish regions of Turkey.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1247,10 +1035,6 @@
     },
     {
       "id": "DK-055",
-      "printed": {
-        "flavor": "The early 1990s brought mass protests, new legal parties and an intensifying war across the southeast.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1269,10 +1053,6 @@
     },
     {
       "id": "DK-056",
-      "printed": {
-        "flavor": "The PKK declared a unilateral ceasefire in March 1993, opening a brief period of uncertainty about the conflict’s direction.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1291,10 +1071,6 @@
     },
     {
       "id": "DK-057",
-      "printed": {
-        "flavor": "At Bar Elias in April 1993, the PKK announced an extension of its unilateral ceasefire.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1313,10 +1089,6 @@
     },
     {
       "id": "DK-058",
-      "printed": {
-        "flavor": "President Turgut Özal died in April 1993 during the period of the PKK ceasefire.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1335,10 +1107,6 @@
     },
     {
       "id": "DK-059",
-      "printed": {
-        "flavor": "In May 1993, PKK fighters killed unarmed soldiers on the Bingöl road, a defining episode in the collapse of the ceasefire.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1357,10 +1125,6 @@
     },
     {
       "id": "DK-060",
-      "printed": {
-        "flavor": "Turkey’s Constitutional Court dissolved HEP in July 1993, closing a key vehicle for Kurdish legal politics.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1379,10 +1143,6 @@
     },
     {
       "id": "DK-061",
-      "printed": {
-        "flavor": "In June 1993, coordinated attacks on Turkish offices in Europe brought the conflict into European cities.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1401,10 +1161,6 @@
     },
     {
       "id": "DK-062",
-      "printed": {
-        "flavor": "A deputy was shot dead in Batman in September 1993 amid a wave of political violence.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1423,10 +1179,6 @@
     },
     {
       "id": "DK-063",
-      "printed": {
-        "flavor": "In October 1993, Lice suffered extensive destruction during violence involving Turkish security forces.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1445,10 +1197,6 @@
     },
     {
       "id": "DK-064",
-      "printed": {
-        "flavor": "Germany banned the PKK and ERNK in November 1993 after a period of attacks and protests in Europe.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1467,10 +1215,6 @@
     },
     {
       "id": "DK-065",
-      "printed": {
-        "flavor": "The Democracy Party, DEP, was founded in May 1993 as pressure mounted on HEP.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1489,10 +1233,6 @@
     },
     {
       "id": "DK-066",
-      "printed": {
-        "flavor": "In March 1994, Turkey’s parliament lifted the immunity of DEP deputies, exposing them to prosecution.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1511,10 +1251,6 @@
     },
     {
       "id": "DK-067",
-      "printed": {
-        "flavor": "The People’s Democracy Party, HADEP, was founded in May 1994 as Kurdish party politics continued under pressure.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1533,10 +1269,6 @@
     },
     {
       "id": "DK-068",
-      "printed": {
-        "flavor": "Turkey’s Constitutional Court dissolved DEP in June 1994, following the lifting of its deputies’ immunity.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1555,10 +1287,6 @@
     },
     {
       "id": "DK-069",
-      "printed": {
-        "flavor": "A Human Rights Watch report in October 1994 documented forced displacement in southeastern Turkey.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1577,10 +1305,6 @@
     },
     {
       "id": "DK-070",
-      "printed": {
-        "flavor": "Fighting between the KDP and PUK broke out in northern Iraq in 1994, dividing the region’s principal Kurdish parties.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1599,10 +1323,6 @@
     },
     {
       "id": "DK-071",
-      "printed": {
-        "flavor": "Operation Steel sent Turkish forces into northern Iraq in March 1995 in a major cross-border campaign.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1621,10 +1341,6 @@
     },
     {
       "id": "DK-072",
-      "printed": {
-        "flavor": "Turkey and the European Union agreed on a customs union in March 1995, linking economic integration to a period of political scrutiny.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1643,10 +1359,6 @@
     },
     {
       "id": "DK-073",
-      "printed": {
-        "flavor": "The PKK declared a second unilateral ceasefire in December 1995.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1665,10 +1377,6 @@
     },
     {
       "id": "DK-074",
-      "printed": {
-        "flavor": "In 1994, conditions on US lending brought international attention to Turkey’s military and human rights policies.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1687,10 +1395,6 @@
     },
     {
       "id": "DK-075",
-      "printed": {
-        "flavor": "A raid on two village guard villages in January 1994 showed how the conflict endangered rural communities.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1709,10 +1413,6 @@
     },
     {
       "id": "DK-076",
-      "printed": {
-        "flavor": "Turkey’s area-domination strategy sought sustained control over contested rural terrain during the emergency-rule years.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1731,10 +1431,6 @@
     },
     {
       "id": "DK-077",
-      "printed": {
-        "flavor": "The mid-1990s saw forced displacement, party closures and major Turkish operations across the Iraqi border.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1753,10 +1449,6 @@
     },
     {
       "id": "DK-078",
-      "printed": {
-        "flavor": "A series of suicide attacks in 1996 marked a new and deadly form of violence in the conflict.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1775,10 +1467,6 @@
     },
     {
       "id": "DK-079",
-      "printed": {
-        "flavor": "A car crash at Susurluk in November 1996 exposed links among security officials, politics and organized crime.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1797,10 +1485,6 @@
     },
     {
       "id": "DK-080",
-      "printed": {
-        "flavor": "A parliamentary commission reported on the Susurluk affair in 1997, examining the networks exposed by the crash.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1819,10 +1503,6 @@
     },
     {
       "id": "DK-081",
-      "printed": {
-        "flavor": "The geographic scope of emergency rule narrowed during the late 1990s as provinces left the OHAL region.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1841,10 +1521,6 @@
     },
     {
       "id": "DK-082",
-      "printed": {
-        "flavor": "Operation Hammer brought Turkish forces into northern Iraq in 1997 amid fighting involving Kurdish factions.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1863,10 +1539,6 @@
     },
     {
       "id": "DK-083",
-      "printed": {
-        "flavor": "The United States designated the PKK a foreign terrorist organization in October 1997.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1885,10 +1557,6 @@
     },
     {
       "id": "DK-084",
-      "printed": {
-        "flavor": "The Ankara Process sought to mediate between the KDP and PUK during the conflict in northern Iraq.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1907,10 +1575,6 @@
     },
     {
       "id": "DK-085",
-      "printed": {
-        "flavor": "Events at a HADEP congress in 1996 led to a flag-related prosecution and further pressure on the party.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1929,10 +1593,6 @@
     },
     {
       "id": "DK-086",
-      "printed": {
-        "flavor": "European Court of Human Rights judgments in 1997 and 1998 addressed cases arising from the conflict in southeastern Turkey.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1951,10 +1611,6 @@
     },
     {
       "id": "DK-087",
-      "printed": {
-        "flavor": "A parliamentary migration commission reported in January 1998 on displacement from the southeast.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1973,10 +1629,6 @@
     },
     {
       "id": "DK-088",
-      "printed": {
-        "flavor": "The PKK announced a third unilateral ceasefire in September 1998.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -1995,10 +1647,6 @@
     },
     {
       "id": "DK-089",
-      "printed": {
-        "flavor": "The Washington Agreement of September 1998 brought the KDP and PUK together in an effort to end their civil war.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2017,10 +1665,6 @@
     },
     {
       "id": "DK-090",
-      "printed": {
-        "flavor": "Under Turkish pressure, PKK leader Abdullah Öcalan left Syria in October 1998.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2039,10 +1683,6 @@
     },
     {
       "id": "DK-091",
-      "printed": {
-        "flavor": "The October 1998 Adana Minutes recorded Turkish and Syrian security understandings concerning the PKK.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2061,10 +1701,6 @@
     },
     {
       "id": "DK-092",
-      "printed": {
-        "flavor": "Abdullah Öcalan was arrested in Rome in November 1998 after leaving Syria.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2083,10 +1719,6 @@
     },
     {
       "id": "DK-093",
-      "printed": {
-        "flavor": "Abdullah Öcalan was captured in February 1999 after months of movement between countries.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2106,10 +1738,6 @@
     },
     {
       "id": "DK-094",
-      "printed": {
-        "flavor": "HADEP won local offices in the April 1999 elections, including municipalities in the southeast.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2128,10 +1756,6 @@
     },
     {
       "id": "DK-095",
-      "printed": {
-        "flavor": "Turkey’s Return to Village project addressed the return of people displaced from rural areas during the conflict.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2150,10 +1774,6 @@
     },
     {
       "id": "DK-096",
-      "printed": {
-        "flavor": "A repentance law was adopted in August 1999, offering a legal route for some participants to leave armed organizations.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2172,10 +1792,6 @@
     },
     {
       "id": "DK-097",
-      "printed": {
-        "flavor": "In August 1999, Abdullah Öcalan called on PKK forces to withdraw beyond Turkey’s borders.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2194,10 +1810,6 @@
     },
     {
       "id": "DK-098",
-      "printed": {
-        "flavor": "In 1998, Turkish pressure on Syria culminated in Öcalan’s departure and the Adana security understandings.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2216,10 +1828,6 @@
     },
     {
       "id": "DK-099",
-      "printed": {
-        "flavor": "The late 1990s brought diplomatic pressure, Öcalan’s capture and calls for PKK withdrawal.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2238,10 +1846,6 @@
     },
     {
       "id": "DK-100",
-      "printed": {
-        "flavor": "After the August 1986 Turkish air raid into northern Iraq, Iran and Libya condemned the operation.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2260,10 +1864,6 @@
     },
     {
       "id": "DK-110",
-      "printed": {
-        "flavor": "In late 1984 Tehran refused a Turkish hot pursuit pact, then signed a security agreement on 28 November.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2282,10 +1882,6 @@
     },
     {
       "id": "DK-111",
-      "printed": {
-        "flavor": "From the late 1980s PKK units operated in the mountains along the Iranian border.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2304,10 +1900,6 @@
     },
     {
       "id": "DK-112",
-      "printed": {
-        "flavor": "In November 1993 and June 1994 Iran pledged to suppress all PKK activity on its soil, but little changed.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2326,10 +1918,6 @@
     },
     {
       "id": "DK-113",
-      "printed": {
-        "flavor": "Turkey stayed neutral in the Iran-Iraq War, and its trade with Iran reached $2.3 billion in 1984 and 1985.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2348,10 +1936,6 @@
     },
     {
       "id": "DK-115",
-      "printed": {
-        "flavor": "After Erbakan visited Tehran in August 1996, Turkey and Iran agreed a joint border operation that Iran reportedly failed to support.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,
@@ -2370,10 +1954,6 @@
     },
     {
       "id": "DK-116",
-      "printed": {
-        "flavor": "In summer 1999 Iran said Turkish jets struck near Piranshahr and held two Turkish soldiers; Turkey denied the strike.",
-        "flavor_source_kind": "New editorial historical context; not present in implemented package."
-      },
       "image": {
         "status": "placeholder",
         "path": null,

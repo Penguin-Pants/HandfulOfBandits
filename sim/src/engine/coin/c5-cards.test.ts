@@ -25,16 +25,16 @@ describe("Susurluk Car Crash (DK-079)", () => {
     expect([onMap(state, "covert"), onMap(state, "stateHarm"), track(state, "legitimacy")]).toEqual([1, 1, 4]);
   });
 
-  it("S: the executor may reveal a second marker or stop after 1 (DEC-75 point 1); Europe +1", () => {
+  it("S: the executor may reveal a second marker or stop after 1 (DEC-75 point 1); Europe unchanged (P-04)", () => {
     const two = play(covert(board("pkk", "DK-079"), 3), event("pkk", "shaded", [SECOND])).state;
-    expect([onMap(two, "covert"), onMap(two, "stateHarm"), track(two, "legitimacy"), track(two, "europe")]).toEqual([1, 2, 1, 2]);
+    expect([onMap(two, "covert"), onMap(two, "stateHarm"), track(two, "legitimacy"), track(two, "europe")]).toEqual([1, 2, 1, 1]);
     const one = play(covert(board("pkk", "DK-079"), 3), event("pkk", "shaded", [STOP])).state;
-    expect([onMap(one, "covert"), onMap(one, "stateHarm"), track(one, "legitimacy"), track(one, "europe")]).toEqual([2, 1, 3, 2]);
+    expect([onMap(one, "covert"), onMap(one, "stateHarm"), track(one, "legitimacy"), track(one, "europe")]).toEqual([2, 1, 3, 1]);
   });
 
-  it("S: with no Covert marker on the map, no reveal; Europe still +1", () => {
+  it("S: with no Covert marker on the map, no reveal; Europe unchanged (P-04)", () => {
     const { state } = play(board("pkk", "DK-079"), event("pkk", "shaded"));
-    expect([onMap(state, "stateHarm"), track(state, "legitimacy"), track(state, "europe")]).toEqual([0, 5, 2]);
+    expect([onMap(state, "stateHarm"), track(state, "legitimacy"), track(state, "europe")]).toEqual([0, 5, 1]);
   });
 
   it("S: no \"reveal a second\" question once no Covert marker is left (markersAtLeast, P3b-07k)", () => {
@@ -559,9 +559,9 @@ describe("Emergency Rule Narrowed (DK-081)", () => {
     }
   });
 
-  it("S: Legitimacy -1, Europe +1", () => {
+  it("S: Legitimacy -1, Europe unchanged (P-04)", () => {
     const { state } = play(board("pkk", "DK-081"), event("pkk", "shaded"));
-    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([4, 2]);
+    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([4, 1]);
   });
 });
 

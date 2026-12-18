@@ -224,11 +224,11 @@ describe("Ceasefire Extended at Bar Elias (DK-057)", () => {
     expect([track(state, "ceasefire"), track(state, "legitimacy")]).toEqual(["none", 5]);
   });
 
-  it("S: at None a PKK declaration without its own Europe +1; PUK one step toward Host; Europe +1 (DEC-69 point 6)", () => {
+  it("S: at None a PKK declaration without its own Europe +1; PUK one step toward Host; Europe unchanged (DEC-69 point 6, P-04)", () => {
     const { state } = play(board("pkk", "DK-057"), event("pkk", "shaded"));
-    expect([track(state, "ceasefire"), byPkk(state), track(state, "posture.puk"), track(state, "europe")]).toEqual(["declared", true, "host", 2]);
+    expect([track(state, "ceasefire"), byPkk(state), track(state, "posture.puk"), track(state, "europe")]).toEqual(["declared", true, "host", 1]);
     const held = play(cf(board("pkk", "DK-057"), "reciprocalRestraint"), event("pkk", "shaded")).state;
-    expect([track(held, "ceasefire"), byPkk(held), track(held, "europe")]).toEqual(["reciprocalRestraint", false, 2]);
+    expect([track(held, "ceasefire"), byPkk(held), track(held, "europe")]).toEqual(["reciprocalRestraint", false, 1]);
   });
 });
 
@@ -315,11 +315,11 @@ describe("Deputy Shot Dead in Batman (DK-062)", () => {
     expect([marker(state, "batman-city", "disputedHarm"), track(state, "legitimacy"), track(state, "europe")]).toEqual([1, 6, 1]);
   });
 
-  it("S: Disputed Harm, one Covert marker revealed at random, Europe +1", () => {
+  it("S: Disputed Harm, one Covert marker revealed at random, Europe unchanged (P-04)", () => {
     const covert = setMarkers(board("pkk", "DK-062"), "hakkari", "covert", 1);
     const { state } = play(covert, event("pkk", "shaded"));
     expect([marker(state, "batman-city", "disputedHarm"), marker(state, "hakkari", "covert"), marker(state, "hakkari", "stateHarm")]).toEqual([1, 0, 1]);
-    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([3, 2]);
+    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([3, 1]);
   });
 });
 
@@ -428,13 +428,13 @@ describe("Operation Steel (DK-071)", () => {
     expect(codes(ready(), event("state", "unshaded", [lift(4), assault([{ from: "sirnak", count: 1 }])]))).toEqual(["crossBorderNoLift"]);
   });
 
-  it("S: up to 4 Guerrillas from the KDP Zone to Hakkari or Şırnak, Underground; Legitimacy -1, Europe +1", () => {
+  it("S: up to 4 Guerrillas from the KDP Zone to Hakkari or Şırnak, Underground; Legitimacy -1, Europe unchanged (P-04)", () => {
     const pkk = setPieces(setPieces(board("pkk", "DK-071"), "kdp-zone", "guerrilla", 3, "active"), "kdp-zone", "guerrilla", 2);
     const hakkari = units(pkk, "hakkari", "guerrilla");
     const { state } = play(pkk, event("pkk", "shaded", [0, 4]));
     expect([units(state, "hakkari", "guerrilla") - hakkari, units(state, "kdp-zone", "guerrilla")]).toEqual([4, 1]);
     expect(pieces(state, "hakkari", "guerrilla")["active"] ?? 0).toBe(pieces(pkk, "hakkari", "guerrilla")["active"] ?? 0);
-    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([4, 2]);
+    expect([track(state, "legitimacy"), track(state, "europe")]).toEqual([4, 1]);
     const sirnak = play(pkk, event("pkk", "shaded", [1, 2])).state;
     expect(units(sirnak, "sirnak", "guerrilla") - units(pkk, "sirnak", "guerrilla")).toBe(2);
   });

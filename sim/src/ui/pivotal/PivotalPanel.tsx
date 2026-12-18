@@ -52,6 +52,7 @@ export function PivotalPanel({ view, onCommit, api, sessionId, forms, plan, disp
       return <div key={card} className="pivotal-offer" aria-label={`Pivotal card ${card}`} role="group">
         <header><span className="card-id">{card}</span> <span className="muted">pivotal</span>
           <h3>{info.title}</h3>
+          {view.status.pivotalFlavor?.[card] === undefined ? null : <p className="card-flavor"><em>{view.status.pivotalFlavor[card]}</em></p>}
         </header>
         {card === ARGK ? <>
           <p>Place up to {maxPlace} Guerrillas at PKK Bases. {info.guide}</p>

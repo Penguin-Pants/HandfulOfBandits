@@ -4,6 +4,7 @@
   campaign: C1
   title: "ARGK Formed"
   date: "1986-10"
+  flavor: "At its Third Congress in 1986 the PKK reorganized its fighters as the ARGK, the People's Liberation Army of Kurdistan. Recruitment and compulsory service in PKK areas followed."
   type: pivotal
   precondition:
     text: "8 or more Guerrillas in domestic spaces and at least 2 domestic PKK Bases"
@@ -25,6 +26,7 @@
 - id: DK-054
   campaign: C3
   title: "Serhildan"
+  flavor: "From 1990 funerals and Newroz gatherings in southeastern towns turned into mass protests, the serhildan. The PKK gained an urban base it had lacked."
   type: pivotal
   precondition:
     text: "Total Opposition is 14 or more, and Mardin, Batman, Şırnak or Siirt is at Passive or Active Opposition"
@@ -57,6 +59,7 @@
 - id: DK-076
   campaign: C4
   title: "Area Domination"
+  flavor: "From 1993 the army shifted to holding ground: large sweeps, permanent posts and the evacuation of villages that could supply the PKK. Thousands of villages were emptied."
   type: pivotal
   precondition:
     text: "Emergency Rule is OHAL Extended Powers, and Total Opposition is 12 or more"
@@ -80,6 +83,7 @@
 - id: DK-098
   campaign: C5
   title: "Coercive Diplomacy on Syria"
+  flavor: "In September 1998 Turkish commanders and President Demirel warned Syria that patience had run out. Troops massed on the border until Damascus gave way."
   type: pivotal
   precondition:
     text: "Syria posture is Tolerant or Restricted, and Legitimacy is 5 or more"

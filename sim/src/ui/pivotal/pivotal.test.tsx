@@ -43,6 +43,11 @@ it("plays Serhildan through its space question, then commits the answered comman
   expect(validate).toHaveBeenNthCalledWith(1,"s1",{type: "PlayPivotal",faction: "pkk",card: "DK-054",answers: [],chooseMoveFaces: true});
 });
 
+it("shows the flavor line of each offered Pivotal card", () => {
+  render(<PivotalPanel view={windowView(["decline",{card: "DK-015",maxPlace: 4}])} onCommit={vi.fn()} {...props()} />);
+  expect(screen.getByText(kurdish.ruleset.cards["DK-015"]?.flavor ?? "missing")).toBeTruthy();
+});
+
 it("frames each offered Pivotal card with its ID and title in a card header", () => {
   render(<PivotalPanel view={windowView(["decline",{card: "DK-015",maxPlace: 4}])} onCommit={vi.fn()} {...props()} />);
   const offer = screen.getByRole("group",{name: "Pivotal card DK-015"});

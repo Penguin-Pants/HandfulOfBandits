@@ -39,16 +39,15 @@ function printed(id: string): string[] {
   const notes = card.always.flatMap((e) => (e.type === "note" ? [e.text] : []));
   const line = card.always.length > 0 ? [[always.get(id) ?? `missing rules 5.4 row for ${id}`, ...notes].join(" ")] : [];
   const sides = card.type === "propaganda" ? [PROPAGANDA_TEXT] : card.type === "pivotal" ? [pivotal.get(id) ?? `missing rules 5.3 row for ${id}`] : [card.unshaded?.text ?? "", card.shaded?.text ?? ""];
-  return [card.title, ...line, ...sides.map(flat)];
+  return [card.title, ...(card.flavor === null ? [] : [flat(card.flavor)]), ...line, ...sides.map(flat)];
 }
 
 describe("print drift (docs/printdata.py)", () => {
   it("the catalogue lists every package card once and holds only editorial fields", () => {
-    const catalogue = JSON.parse(read("docs/card-catalogue/catalogue.json")) as { cards: { id: string; printed: Record<string, unknown> }[] };
+    const catalogue = JSON.parse(read("docs/card-catalogue/catalogue.json")) as { cards: { id: string }[] };
     expect(catalogue.cards.map((c) => c.id).sort()).toEqual(cards.map((c) => c.id).sort());
     for (const c of catalogue.cards) {
-      expect(Object.keys(c).sort(), c.id).toEqual(["id", "image", "printed", "source_references", "unresolved_questions"]);
-      expect(Object.keys(c.printed).sort(), c.id).toEqual(["flavor", "flavor_source_kind"]);
+      expect(Object.keys(c).sort(), c.id).toEqual(["id", "image", "source_references", "unresolved_questions"]);
     }
   });
 

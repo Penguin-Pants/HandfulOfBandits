@@ -260,6 +260,7 @@ function compileCard(card: PackageData["cards"][string][number]): Card {
     id: card.id,
     campaign: card.campaign,
     title: card.title,
+    flavor: card.flavor ?? null,
     type: card.type,
     mandatory: card.mandatory,
     deckEligible: card.deckEligible,

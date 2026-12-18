@@ -569,6 +569,8 @@ export interface Card {
   readonly id: CardId;
   readonly campaign: string;
   readonly title: string;
+  /** Editorial context line for print and display. No rule reads it (DEC-108). Null: none. */
+  readonly flavor: string | null;
   readonly type: "event" | "capability" | "momentum" | "pivotal" | "propaganda";
   readonly mandatory: boolean;
   readonly deckEligible: boolean;
