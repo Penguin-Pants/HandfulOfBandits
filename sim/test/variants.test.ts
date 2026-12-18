@@ -66,7 +66,11 @@ describe("variant overlays (audit Plan 4 V1)", () => {
     const variant = ok(loadVariant(kurdishDir, name));
     const stored = ok(loadPackage({ files: JSON.parse(readFileSync(join(runs, run, "package-content.json"), "utf8")) as Record<string, unknown>, issues: [] }));
     expect(variant.issues.filter((i) => i.level === "error")).toEqual([]);
-    expect(variant.ruleset.scenarios["full-campaign"]).toEqual(stored.ruleset.scenarios["full-campaign"]);
+    // Doc 56 IR-05 added the Iran posture (start Restricted) after these runs. All else must match the run copy.
+    const scenario = variant.ruleset.scenarios["full-campaign"];
+    expect(scenario?.tracks["posture.iran"]).toBe("restricted");
+    const tracks = Object.fromEntries(Object.entries(scenario?.tracks ?? {}).filter(([id]) => id !== "posture.iran"));
+    expect({ ...scenario, tracks }).toEqual(stored.ruleset.scenarios["full-campaign"]);
     expect(variant.ruleset.pieces).toEqual(stored.ruleset.pieces);
   });
 
