@@ -33,10 +33,11 @@ function costOf(ruleset: Ruleset, state: GameState, loc: string): number {
  * than the stacking room (Iran: 4 Guerrillas; doc 56 IR-16, DEC-105).
  */
 export function rallyPlaceLimit(ruleset: Ruleset, state: GameState, loc: string): number {
-  const room = stackingRoom(ruleset, state, loc, PIECE.guerrilla);
+  const s = space(ruleset, loc);
+  // An unknown space has no stacking rule: the probe refuses it later, so it must not throw here (PR 190 review).
+  const room = s === undefined ? Number.POSITIVE_INFINITY : stackingRoom(ruleset, state, loc, PIECE.guerrilla);
   const bases = count(state, loc, PIECE.pkkBase);
   if (bases === 0) return Math.min(1, room);
-  const s = space(ruleset, loc);
   const pop = s?.kind === "external" ? param(ruleset, "rally.externalPop", "number") : (s?.pop ?? 0);
   const limit = pop + bases;
   return Math.min(room, isTerrain(ruleset, loc, TERRAIN.mountain) ? Math.max(1, limit - modifierLimit(state, MOD.rivals, "reduction", 0)) : limit);
