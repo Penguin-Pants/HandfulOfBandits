@@ -33,6 +33,7 @@ General setup steps for every scenario:
 | Syria posture | Host | Leadership in Syria from 1979; active host to 1987 [E-0071; F-020] | High for direction |
 | KDP posture | Host | Sep 1982 agreement let PKK fighters move north [E-0048; F-022] | Moderate |
 | PUK posture | Tolerant | PUK the more tolerant host, with no 1984 agreement in the data [F-022] | Low |
+| Iran posture | Restricted | Iran let the PKK use border camps but did not back it openly (doc 55; DEC-103) | Moderate |
 | Europe | 1 | Diaspora networks small and not yet banned [F-040; M-013] | Low |
 | Ceasefire | None | No ceasefire before 1993 [E-0089] | High |
 | Legal Space | Absent | No legal pro-Kurdish party before HEP (7 Jun 1990) [E-0007; O-030; DD-02] | High |

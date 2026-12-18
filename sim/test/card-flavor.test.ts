@@ -6,8 +6,8 @@ import { kurdish } from "./kurdish-package.ts";
 const cards = Object.values(kurdish.ruleset.cards);
 
 describe("card flavor (DEC-108)", () => {
-  it("covers all 99 cards", () => {
-    expect(cards).toHaveLength(99);
+  it("covers every card", () => {
+    expect(cards.length).toBeGreaterThanOrEqual(105);
     expect(cards.filter((c) => c.flavor === null).map((c) => c.id)).toEqual([]);
   });
 

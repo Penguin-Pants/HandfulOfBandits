@@ -103,7 +103,7 @@ export function metricsTable(data: CoinSimExport): MetricsTable {
     { key: "session_id", label: "Session", item: 0 }, { key: "branch_id", label: "Branch", item: 0 }, { key: "round", label: "Round", item: 0 }, { key: "campaign", label: "Campaign", item: 0 },
     ...per("resources", "Resources", 6), ...per("income", "income", 6), { key: "legitimacy", label: "Legitimacy", item: 6 }, { key: "europe", label: "Europe", item: 6 },
     { key: "emergency_rule", label: "Emergency Rule", item: 7 }, { key: "state_step_choice", label: "State step choice", item: 7 },
-    { key: "posture.syria", label: "Syria posture", item: 8 }, { key: "posture.kdp", label: "KDP posture", item: 8 }, { key: "posture.puk", label: "PUK posture", item: 8 }, { key: "leadership", label: "Leadership", item: 8 },
+    { key: "posture.syria", label: "Syria posture", item: 8 }, { key: "posture.kdp", label: "KDP posture", item: 8 }, { key: "posture.puk", label: "PUK posture", item: 8 }, { key: "posture.iran", label: "Iran posture", item: 8 }, { key: "leadership", label: "Leadership", item: 8 },
     { key: "legal_space", label: "Legal Space", item: 9 }, { key: "offices", label: "Offices", item: 9 }, { key: "closure_case", label: "Closure case pending", item: 9 }, { key: "closure_filings", label: "Closure filings", item: 9 }, { key: "successor", label: "Successor", item: 9 }, { key: "successor_returns", label: "Successor returns", item: 9 },
     { key: "ceasefire", label: "Ceasefire", item: 10 }, { key: "restraint_broken.state", label: "Restraint Broken State", item: 10 }, { key: "restraint_broken.pkk", label: "Restraint Broken PKK", item: 10 },
     ...per("harm", "Harm", 11), ...markerPairs.map(([k]) => ({ key: `markers.${k}`, label: `${k} markers`, item: 11 })),
@@ -124,7 +124,7 @@ export function metricsTable(data: CoinSimExport): MetricsTable {
     const row: Record<string, Cell> = {
       session_id: cell(m["session_id"]), branch_id: cell(m["branch_id"]), round: cell(m["propaganda_round"]), campaign: cell(d["campaign"]),
       legitimacy: cell(d["legitimacy"]), europe: cell(d["europe"]), emergency_rule: cell(d["emergencyRule"]),
-      "posture.syria": cell(postures["syria"]), "posture.kdp": cell(postures["kdp"]), "posture.puk": cell(postures["puk"]), leadership: has ? leadership(markers) : null,
+      "posture.syria": cell(postures["syria"]), "posture.kdp": cell(postures["kdp"]), "posture.puk": cell(postures["puk"]), "posture.iran": cell(postures["iran"]), leadership: has ? leadership(markers) : null,
       legal_space: cell(d["legalSpace"]), offices: count("office", "default"), closure_case: cell(d["closureCase"]), successor: cell(d["successor"]),
       ceasefire: cell(d["ceasefire"]), "restraint_broken.state": count("restraintBroken", "state"), "restraint_broken.pkk": count("restraintBroken", "pkk"),
       ...roundEvents(round),

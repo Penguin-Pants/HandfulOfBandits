@@ -1114,3 +1114,44 @@
     status: encoded
     reviewedAgainstText: true
   sources: []
+- id: DK-111
+  campaign: C2
+  title: "Camps on the Iranian Border (1987-1989)"
+  date: "1987"
+  flavor: "From the late 1980s PKK units operated in the mountains along the Iranian border."
+  type: event
+  mandatory: true
+  always:
+    - {type: setTrack, track: posture.iran, value: tolerant}
+    - {type: note, text: "DEC-104: mandatory in C2, so the Iran camp opens in every game, from any posture. Evidence: Moderate (Gunter 1991; Jenkins 2012)."}
+  unshaded:
+    text: "Turkish intelligence maps the camps: place 2 Troops in Van hinterland or Ağrı-Iğdır, then a free Sweep in that space."
+    owner: state
+    tier: T1
+    effects:
+      - type: choice
+        options:
+          - label: Van hinterland
+            effects:
+              - {type: placePieces, piece: troops, count: 2, space: van-rural}
+              - {type: freeAction, action: state.sweep, constraints: {spaces: [van-rural]}}
+          - label: Ağrı-Iğdır
+            effects:
+              - {type: placePieces, piece: troops, count: 2, space: agri-igdir}
+              - {type: freeAction, action: state.sweep, constraints: {spaces: [agri-igdir]}}
+  shaded:
+    text: "Infiltration of April 1989: place 1 PKK Base and 1 Guerrilla in Iran. Then move up to 2 Guerrillas from Iran to Hakkari, Van hinterland or Ağrı-Iğdır, Underground."
+    owner: pkk
+    tier: T1
+    effects:
+      - {type: placePieces, piece: pkkBase, count: 1, space: iran}
+      - {type: placePieces, piece: guerrilla, count: 1, space: iran, state: underground}
+      - type: forEachSpace
+        where: {type: spaceIn, spaces: [hakkari, van-rural, agri-igdir]}
+        min: 1
+        max: 1
+        effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 2}, from: iran, to: selected}]
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Doc 56 s2.3 (doc 55 H8 to H10). Always line from DEC-104, before either side (IR-31, IR-35). Shaded: placement ignores posture; stacking caps Iran at 1 Base and 4 Guerrillas (IR-32)"}
+  eventConfidence: Moderate
+  deckEligible: true
+  sources: [R-GUNTER91, R-JENKINS12]

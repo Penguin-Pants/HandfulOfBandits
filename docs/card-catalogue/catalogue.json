@@ -1861,6 +1861,114 @@
         "research/research-final/package-b-coin-design/08-event-deck.md"
       ],
       "unresolved_questions": []
+    },
+    {
+      "id": "DK-110",
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c1.yaml",
+        "research/research-final/package-b-coin-design/08-event-deck.md",
+        "docs/prototype/55-iran-proposal.md"
+      ],
+      "unresolved_questions": []
+    },
+    {
+      "id": "DK-111",
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c2.yaml",
+        "research/research-final/package-b-coin-design/08-event-deck.md",
+        "docs/prototype/55-iran-proposal.md"
+      ],
+      "unresolved_questions": []
+    },
+    {
+      "id": "DK-112",
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c4.yaml",
+        "research/research-final/package-b-coin-design/08-event-deck.md",
+        "docs/prototype/55-iran-proposal.md"
+      ],
+      "unresolved_questions": []
+    },
+    {
+      "id": "DK-113",
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c1.yaml",
+        "research/research-final/package-b-coin-design/08-event-deck.md",
+        "docs/prototype/55-iran-proposal.md"
+      ],
+      "unresolved_questions": []
+    },
+    {
+      "id": "DK-115",
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c5.yaml",
+        "research/research-final/package-b-coin-design/08-event-deck.md",
+        "docs/prototype/55-iran-proposal.md"
+      ],
+      "unresolved_questions": []
+    },
+    {
+      "id": "DK-116",
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c5.yaml",
+        "research/research-final/package-b-coin-design/08-event-deck.md",
+        "docs/prototype/55-iran-proposal.md"
+      ],
+      "unresolved_questions": []
     }
   ]
 }

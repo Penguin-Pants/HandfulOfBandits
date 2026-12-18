@@ -678,3 +678,64 @@
     tier: T0
   encoding: {status: encoded, reviewedAgainstText: true}
   sources: []
+- id: DK-115
+  campaign: C5
+  title: "Joint Border Operation Agreed (Aug-Oct 1996)"
+  date: "1996-08-10"
+  flavor: "After Erbakan visited Tehran in August 1996, Turkey and Iran agreed a joint border operation that Iran reportedly failed to support."
+  type: event
+  unshaded:
+    text: "Erbakan in Tehran: Iran posture one step toward Hostile. The State conducts a free Sweep in Hakkari, Van hinterland or Ağrı-Iğdır."
+    owner: state
+    tier: T1
+    effects:
+      - {type: stepOrdinal, track: posture.iran, direction: next, steps: 1}
+      - {type: freeAction, action: state.sweep, constraints: {spaces: [hakkari, van-rural, agri-igdir], maxLocations: 1}}
+  shaded:
+    text: "Iran fails to cooperate: flip all Guerrillas in Iran Underground. Move up to 3 Guerrillas from Iran to one linked space, free and Underground. State Resources -1."
+    owner: pkk
+    tier: T0
+    effects:
+      - {type: setPieceState, piece: guerrilla, space: iran, from: active, to: underground, count: all}
+      - type: forEachSpace
+        where: {type: adjacentTo, space: iran}
+        min: 1
+        max: 1
+        effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 3}, from: iran, to: selected}]
+      - {type: adjustTrack, track: resources.state, delta: -1}
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Doc 56 s2.3 (doc 55 H15). Shaded: a linked space is one of the 3 Iran links (DEC-103)"}
+  eventConfidence: Moderate
+  deckEligible: true
+  sources: [R-JENKINS12, R-USDOS96]
+- id: DK-116
+  campaign: C5
+  title: "Border Incident at Piranshahr (Jul-Aug 1999)"
+  date: "1999-07"
+  flavor: "In summer 1999 Iran said Turkish jets struck near Piranshahr and held two Turkish soldiers; Turkey denied the strike."
+  type: event
+  unshaded:
+    text: "Hot pursuit at the frontier: remove up to 2 Guerrillas from Iran, Active first."
+    owner: state
+    tier: T1
+    effects:
+      - type: conditional
+        if: {type: atSpace, space: iran, of: {type: spaceHas, pieces: [guerrilla], sides: [active], min: 2}}
+        then: [{type: removePieces, piece: guerrilla, state: active, count: 2, space: iran}]
+        else:
+          - type: conditional
+            if: {type: atSpace, space: iran, of: {type: spaceHas, pieces: [guerrilla], sides: [active]}}
+            then:
+              - {type: removePieces, piece: guerrilla, state: active, count: 1, space: iran}
+              - {type: removePieces, piece: guerrilla, state: underground, count: 1, space: iran}
+            else: [{type: removePieces, piece: guerrilla, state: underground, count: 2, space: iran}]
+  shaded:
+    text: "Tehran detains Turkish soldiers: Legitimacy -1. Iran posture one step toward Tolerant."
+    owner: pkk
+    tier: T0
+    effects:
+      - {type: adjustTrack, track: legitimacy, delta: -1}
+      - {type: stepOrdinal, track: posture.iran, direction: previous, steps: 1}
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Doc 56 s2.3 (doc 55 H17; facts disputed, neutral title, no Harm marker per DD-15.4). Unshaded: removes as many as are present, at most 2 (rules 1.4.2), Active first; never the Base (IR-33)"}
+  eventConfidence: Moderate
+  deckEligible: true
+  sources: [R-RFERL99, R-IRISHTIMES99]

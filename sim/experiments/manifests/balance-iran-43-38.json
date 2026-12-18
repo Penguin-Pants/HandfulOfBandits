@@ -1,0 +1,126 @@
+{
+ "schemaVersion": 1,
+ "id": "balance-iran-43-38",
+ "stage": "baseline",
+ "description": "Balance run on the active bot set (DEC-98) after the Iran change (doc 56) with the TEST VARIANT dd25-thresholds-43-38 (State 43, PKK 38; setup unchanged): 16 pairings, the same 50 evaluation seeds as balance-active-43-38 (800 games). Not the game rules. Doc 56 IR-63.",
+ "scenario": "full-campaign",
+ "package": {
+  "dir": "../../../game-packages/kurdish-coin/0.1.0",
+  "hash": "71d87590750a224a9076d716922c35e0949bcaaff89dad15b69e35caeebd7148",
+  "variant": "dd25-thresholds-43-38"
+ },
+ "conditions": [
+  {
+   "id": "default",
+   "options": {}
+  }
+ ],
+ "matchups": [
+  {
+   "state": "S-CON@4",
+   "pkk": "P-SURV@4"
+  },
+  {
+   "state": "S-CON@4",
+   "pkk": "P-EXP@4"
+  },
+  {
+   "state": "S-CON@4",
+   "pkk": "P-ADAPT@4"
+  },
+  {
+   "state": "S-CON@4",
+   "pkk": "P-FLOW@2"
+  },
+  {
+   "state": "S-ADAPT@4",
+   "pkk": "P-SURV@4"
+  },
+  {
+   "state": "S-ADAPT@4",
+   "pkk": "P-EXP@4"
+  },
+  {
+   "state": "S-ADAPT@4",
+   "pkk": "P-ADAPT@4"
+  },
+  {
+   "state": "S-ADAPT@4",
+   "pkk": "P-FLOW@2"
+  },
+  {
+   "state": "S-MIL@4",
+   "pkk": "P-SURV@4"
+  },
+  {
+   "state": "S-MIL@4",
+   "pkk": "P-EXP@4"
+  },
+  {
+   "state": "S-MIL@4",
+   "pkk": "P-ADAPT@4"
+  },
+  {
+   "state": "S-MIL@4",
+   "pkk": "P-FLOW@2"
+  },
+  {
+   "state": "S-FLOW@2",
+   "pkk": "P-SURV@4"
+  },
+  {
+   "state": "S-FLOW@2",
+   "pkk": "P-EXP@4"
+  },
+  {
+   "state": "S-FLOW@2",
+   "pkk": "P-ADAPT@4"
+  },
+  {
+   "state": "S-FLOW@2",
+   "pkk": "P-FLOW@2"
+  }
+ ],
+ "seeds": {
+  "registry": "evaluation",
+  "blocks": [
+   {
+    "from": 1002600,
+    "count": 50
+   }
+  ]
+ },
+ "repeats": {
+  "perGame": 1,
+  "subset": 0
+ },
+ "limits": {
+  "commands": 4000,
+  "decisionMs": null,
+  "gameMs": 1800000
+ },
+ "concurrency": 4,
+ "analysis": {
+  "reportVersion": 1,
+  "bootstrap": {
+   "samples": 2000,
+   "seed": 1
+  },
+  "warnings": {
+   "cellWinPercent": 80,
+   "rosterAveragePercent": 60,
+   "marginGap": 10
+  },
+  "exclusions": []
+ },
+ "supersedes": null,
+ "expected": {
+  "thresholds": {
+   "state": 43,
+   "pkk": 38
+  },
+  "harmLimit": 6,
+  "engineFingerprint": "a8f67471c07dca58bc84ffd60db3dab6d73666b3364fff1a74a1ef5eaf989381",
+  "playerFingerprint": "29ac61966b41f19e5cebd7bbf50b6e5cb76144ad994f2823eb08c11d8ed1f464"
+ }
+}

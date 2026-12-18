@@ -20,7 +20,7 @@ import { restraintEffect } from "../../engine/coin/ceasefire.ts";
 import { checkStandings } from "../../engine/coin/victory.ts";
 import { adjacent, controlOf, count, isTerrain, markers, resources, terrainRate } from "../../engine/coin/ops/common.ts";
 import { postureOf, rallyGuerrillasOpen } from "../../engine/coin/ops/common-pkk.ts";
-import { FLAG, HOST_OF, MARKER } from "../../engine/coin/ops/ids.ts";
+import { FLAG, HOST_OF, IRAN_BOX, MARKER } from "../../engine/coin/ops/ids.ts";
 import { agitationCost, agitationShiftRoom, canAgitate, type AgitationSpend } from "../../engine/coin/ops/pkk/agitation.ts";
 import { rallyPlaceLimit, rallyPlacement, rallySpaceViolations } from "../../engine/coin/ops/pkk/rally.ts";
 import type { ActionOptions } from "../../engine/coin/ops/action.ts";
@@ -355,10 +355,10 @@ export class PkkSheet extends FlowSheet {
   }
 
   // ------------------------------------------------------------ Special Activities (doc 49 s6.5)
-  /** Extort on board `after` (the board the Operation leaves, or the real board when Extort goes first): (1) camps at Host or Tolerant with 2+ Underground, (2) no Troops in or next to the space, (3) stop at Resources 5. */
+  /** Extort on board `after` (the board the Operation leaves, or the real board when Extort goes first): (1) camps at Host or Tolerant with 2+ Underground, never Iran (DEC-105), (2) no Troops in or next to the space, (3) stop at Resources 5. */
   extort(after: GameState, timing: "before" | "after" = "after"): SaPart | null {
     const room = Math.max(0, 5 - resources(this.r, after, "pkk")); // literal-ok: doc 49 s6.5 stop at Resources 5
-    const camps = Object.keys(HOST_OF).filter((b) => rallyGuerrillasOpen(after, b) && count(after, b, "guerrilla", "underground") >= 2);
+    const camps = Object.keys(HOST_OF).filter((b) => b !== IRAN_BOX && rallyGuerrillasOpen(after, b) && count(after, b, "guerrilla", "underground") >= 2);
     const spaces = this.domestic.filter((l) => this.pop(l) >= 1 && markers(after, l, MARKER.displacement) === 0 && this.spareOn(after, l) >= 1 && [l, ...neighbors(this.r, l)].every((x) => count(after, x, "troops") === 0));
     const locations = [...camps, ...spaces].slice(0, room);
     return locations.length === 0 ? null : { action: "pkk.extort", locations, perLocation: {}, timing };

@@ -128,11 +128,11 @@ describe("T-EVT: S0 cards", () => {
     expect([t(state, "legitimacy"), t(state, "resources.state")]).toEqual([11, 13]);
   });
 
-  it("DK-100 S: Syria one step toward Host, or Europe +1 if Syria is already Host (playtest D9); PKK Resources +1", () => {
-    const host = play(on(pkk0, "DK-100"), event("pkk", "shaded"));
-    expect([t(host.state, "posture.syria"), t(host.state, "europe"), t(host.state, "resources.pkk")]).toEqual(["host", 2, 6]);
-    const restricted = play(setTrack(on(pkk0, "DK-100"), "posture.syria", "restricted"), event("pkk", "shaded")).state;
-    expect([t(restricted, "posture.syria"), t(restricted, "europe")]).toEqual(["tolerant", 1]);
+  it("DK-100 S: Iran one step toward Tolerant, or Europe +1 if Iran is already Tolerant (doc 56 IR-34); PKK Resources +1; Syria never moves", () => {
+    const restricted = play(on(pkk0, "DK-100"), event("pkk", "shaded"));
+    expect([t(restricted.state, "posture.iran"), t(restricted.state, "posture.syria"), t(restricted.state, "europe"), t(restricted.state, "resources.pkk")]).toEqual(["tolerant", "host", 1, 6]);
+    const tolerant = play(setTrack(on(pkk0, "DK-100"), "posture.iran", "tolerant"), event("pkk", "shaded")).state;
+    expect([t(tolerant, "posture.iran"), t(tolerant, "europe")]).toEqual(["tolerant", 2]);
   });
 });
 

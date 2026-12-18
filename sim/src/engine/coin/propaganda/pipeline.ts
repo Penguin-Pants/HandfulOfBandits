@@ -62,7 +62,7 @@ function roundMetrics(ruleset: Ruleset, state: GameState): JsonObject {
       legitimacy: Number(state.tracks[TRACK.legitimacy]),
       europe: Number(state.tracks[TRACK.europe]),
       emergencyRule: String(state.tracks[TRACK.emergencyRule]),
-      postures: { syria: String(state.tracks[TRACK.syria]), kdp: String(state.tracks[TRACK.kdp]), puk: String(state.tracks[TRACK.puk]) },
+      postures: { syria: String(state.tracks[TRACK.syria]), kdp: String(state.tracks[TRACK.kdp]), puk: String(state.tracks[TRACK.puk]), iran: String(state.tracks[TRACK.iran]) },
       thresholds: { ...ruleset.scenarios[state.meta.scenarioId]?.thresholds },
       legalSpace: String(state.tracks["legalSpace"]),
       successor: Number(state.tracks["successor"] ?? 0),

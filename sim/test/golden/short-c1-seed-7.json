@@ -9,6 +9,34 @@
    "type": "ChooseEvent",
    "faction": "pkk",
    "side": "shaded",
+   "answers": [
+    []
+   ]
+  },
+  {
+   "type": "ChooseOperation",
+   "faction": "state",
+   "box": "opSa",
+   "plan": {
+    "op": "state.train",
+    "locations": [
+     "batman-city"
+    ],
+    "perLocation": {
+     "batman-city": {
+      "option": "place",
+      "troops": 1,
+      "police": 0
+     }
+    },
+    "sa": null,
+    "subActions": []
+   }
+  },
+  {
+   "type": "ChooseEvent",
+   "faction": "pkk",
+   "side": "shaded",
    "answers": []
   },
   {
@@ -35,9 +63,7 @@
    "type": "ChooseEvent",
    "faction": "pkk",
    "side": "shaded",
-   "answers": [
-    null
-   ]
+   "answers": []
   },
   {
    "type": "ChooseOperation",
@@ -120,7 +146,7 @@
    "side": "shaded",
    "answers": [
     [
-     "hakkari"
+     "van-rural"
     ]
    ]
   },
@@ -141,12 +167,13 @@
    "plan": {
     "op": "state.train",
     "locations": [
-     "hakkari"
+     "batman-city"
     ],
     "perLocation": {
-     "hakkari": {
-      "option": "guards",
-      "count": 1
+     "batman-city": {
+      "option": "place",
+      "troops": 1,
+      "police": 0
      }
     },
     "sa": null,
@@ -162,33 +189,6 @@
   {
    "type": "Pass",
    "faction": "state"
-  },
-  {
-   "type": "ChooseEvent",
-   "faction": "pkk",
-   "side": "shaded",
-   "answers": [
-    2
-   ]
-  },
-  {
-   "type": "ChooseOperation",
-   "faction": "state",
-   "box": "opSa",
-   "plan": {
-    "op": "state.train",
-    "locations": [
-     "hakkari"
-    ],
-    "perLocation": {
-     "hakkari": {
-      "option": "guards",
-      "count": 1
-     }
-    },
-    "sa": null,
-    "subActions": []
-   }
   },
   {
    "type": "Advance"
@@ -213,31 +213,31 @@
   }
  ],
  "hashes": [
-  "d60485b05a951a0a203c5de9693d680bdd2289d4cf8b3982c182a54d02ce9b62",
-  "665938ab2f0dd78dc70c7271fee30a5b27d19d71603e1a9ae55f6d5f72811759",
-  "1c853c132166ac74f47d58d6c5f6b34ec39d7bfd34c2bc25b6a6ecb8495b8a86",
-  "b454b0c12e07ac30b85d58ac7610508d2d79447a7671c0745c233b4101c0135d",
-  "1fa5ba965655ea95dd8042294c21249526437091fd8e6d35b7514827805444cc",
-  "f8fac1753ce44e07a919295a43ba7513085e8c4b98a927d11a6e841f749c9bfb",
-  "c2bf5e5e61ea07796bdf25b463e088f2218717c6ad56356408d1cba8b76d0b28",
-  "8c082aa5a66ee6b8ff0490e6556229fcb2f5ea5fd4855c0c68845b2c0a2cd56d",
-  "f029d6a7dddb0e5f8d27a4250c4a7de90042492ea3bbe3aa139690ed6ff070c0",
-  "b86f5fb2370e6ff552b8dfe7bdfbd354a3b18c3cd55e11171a587546dbe90b16",
-  "8977e643862668f56a7960f3d80f97ac1e1107d614e8fe948fde753e11f21aab",
-  "3d8b4cb0ca83e99d6e499556d1be9957045cff0826dc6a4d00e72b30458d8d0a",
-  "7888d19af556022f6061c24e7c9c519bad23f694115f53edd24181b12b02b1fa",
-  "276d961880191f87f5f19ef051512b064e49d105de5d15e9b9d1b18e5c65b410",
-  "79206ed84edeb44b49db5c5d71f6985c4e7b1914560eb5bf622dae9d615432a5",
-  "4c9006fb27cb243315aaa2ced12144a7a2fa0db5687c28716d8026fe3c47521c",
-  "53ea98343ad52a9e8ffc98cb1f39d54126b1d6d9e1c9639511bf27b3ca96113c",
-  "8b5f811f7297098d1f1c579c30526f430319de1914957b9a7652633d0d2eed6d",
-  "5c32e99f9fbaf8f37d4b8ac3ae47e4994b0576a2c89b0f4aaec25171275b08bb",
-  "b2509f32433293ee2cbe889397ab80cb31923167cf98392c803b13dc5e1640b5",
-  "cdb7f7ecf38f7576c4a4ee4b2ebe0ec4bf512a87df05ebc37f41e5102c9e56bd",
-  "02f4ea3bdc8e89135d11979f326093ab8c01a0227df9d4055b73c8f7a2c2f03d",
-  "514de61992c53a58bfbd31dfb2db8614e51ecec348a13015561a316beafdc892",
-  "9bed809124656bfeb697afa461295abed4892ba033fbf50ead345cbd136a3a62",
-  "52d6878a8b26abe234737b1d072deb38fe4f2a49a3d98c28c7b05b5e497f5b93"
+  "19a710c259e329ce8f539cd5d860c7dcc25cd0e66bb33f649d55805d01ea9602",
+  "5955eeab6829d20ae4a2284c3d7bdbb35d2cddcce59af8dd71d87184c7bf3e21",
+  "785c527f66e98006ef47546b5f6e9955172df1c9b00b661cc51beb43b5ca08a9",
+  "4ae623902d216554b729a05e409845ea75ec55c189ef88c0909287ef93f4861f",
+  "8e4d92e58e255f133808627e1533b054147a611beb6b19e7dd49602bd70d3914",
+  "645f6e577175672486ee9ea1475fbe437c61388eebce2e7f6c6dcde9f8e41122",
+  "5c1b8fe071c163f1fff151c58b363ec26b56e1c9d04153b6eefada5a8769b284",
+  "fac9c695711f1b73979629198a6384e1dc0e3dd0b11d54192e5af49938f7bb55",
+  "f4589761b86d41789dab2365ce0bf80455c6fabe0ea4fcd38ba547bddc436d26",
+  "8e9d9d471fd8e9926a63c49d7f383f516aee118ce34535a30e73360ddb12b109",
+  "db0b3efe8530266753ff0ea4537320b2758a87679ee205c29554469fdf438270",
+  "eedfd04da5bbd428ce1a6097bc7accc842160f032cf337af86ddc9cda38ea0a7",
+  "5bcaa65340d175bd30344d9983ca47a4723ca15e1de9347694b1fa2863b2827d",
+  "024b3546d76e63427aa47ae069d68c864f1881edcb3cca938f6f9db4f1e2c449",
+  "042824cdfe336848296f5fe5c71f83d0710936af33deb1b8d38bfad0e26f04d5",
+  "ad987de6fd30ba4fb297d47161331cdcf9eee83ed7961ec0c9ff0612582f70d1",
+  "effc22bfacc568342c7c07517d89faab07bba141aaba77abb7f8c4760bb6d6b6",
+  "fe1acda8c89f0dd1722bc8b274394134d4cbe489d78b77e517e1023fc4f0578a",
+  "62f4325204a73fd916ce682fe2c153f993ea5a6a3e7086da3f6fb66cecf18b7c",
+  "95847024d110cb7c3e9dc287894aa16992f0a501d5ca92ae77b020ae7706fb3c",
+  "6dc1ee2f8763884c51f0b68e0077d84cdc726d4bb396d6766dbb381af9b46779",
+  "72fa814b3746c46a99dcf0a5b16a51e4cc8179797d3efafbe6041711daaa00a4",
+  "e062219a4d4a8ef863358c3d555c8bdacacec28bc36057dfb547f2b1d731014f",
+  "63b866b7f86b3c86f5be19b079d1cd87a6d46f6421c78dedd3d808b83d386848",
+  "0c49bf83ced463b66c79dcd058ca7843a47dd330edb73242ab9489c569c2da95"
  ],
  "ended": true
 }

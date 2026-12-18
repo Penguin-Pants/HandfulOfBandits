@@ -66,7 +66,12 @@ describe("variant overlays (audit Plan 4 V1)", () => {
     const variant = ok(loadVariant(kurdishDir, name));
     const stored = ok(loadPackage({ files: JSON.parse(readFileSync(join(runs, run, "package-content.json"), "utf8")) as Record<string, unknown>, issues: [] }));
     expect(variant.issues.filter((i) => i.level === "error")).toEqual([]);
-    expect(variant.ruleset.scenarios["full-campaign"]).toEqual(stored.ruleset.scenarios["full-campaign"]);
+    // Doc 56 IR-05: the stored runs predate track posture.iran. It is the only new track; the rest of the scenario matches.
+    const scenario = variant.ruleset.scenarios["full-campaign"];
+    if (scenario === undefined) throw new Error("full-campaign");
+    const known = new Set(stored.ruleset.tracks.map((t) => t.id));
+    expect(Object.keys(scenario.tracks).filter((id) => !known.has(id))).toEqual(["posture.iran"]);
+    expect({ ...scenario, tracks: Object.fromEntries(Object.entries(scenario.tracks).filter(([id]) => known.has(id))) }).toEqual(stored.ruleset.scenarios["full-campaign"]);
     expect(variant.ruleset.pieces).toEqual(stored.ruleset.pieces);
   });
 

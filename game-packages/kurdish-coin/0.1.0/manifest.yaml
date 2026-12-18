@@ -3,7 +3,7 @@ packageId: kurdish-coin
 version: 0.1.0
 rulesetVersion: R4
 schemaVersion: 2
-changeDescription: DD-21. Attack reuses its die for conditional attrition against pre-Attack Troops
+changeDescription: "Doc 56 (DEC-103 to DEC-106). Iran is a PKK camp box with posture track posture.iran, 3 links and limits of 1 Base and 4 Guerrillas. Iran cards DK-110 to DK-113, DK-115, DK-116; DK-100 shaded names Iran"
 title: Kurdish COIN 1984-1999
 modules: [ct-two-faction@1]
 options:

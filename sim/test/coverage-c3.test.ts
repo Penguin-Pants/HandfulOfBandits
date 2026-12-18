@@ -47,6 +47,13 @@ const CASES: readonly (readonly [string, GameState, AnyCommand])[] = [
   ["H-europe-ban", setTrack(inCampaign(ruleset, withCard(turnOf("state"), "DK-064"), "C4"), "europe", 5), event("state", "unshaded")],
   ["C-strike-after", setPieces(setPieces(law(turnOf("pkk")), "diyarbakir-rural", "guards", 1), "diyarbakir-rural", "guerrilla", 0),
     op("pkk", "opSa", { op: "pkk.rally", locations: ["diyarbakir-rural"], perLocation: { "diyarbakir-rural": { option: "place" } }, sa: { action: "pkk.strike-collaborators", locations: ["diyarbakir-rural"], perLocation: { "diyarbakir-rural": { guards: 1 } }, timing: "after" } })],
+  // Doc 56 IR-62: Iran probes.
+  ["H-iran-march", setTrack(turnOf("pkk"), "posture.iran", "tolerant"), op("pkk", "opOnly", { op: "pkk.march", locations: ["iran"], perLocation: { iran: { moves: [{ from: "hakkari", count: 1 }] } } })],
+  ["H-iran-rally", setTrack(turnOf("pkk"), "posture.iran", "tolerant"), op("pkk", "opOnly", { op: "pkk.rally", locations: ["iran"], perLocation: { iran: { option: "place" } } })],
+  ["H-iran-tolerant", withCard(turnOf("pkk"), "DK-112"), event("pkk", "shaded")],
+  ["H-iran-hostile", withCard(turnOf("state"), "DK-112"), event("state", "unshaded")],
+  ["S-iran-DK-112-unshaded", withCard(turnOf("state"), "DK-112"), event("state", "unshaded")],
+  ["S-iran-DK-112-shaded", withCard(turnOf("pkk"), "DK-112"), event("pkk", "shaded")],
 ];
 
 describe("coverage ledger: C3 to C5 mechanics", () => {
@@ -66,6 +73,13 @@ describe("coverage ledger: C3 to C5 mechanics", () => {
     const command = { type: "Pass", faction: "pkk" };
     const result = engine.apply(ruleset, before, command);
     expect(result.ok && MECHANICS.find((m) => m.id === id)?.probe({ entries: result.transition.logEntries, command, before })).toBe(false);
+  });
+
+  it("lists a played probe for each Iran card side and DK-111 in the Always probe (doc 56 IR-62)", () => {
+    const ids = MECHANICS.map((m) => m.id);
+    for (const card of ["DK-110", "DK-111", "DK-112", "DK-113", "DK-115", "DK-116"]) for (const side of ["unshaded", "shaded"]) expect(ids).toContain(`S-iran-${card}-${side}`);
+    expect(ids.filter((id) => id.startsWith("H-iran-") && !["H-iran-march", "H-iran-rally"].includes(id)).sort()).toEqual(["H-iran-hostile", "H-iran-restricted", "H-iran-tolerant"]);
+    expect(MECHANICS.find((m) => m.id === "S-always")?.label).toContain("DK-111");
   });
 
   it("a State action during Declared places the marker only: it is not a breach (PR 106 review)", () => {

@@ -110,17 +110,17 @@ Return removes one Displacement marker for 3 Resources by Civic Action. It is le
 | Hostile | None | Not allowed. Guerrillas in the box are Active, except that Reset flips them Underground (prototype DEC-53) | 0 | Allowed (KDP and PUK) |
 | Aligned with Turkey (KDP, PUK) | None | Not allowed. Guerrillas Active, except that Reset flips them Underground (prototype DEC-53) | 0 | Allowed, no extra cost; no Mountain modifier for Assault |
 
-Syria-Bekaa never allows Cross-Border. The C1 and C2 hot pursuit exception for the KDP Zone is in 06, section 3.2.
+Syria-Bekaa and Iran never allow Cross-Border. The Iran track has three steps only: Tolerant, Restricted and Hostile. Iran never allows a Rally Base and Iran Base income is +1 at Tolerant only (DEC-103, DEC-105, doc 55). The C1 and C2 hot pursuit exception for the KDP Zone is in 06, section 3.2.
 
 ### 5.2 Rules
 
 1. Each posture moves on its own. Closing one never moves another (DD-09.1).
-2. Moves: State Diplomacy (06, section 3.3), PKK Host Pressure (06, section 5.4), events, State Pivotal "Coercive Diplomacy on Syria". No automatic reset (DD-09.4; ADP 6.6.1 reset rejected).
+2. Moves: State Diplomacy (06, section 3.3), PKK Host Pressure (06, section 5.4), events (Iran: events only, DEC-103, DEC-104), State Pivotal "Coercive Diplomacy on Syria". No automatic reset (DD-09.4; ADP 6.6.1 reset rejected).
 3. A posture change never removes pieces. It suspends Rally and income (DD-09.5).
 4. Leadership: the marker sits in Syria-Bekaa on its Present side. When Syria reaches Hostile, flip it to Abroad. While Abroad it gives no income and Host Pressure on Syria is not allowed. Capture is an event effect only, on the mandatory C5 Capture card, and applies only if the Leadership is Abroad (DD-09.6) [E-0018; E-0130; E-0020; F-021].
 5. After Capture: remove the Leadership marker. PKK income -1 per Propaganda for the rest of the game [tune]. The PKK keeps its pieces. Capture does not end the game (CT lessons; F-021; F-045).
 
-Evidence: Syria phases [F-020; E-0170; E-0078; E-0062]; KDP order of 1985, Oct 1992 attack, later alignment [E-0160; E-0082; F-022]; PUK as the more tolerant host [F-022]; host interests [F-051]. Iran stays event-only [F-025; E-0166].
+Evidence: Syria phases [F-020; E-0170; E-0078; E-0062]; KDP order of 1985, Oct 1992 attack, later alignment [E-0160; E-0082; F-022]; PUK as the more tolerant host [F-022]; host interests [F-051]. Iran is a small camp whose posture only Events move (doc 55; DEC-103 to DEC-106) [F-025; E-0166].
 
 ## 6. Legal Politics (DD-10)
 

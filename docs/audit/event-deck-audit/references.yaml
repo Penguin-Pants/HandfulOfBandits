@@ -163,3 +163,34 @@
   cite: "Joint declaration by Turkey, the US and the UK on the KDP-PUK agreement, 10 November 1998: commitment to deny sanctuary to the PKK."
   url: https://www.mfa.gov.tr/joint-declaration-by-turkey_-the-us-and-the-united-kingdom-regarding-the-agreement-reached-by-kdp-and-puk-november-10_-1998.en.mfa
   check: web-checked
+# Iran cards DK-110 to DK-116 (doc 56 IR-40). Full citations from doc 55 Sources.
+- id: R-GUNDOGAN03
+  cite: "Ünal Gündoğan, 'Islamist Iran and Turkey, 1979-1989: State Pragmatism and Ideological Influences', Middle East Review of International Affairs (MERIA) 7(1), 2003."
+  url: https://ciaotest.cc.columbia.edu/olj/meria/meria03_guu01.pdf
+  check: web-checked
+  note: "War trade 1984-1986 and its collapse in 1986; Iran refused a hot pursuit pact in Oct-Nov 1984; security agreement of 28 November 1984 (doc 55 H1 to H5)."
+- id: R-GUNTER91
+  cite: "Michael M. Gunter, 'Transnational Sources of Support for the Kurdish Insurgency in Turkey', Conflict Quarterly 11(2), 1991."
+  url: https://journals.lib.unb.ca/index.php/JCS/article/view/14947
+  check: web-checked
+  note: "PKK camps on the Iranian border in the late 1980s; infiltration of April 1989 reported by Turkish sources and a defector (doc 55 H4, H9, H10)."
+- id: R-JENKINS12
+  cite: "Gareth Jenkins, 'Occasional Allies, Enduring Rivals: Turkey's Relations with Iran', Silk Road Paper, Central Asia-Caucasus Institute and Silk Road Studies Program, 2012."
+  url: https://silkroadstudies.org/resources/pdf/SilkRoadPapers/2012_05_SRP_Jenkins_Turkey-Iran.pdf
+  check: web-checked
+  note: "Iran pledges of November 1993 and June 1994 changed little; joint operation agreed in 1996 that Iran reportedly failed to carry out (doc 55 H5, H9, H13, H15)."
+- id: R-USDOS96
+  cite: "US Department of State, Patterns of Global Terrorism 1996, overview of state sponsors."
+  url: https://irp.fas.org/threat/terror_96/overview.html
+  check: web-checked
+  note: "States that Iran gave safehaven to PKK elements in 1996 (doc 55 H15)."
+- id: R-RFERL99
+  cite: "Radio Free Europe/Radio Liberty, 'Iran: Alleged Turkish Attack Remains Mystery', 1999."
+  url: https://www.rferl.org/a/1091798.html
+  check: web-checked
+  note: "Iran reported a Turkish air attack near Piranshahr in July 1999; Turkey denied it (doc 55 H17; facts disputed)."
+- id: R-IRISHTIMES99
+  cite: "The Irish Times, 'Iran claims 5 die in Turkish raid', 1999."
+  url: https://www.irishtimes.com/news/iran-claims-5-die-in-turkish-raid-1.208420
+  check: web-checked
+  note: "Iranian claim of 5 dead in the July 1999 raid (doc 55 H17)."

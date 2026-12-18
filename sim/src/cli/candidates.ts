@@ -6,10 +6,12 @@
 import { canonicalHash, canonicalJson } from "../engine/core/canonical.ts";
 import { param } from "../engine/core/params.ts";
 import { neighbors } from "../engine/core/terms.ts";
+import { stackingRoom } from "../engine/core/effects/common.ts";
 import type { AnyCommand, FactionId, GameState, JsonObject, JsonValue, Question, Ruleset } from "../engine/core/types.ts";
 import type { Engine } from "../engine/index.ts";
 import { controlOf, count, isTerrain, markers, resources, terrainRate } from "../engine/coin/ops/common.ts";
 import { postureOf } from "../engine/coin/ops/common-pkk.ts";
+import { IRAN_BOX } from "../engine/coin/ops/ids.ts";
 import { rallyAgitationPosition } from "../engine/coin/ops/choose-operation.ts";
 import { canAgitate } from "../engine/coin/ops/pkk/agitation.ts";
 import { crossBorderOrigins } from "../engine/coin/ops/sa/cross-border.ts";
@@ -63,6 +65,8 @@ const AUTO_PHASES = new Set(["victory", "resources", "reset"]);
 const ARGK = "DK-015";
 const ZONES = ["kdp-zone", "puk-zone"];
 const HOSTS = ["syria-bekaa", "kdp-zone", "puk-zone"];
+// Boxes PKK pieces may enter: the hosts and Iran (doc 56 IR-60, DEC-103). Diplomacy, Extort and Host Pressure keep HOSTS (DEC-105).
+const CAMPS = [...HOSTS, IRAN_BOX];
 
 /** The decision owner for the current state (rules 2.0, 5.3, 6.0). */
 export function decisionPoint(engine: Engine, r: Ruleset, s: GameState): DecisionPoint {
@@ -275,7 +279,7 @@ function rallyPlans(r: Ruleset, s: GameState, limited: boolean, wide: number): P
     if (count(s, l, "guerrilla", "active") > 0) out.push({ option: "flip" });
     return out;
   };
-  const locs = [...domestic(r), ...HOSTS, "europe"].filter(open).sort((a, b) => Number(count(s, b, "pkkBase") > 0) - Number(count(s, a, "pkkBase") > 0));
+  const locs = [...domestic(r), ...CAMPS, "europe"].filter(open).sort((a, b) => Number(count(s, b, "pkkBase") > 0) - Number(count(s, a, "pkkBase") > 0));
   // Agitation meets the board after Rally placement (06 s4.1; DEC-97), as in the engine check.
   const placed = (p: Plan): GameState => rallyAgitationPosition(r, s, opCommand("pkk", limited ? "limitedOp" : "opOnly", "pkk.rally", p))?.state ?? s;
   const agitate = (l: string, board: GameState): JsonObject[] => !canAgitate(r, board, l, { rally: true }) ? [] : [1, 2].filter((n) => level(board, l) - n >= -2).map((n) => ({ action: "agitate", space: l, params: agitationSpend(board, l, n) }));
@@ -305,17 +309,22 @@ function rallyPlans(r: Ruleset, s: GameState, limited: boolean, wide: number): P
 
 /** March: into each destination from adjacent origins: all, Underground only, or groups of 3 (concealment). */
 function marchPlans(r: Ruleset, s: GameState, limited: boolean, wide: number): Plan[] {
-  const dests = [...domestic(r), ...HOSTS].filter((d) => landLinked(r, d) && neighbors(r, d).some((n) => count(s, n, "guerrilla") > 0));
+  const dests = [...domestic(r), ...CAMPS].filter((d) => landLinked(r, d) && neighbors(r, d).some((n) => count(s, n, "guerrilla") > 0));
   const variants = (d: string): JsonObject[][] => {
     const from = neighbors(r, d).filter((n) => count(s, n, "guerrilla") > 0);
     const all = from.map((f) => ({ from: f, count: count(s, f, "guerrilla") }));
     const under = from.filter((f) => count(s, f, "guerrilla", "underground") > 0).map((f) => ({ from: f, count: count(s, f, "guerrilla", "underground"), face: "underground" }));
     const small = from.map((f) => ({ from: f, count: Math.min(2, count(s, f, "guerrilla")) }));
     const keep = from.filter((f) => count(s, f, "guerrilla") > 1).map((f) => ({ from: f, count: count(s, f, "guerrilla") - 1 }));
+    // A Guerrilla limit (Iran: 4, doc 56 IR-16): drop variants above the room and add one that fills it.
+    const room = stackingRoom(r, s, d, "guerrilla");
+    let left = room;
+    const fit = from.flatMap((f) => { const n = Math.min(left, count(s, f, "guerrilla")); left -= n; return n > 0 ? [{ from: f, count: n }] : []; });
+    const arriving = (m: JsonObject[]): number => m.reduce((n, x) => n + Number(x["count"]), 0);
     const seen = new Set<string>();
-    return [all, under, small, keep].filter((m) => {
+    return [all, under, small, keep, ...(Number.isFinite(room) ? [fit] : [])].filter((m) => {
       const key = canonicalJson(m);
-      if (m.length === 0 || seen.has(key)) return false;
+      if (m.length === 0 || seen.has(key) || arriving(m) > room) return false;
       seen.add(key);
       return true;
     });
@@ -619,10 +628,20 @@ function stateRedeployChoices(r: Ruleset, s: GameState): JsonObject[] {
 
 /** PKK Redeploy: none, or Guerrillas into adjacent PKK Base spaces (domestic Bases first). */
 function pkkRedeployChoices(r: Ruleset, s: GameState): JsonValue[] {
-  const bases = [...domestic(r), ...HOSTS].filter((l) => count(s, l, "pkkBase") > 0);
+  const bases = [...domestic(r), ...CAMPS].filter((l) => count(s, l, "pkkBase") > 0);
   const moves = (only: (from: string) => boolean): JsonObject[] => {
     const used = new Set<string>();
-    return bases.flatMap((b) => neighbors(r, b).filter((f) => !used.has(f) && count(s, f, "pkkBase") === 0 && count(s, f, "guerrilla") > 0 && only(f)).map((f) => { used.add(f); return { from: f, to: b, count: count(s, f, "guerrilla") }; }));
+    // Reserve each Base's Guerrilla room across origins (Iran: 4, doc 56 IR-16).
+    return bases.flatMap((b) => {
+      let room = stackingRoom(r, s, b, "guerrilla");
+      return neighbors(r, b).filter((f) => !used.has(f) && count(s, f, "pkkBase") === 0 && count(s, f, "guerrilla") > 0 && only(f)).flatMap((f) => {
+        const n = Math.min(room, count(s, f, "guerrilla"));
+        if (n <= 0) return [];
+        used.add(f);
+        room -= n;
+        return [{ from: f, to: b, count: n }];
+      });
+    });
   };
   const external = (f: string): boolean => r.spaces.find((x) => x.id === f)?.kind === "external";
   // Decision 22 (m-24): Guerrillas in a space with no land links go to any domestic Base, here the first one.
@@ -718,7 +737,7 @@ export function generateCandidates(engine: Engine, r: Ruleset, s: GameState, kin
     const id = s.pending?.id ?? "";
     offer("pivotal:decline", [{ type: "ResolveDecision", decisionId: id, answer: "decline" }]);
     const max = param(r, "argk.maxPlace", "number");
-    const bases = [...domestic(r), ...HOSTS].filter((l) => count(s, l, "pkkBase") > 0);
+    const bases = [...domestic(r), ...CAMPS].filter((l) => count(s, l, "pkkBase") > 0);
     const n = Math.min(max, avail(s, "guerrilla"));
     const spreads: Record<string, number>[] = [...bases.map((b) => ({ [b]: n })), ...combos(bases, 2, 6 * wide).map(([a, b]) => ({ [a ?? ""]: Math.ceil(n / 2), [b ?? ""]: Math.floor(n / 2) })), Object.fromEntries(bases.slice(0, n).map((b) => [b, 1]))];
     // ARGK Formed allocates recruits; every other offered Pivotal runs its card text with answers (rules 5.3).

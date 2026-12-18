@@ -13,7 +13,7 @@ The catalogue covers all 99 unique card records in `game-packages/kurdish-coin/0
 ## Open items
 
 - **Images: 35 contextual images; 64 placeholders.** The illustrated cards in `index.html` use maps, flags, a logo and photographs with source and license details in the catalogue and captions. Several images postdate the events and illustrate a location or organization, not the event itself. The Bismil panorama was resized; all other images are displayed at reduced size. The print PDF still uses placeholders and has not yet been updated for these images. The supplied Spiegel and Alamy pages did not establish permission for reuse. This is not a finished illustrated deck.
-- **Flavor: all 99 cards.** 83 lines come from the event deck audit (`docs/audit/event-deck-audit`). 16 lines are neutral date-and-place lines for cards the audit proposes to change or remove. The designer must review them before publication (DEC-108).
+- **Flavor: all 105 cards.** 83 lines come from the event deck audit (`docs/audit/event-deck-audit`). 6 lines for the Iran cards (DK-110 to DK-116) come from the earlier catalogue. 16 lines are neutral date-and-place lines for cards the audit proposes to change or remove. The designer must review them before publication (DEC-108).
 - **Older research wording:** `research/research-final/data/prototype-deck.csv` keeps the research-era card text, including the old 13-space map names. It is history; the package text is printed.
 
 ## Regenerate and verify
