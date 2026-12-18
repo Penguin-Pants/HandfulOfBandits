@@ -45,19 +45,19 @@ The deck is **historically sound at its core and mechanically valid almost every
 - ❌ **DK-013:** a free Assault cannot remove Underground Guerrillas (3.5), so the unshaded side is usually dead. Fix: Sweep then Assault, as DK-041 does.
 - ⚠️ **DK-017:** removes Underground Guerrillas without saying so, which 3.5 requires.
 - ⚠️ **DK-004:** its removal target (two named Cities) is almost always empty.
-- ⚠️ **Iran box:** the map has an Event-only Iran box, but no card touches it. It is a dead component (design proposal P-03).
+- ✅ **Iran box:** the map had an Event-only Iran box that no card touched (design proposal P-03). Resolved by doc 56: Iran is a host box with 3 links and 6 cards.
 
 ## Major coverage gaps
 
 - **Economy:** only DK-072. No card on GAP and water, the cost of the war, pasture bans or migration economics.
 - **Media and diaspora:** no card on MED-TV or the Kurdistan Parliament in Exile.
 - **Internal PKK politics:** no card on purges, defections or congress decisions after 1986.
-- **Iran:** none.
+- **Iran:** none at audit time. Doc 56 adds DK-110 to DK-113, DK-115 and DK-116.
 - **Legal Europe:** no card on the 1987 right of individual petition, which made the later Strasbourg cases possible.
 
 ## Priority for revision
 
-1. Mandatory historical corrections: DK-089, DK-100, DK-018 (owner decision), date fixes, and verification of the seven RESEARCH REQUIRED cards.
+1. Mandatory historical corrections: DK-089, DK-100 (contradicted shaded Syria shift resolved by doc 56 IR-34: the shaded side now moves Iran posture), DK-018 (owner decision), date fixes, and verification of the seven RESEARCH REQUIRED cards.
 2. Mandatory mechanical correction: DK-013. Editorial rule references on ten cards.
 3. Add essential cards DK-101 to DK-104.
 4. Add a flavor field to the card schema and print the flavor text.
