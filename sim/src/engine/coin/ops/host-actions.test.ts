@@ -138,19 +138,23 @@ it("ends a March when Host Pressure leaves no legal, affordable destination, kee
   expect(next.state.initiative.actedThisCard).toEqual(["pkk"]);
   expect(next.entries.some((e) => e.kind === "EffectSkipped" && e.data["reason"] === "noLegalReplacement" && e.ruleRef === "DEC-56")).toBe(true);
 });
-it("ends a Rally when Host Pressure leaves no legal, affordable location, keeping the roll and costs", () => {
+it("offers a replacement Rally that takes the KDP Guerrilla when none is Available (DEC-107)", () => {
   // Only PKK presence is a Base with an Active Guerrilla in KDP; no Guerrillas Available; Europe at the Ban cap.
+  // Before DEC-107 no location was legal and the Rally ended (DEC-54). Now place in a domestic space may take the KDP Guerrilla.
+  // The poor-Resources case in decisions-2026-11-19.test.ts still covers noLegalReplacement for Rally.
   let state = noGuerrillas(withRoll(setTrack(turnOf("pkk"), "posture.kdp", "tolerant"), 1));
   state = ruleset.spaces.reduce((s, x) => setPieces(s, x.id, "pkkBase", 0), state);
   state = setPieces(setPieces(state, "kdp-zone", "guerrilla", 1, "active"), "kdp-zone", "pkkBase", 1);
   state = setTrack(setMarkers({...state, pools: {...state.pools, guerrilla: {available: 0, outOfPlay: 0}}}, "europe", "europeBan", 1), "europe", 3);
   const before = Number(state.tracks["resources.pkk"]);
   const next = play(state, op("pkk", "opSa", {op: "pkk.rally", locations: ["kdp-zone"], perLocation: {"kdp-zone": {option: "flip"}}, sa: {action: "pkk.host-pressure", timing: "before", locations: ["kdp-zone"]}}));
-  expect(next.state.pending).toBeNull();
   expect(next.state.tracks["posture.kdp"]).toBe("restricted");
   expect(next.state.tracks["resources.pkk"]).toBe(before - 2);
-  expect(next.state.initiative.actedThisCard).toEqual(["pkk"]);
-  expect(next.entries.some((e) => e.kind === "EffectSkipped" && e.data["reason"] === "noLegalReplacement" && e.ruleRef === "DEC-54")).toBe(true);
+  expect(next.state.pending?.resume?.op).toBe("pkk.rally");
+  expect(next.entries.some((e) => e.data["reason"] === "noLegalReplacement")).toBe(false);
+  const resumed = play(next.state, op("pkk", "opSa", {op: "pkk.rally", locations: ["sirnak"], perLocation: {sirnak: {option: "place", take: [{piece: "guerrilla", space: "kdp-zone"}]}}}));
+  expect(resumed.state.spaces["sirnak"]?.pieces["guerrilla"]?.["underground"]).toBe(1);
+  expect(resumed.state.spaces["kdp-zone"]?.pieces["guerrilla"]?.["active"]).toBe(0);
 });
 it("offers a replacement Rally to flip Guerrillas without a Base", () => {
   let state = noGuerrillas(withRoll(setTrack(turnOf("pkk"), "posture.kdp", "tolerant"), 1));

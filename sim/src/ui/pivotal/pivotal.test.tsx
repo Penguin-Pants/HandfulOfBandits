@@ -49,3 +49,41 @@ it("frames each offered Pivotal card with its ID and title in a card header", ()
   expect(offer.querySelector("header")?.textContent).toContain("DK-015");
   expect(screen.getByRole("heading",{name: "ARGK Formed"})).toBeTruthy();
 });
+
+it("with no Guerrilla Available, names a map source per recruiting space (DEC-107)", () => {
+  const onCommit = vi.fn();
+  const view = windowView(["decline",{card: "DK-015",maxPlace: 4}]);
+  const empty = {...view, forces: view.forces.map((f) => (f.piece === "guerrilla" ? {...f, available: 0} : f))};
+  render(<PivotalPanel view={empty} onCommit={onCommit} {...props()} />);
+  fireEvent.click(screen.getByRole("button",{name: "More Şırnak"}));
+  const group = screen.getByRole("group",{name: "Take Guerrillas for Şırnak from"});
+  expect(group.textContent).toContain("Mardin");
+  expect(group.textContent).not.toMatch(/s[iı]rnak/i);
+  const source = group.querySelectorAll("button")[0];
+  if (source === undefined) throw new Error("a source button");
+  fireEvent.click(source);
+  fireEvent.click(screen.getByRole("button",{name: "Play ARGK Formed"}));
+  const sent = onCommit.mock.lastCall?.[0] as {take: Record<string, {piece: string; count: number}[]>};
+  expect(sent.take["sirnak"]?.[0]).toMatchObject({piece: "guerrilla", count: 1});
+});
+
+it("offers sources for a shortfall, not only an empty pool, and takes from several spaces (Codex review on #218)", () => {
+  const onCommit = vi.fn();
+  const view = windowView(["decline",{card: "DK-015",maxPlace: 4}]);
+  const one = {...view, forces: view.forces.map((f) => (f.piece === "guerrilla" ? {...f, available: 1} : f))};
+  render(<PivotalPanel view={one} onCommit={onCommit} {...props()} />);
+  fireEvent.click(screen.getByRole("button",{name: "More Şırnak"}));
+  // 1 recruit, 1 Available: no shortfall, no sources.
+  expect(screen.queryByRole("group",{name: "Take Guerrillas for Şırnak from"})).toBeNull();
+  fireEvent.click(screen.getByRole("button",{name: "More Şırnak"}));
+  fireEvent.click(screen.getByRole("button",{name: "More Şırnak"}));
+  const group = screen.getByRole("group",{name: "Take Guerrillas for Şırnak from"});
+  const [first, second] = [...group.querySelectorAll("button[aria-pressed]")];
+  if (first === undefined || second === undefined) throw new Error("two source buttons");
+  fireEvent.click(first);
+  fireEvent.click(second);
+  fireEvent.click(screen.getByRole("button",{name: "Play ARGK Formed"}));
+  const sent = onCommit.mock.lastCall?.[0] as {take: Record<string, {space: string; count: number}[]>};
+  expect(sent.take["sirnak"]?.map((t) => t.count)).toEqual([1, 1]);
+  expect(new Set(sent.take["sirnak"]?.map((t) => t.space)).size).toBe(2);
+});

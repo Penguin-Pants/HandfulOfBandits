@@ -6,7 +6,7 @@
  "scenario": "full-campaign",
  "package": {
   "dir": "../../../game-packages/kurdish-coin/0.1.0",
-  "hash": "cf56ea0d71bfe3251681bffa65687fb6e0edd80e2fd9b36730f21cc5509f7aac",
+  "hash": "0b33df199d77562f0211b7f9323771c5ad1492aafec9aa9ac4186b2a13d8e36c",
   "variant": "dd25-thresholds-43-38"
  },
  "expected": {
@@ -15,7 +15,7 @@
    "pkk": 38
   },
   "harmLimit": 6,
-  "engineFingerprint": "ca7732e3cc81536ff74a6448ba01cdd17a22120a5f70469e7c53ad2fbb17400c",
+  "engineFingerprint": "6b01662d4e4b2d79b2d0c51c74a027bc2eb6858c6e51b5680598a60c5cda5e69",
   "playerFingerprint": "c14ff78c92be89f751e84fc32e667c550e6cdf7ea90cb1add9eb640aedcb9394"
  },
  "conditions": [

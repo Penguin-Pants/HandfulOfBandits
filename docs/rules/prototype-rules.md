@@ -94,7 +94,7 @@ Support and Opposition are levels on the space, not markers (1.6). Events and la
 
 **1.4.1 Placement and removal.** Place pieces from Available. Removed pieces return to Available unless the card says otherwise. Newly placed Guerrillas are Underground. Bases never move. Guards never move. There is no Casualties box.
 
-**1.4.2 Finite supply.** An ordinary Operation must meet its placement and stacking requirements. An Event does as much as possible with the available supply (5.1). Rally is the one exception: it places as many Guerrillas as are Available (3.3.1). The simulator does not provide voluntary on-map piece withdrawal to replenish supply; see Appendix B for the difference from the wider research draft.
+**1.4.2 Finite supply.** An ordinary Operation must meet its placement and stacking requirements. An Event does as much as possible with the available supply (5.1). **Taking from the map.** When a needed piece type has none Available, the owner may take a piece of that type from a map space and place it. This holds for every faction and every type except Village Guards, for Operations, Special Activities and Events, and for Rally Guerrillas. A piece in an external box may be taken. The owner chooses the source space. It may not be the space where the piece is placed. It may be another space selected in the same Operation.
 
 **1.4.3 Stacking.** Each domestic space may hold at most two Bases of each faction. Each external camp box may hold at most two PKK Bases. Iran may hold at most one PKK Base and four Guerrillas. No PKK Base in Western Cities; no State Base in an external box. A Mountain or Plain may hold at most three Guards. Troops, Police and Guerrillas have no other stacking limit.
 
@@ -258,7 +258,7 @@ Choose one option in each selected space or camp:
 - At a PKK Base, place up to **Pop + PKK Bases there** Guerrillas from Available. An external box counts as Pop 1. This is a placement allowance, not a ceiling on the total Guerrillas present.
 - Flip all Guerrillas there Underground. No PKK Base is required.
 
-If a Rally plans more Guerrillas than are Available, place all that are Available. Each selected location must still have an effect applied there (3.1).
+If a Rally plans more Guerrillas than are Available, place all that are Available. Then take each missing Guerrilla from the map (1.4.2). If no legal source remains, place what you can. Each selected location must still have an effect applied there (3.1).
 
 In **Europe**, pay the Rally cost and raise Europe by one instead of placing pieces. If the Europe Ban marker is present, Europe Rally costs 2 and Europe cannot exceed 3.
 
@@ -454,7 +454,7 @@ The executing faction chooses the unshaded or shaded side, not both. Either fact
 
 **PKK restriction.** The PKK may not execute an Event side that places or resolves a Closure Case, bans the legal party, removes Offices or moves Legal Space. The non-player Office sides of DK-065, DK-067 and DK-094, and both sides of DK-053, stay open to either faction. They run a fixed procedure and give no choice of target.
 
-Card text overrides an ordinary rule when it says to do so. It does not waive stacking, finite piece supply or track endpoints unless explicitly permitted. Do as much as possible. If a piece or marker is unavailable, skip that placement and record it. Marker exhaustion does not create a substitute marker; Harm exhaustion is a playtest warning.
+Card text overrides an ordinary rule when it says to do so. It does not waive stacking, finite piece supply or track endpoints unless explicitly permitted. Do as much as possible. If a piece is not Available, take one from the map (1.4.2). If a piece cannot be taken or a marker is unavailable, skip that placement and record it. Marker exhaustion does not create a substitute marker; Harm exhaustion is a playtest warning.
 
 An Event may grant a free Operation or SA. Its ordinary Resource cost is waived, but its location limits, required targets and other conditions still apply unless overridden. Civic Action, Agitation and Redress retain their normal extra costs. A free action does not move an initiative cylinder separately; the acting faction remains in the Event box for its card choice.
 

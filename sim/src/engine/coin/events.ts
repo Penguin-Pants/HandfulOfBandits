@@ -7,7 +7,7 @@ import { stackingRoom } from "../core/effects/common.ts";
 import type { Exec } from "../core/exec.ts";
 import { SINGLE_FACE } from "../core/state.ts";
 import { matches, resolveSpace } from "../core/terms.ts";
-import type { CardEffect, CountSpec, Effect, FactionId, JsonObject, JsonValue, Question, Violation } from "../core/types.ts";
+import type { CardEffect, CountSpec, Effect, FactionId, JsonObject, JsonValue, PieceSource, Question, Violation } from "../core/types.ts";
 import { shiftHost } from "./ops/sa/host-actions.ts";
 import { HOST_OF, PIECE, FACE, TRACK } from "./ops/ids.ts";
 import { adjustEurope, count, resources } from "./ops/common.ts";
@@ -16,6 +16,7 @@ import { control } from "./derive.ts";
 import type { ActionOptions, ActionPart } from "./ops/action.ts";
 import { asList, asObject, asString } from "./ops/plan.ts";
 import { actionHandlers } from "./ops/registry.ts";
+import { takeSources } from "./ops/take.ts";
 import { applyRestraint } from "./ceasefire.ts";
 import { inactiveLocations, NO_EFFECT, noEffectMessage, rolled } from "./ops/no-effect.ts";
 
@@ -62,6 +63,30 @@ function countOf(run: EventRun, cursor: Cursor, spec: CountSpec, what: string, a
   return value;
 }
 
+/**
+ * DEC-107: for each piece an Event cannot place from Available, the executing faction may name one
+ * map space to take it from. An empty answer ends the takes; the Event then places what it can (rule 5.1).
+ */
+function eventTakes(run: EventRun, cursor: Cursor, piece: string, n: number, target: string): PieceSource[] {
+  const { ruleset, state } = run.ctx;
+  if (!ruleset.spaces.some((s) => s.id === target)) return [];
+  const short = Math.min(n, stackingRoom(ruleset, state, target, piece)) - (state.pools[piece]?.available ?? 0);
+  const inventory = Object.fromEntries(takeSources(ruleset, state, piece, target).map((id) => [id, count(state, id, piece)]));
+  const taken = new Map<string, number>();
+  for (let i = 0; i < short; i++) {
+    const options = Object.keys(inventory).filter((id) => (inventory[id] ?? 0) > 0);
+    if (options.length === 0) break;
+    const value = answer(run, cursor, { kind: "spaces", prompt: `No ${piece} is Available. Take one from the map for ${target} (${String(i + 1)} of ${String(short)}), or choose none`, options, min: 0, max: 1, space: target });
+    const picks = asList(value);
+    const id = picks[0];
+    if (!Array.isArray(value) || picks.length > 1 || (id !== undefined && (typeof id !== "string" || !options.includes(id)))) ask(run, "badAnswer", "Choose one listed space, or none.");
+    if (typeof id !== "string") break;
+    inventory[id] = (inventory[id] ?? 0) - 1;
+    taken.set(id, (taken.get(id) ?? 0) + 1);
+  }
+  return [...taken].map(([id, k]) => ({ space: id, state: null, count: k }));
+}
+
 function space(cursor: Cursor, ref: string): string {
   return resolveSpace({ selected: cursor.selected }, ref);
 }
@@ -70,8 +95,11 @@ function space(cursor: Cursor, ref: string): string {
 function core(run: EventRun, cursor: Cursor, e: CardEffect): Effect | null {
   const src = { ruleRef: run.ruleRef, assumptionRef: null };
   switch (e.type) {
-    case "placePieces":
-      return { ...src, type: e.type, piece: e.piece, count: countOf(run, cursor, e.count, e.piece), space: space(cursor, e.space), state: e.state };
+    case "placePieces": {
+      const n = countOf(run, cursor, e.count, e.piece);
+      const target = space(cursor, e.space);
+      return { ...src, type: e.type, piece: e.piece, count: n, space: target, state: e.state, takeFrom: eventTakes(run, cursor, e.piece, n, target) };
+    }
     case "removePieces":
       return { ...src, type: e.type, piece: e.piece, state: e.state, count: countOf(run, cursor, e.count, e.piece), space: space(cursor, e.space), to: e.to };
     case "movePieces":
