@@ -7,6 +7,7 @@
   campaign: C5
   title: "Capture (Feb 1999)"
   date: "1999-02-15"
+  flavor: "On 15 February 1999 Turkish agents seized Öcalan in Nairobi and flew him to İmralı island. Protests erupted across Europe and the southeast."
   type: event
   mandatory: true
   always:
@@ -49,6 +50,7 @@
   campaign: C5
   title: "Susurluk Car Crash (Nov 1996)"
   date: "1996-11-03"
+  flavor: "In November 1996 a crash near Susurluk killed a police chief and a fugitive gunman in the same car as a village-guard leader and MP. It exposed links between state, militia and crime."
   type: event
   unshaded:
     text: "Contained inquiry: reveal 1 Covert marker at random. A minister resigns: Legitimacy +1."
@@ -79,6 +81,7 @@
   campaign: C5
   title: "Susurluk Commission Report (May 1997)"
   date: "1997-05-16"
+  flavor: "Ankara, 1997. A parliamentary commission reported on links between state officials, security forces and organized crime."
   type: event
   chainAfter: [DK-079]
   unshaded:
@@ -125,6 +128,7 @@
   campaign: C5
   title: "HADEP Congress Flag Case (1996-1997)"
   date: "1996-06"
+  flavor: "At HADEP's June 1996 congress a masked man lowered the Turkish flag. The party's leaders were jailed and a closure case followed."
   type: event
   unshaded:
     text: "Place the Closure Case marker if none is on the track. Legal Space to Prosecuted."
@@ -154,6 +158,7 @@
   campaign: C5
   title: "Strasbourg Judgments (1997-1998)"
   date: "1998-04-24"
+  flavor: "From 1996 the European Court of Human Rights ruled against Turkey in cases of village burning, torture and disappearance. Turkey paid damages but abuses continued."
   type: event
   unshaded:
     text: "Pay damages: State Resources -3. Remove 1 State Harm marker."
@@ -182,6 +187,7 @@
   campaign: C5
   title: "Migration Commission Report (Jan 1998)"
   date: "1998-01-14"
+  flavor: "In 1998 a parliamentary commission reported on the mass migration from emptied villages. It recognized hundreds of thousands of displaced people, far below rights groups' estimates."
   type: event
   unshaded:
     text: "Official count adopted: the State may pay Relief for up to 2 Reception markers at 1 Resource each."
@@ -223,6 +229,7 @@
   campaign: C5
   title: "Ankara Process in Northern Iraq (1996-1997)"
   date: "1996-10-23"
+  flavor: "From October 1996 Turkey hosted talks between the KDP and PUK, aiming to secure the border and isolate the PKK. A fragile calm followed."
   type: event
   unshaded:
     text: "Move KDP posture or PUK posture one step toward Hostile, or from Hostile to Aligned with Turkey."
@@ -272,6 +279,7 @@
   campaign: C5
   title: "Washington Agreement (Sep 1998)"
   date: "1998-09-17"
+  flavor: "Washington, D.C., 17 September 1998. The KDP and the PUK, the two main Iraqi Kurdish parties, signed an agreement."
   type: event
   unshaded:
     text: "The State conducts a free Diplomacy targeting KDP or PUK with +1."
@@ -294,6 +302,7 @@
   campaign: C5
   title: "PKK Leader Leaves Syria (Oct 1998)"
   date: "1998-10-09"
+  flavor: "In October 1998, facing Turkish troops on the border, Syria made Öcalan leave Damascus. He began a search for asylum in Europe."
   type: event
   unshaded:
     text: "If Syria is Restricted or Hostile: set Syria to Hostile and flip the Leadership to Abroad. Otherwise Syria posture one step toward Hostile."
@@ -320,6 +329,7 @@
   campaign: C5
   title: "Adana Minutes (Oct 1998)"
   date: "1998-10-20"
+  flavor: "In the Adana Agreement of October 1998 Syria declared the PKK a terrorist group and promised to close its camps. The deal ended two decades of Syrian sanctuary."
   type: capability
   unshaded:
     text: "State Capability (Adana): while Syria is Hostile, Host Pressure may not target Syria. Remove all PKK Bases in Syria-Bekaa to Available now."
@@ -344,6 +354,7 @@
   campaign: C5
   title: "Arrest in Rome (Nov 1998)"
   date: "1998-11-12"
+  flavor: "Öcalan was arrested in Rome in November 1998. Italy would not extradite him to a state with the death penalty, and Kurds rallied across Europe."
   type: event
   chainAfter: [DK-090]
   unshaded:
@@ -369,6 +380,7 @@
   campaign: C5
   title: "Suicide Attacks (Jun-Oct 1996)"
   date: "1996-06-30"
+  flavor: "On 30 June 1996 a PKK militant blew herself up at a military ceremony in Tunceli. Several suicide attacks followed that year."
   type: event
   unshaded:
     text: "Place a PKK Harm marker in Bingöl-Tunceli. Europe -1. The State conducts a free Garrison."
@@ -393,6 +405,7 @@
   campaign: C5
   title: "Operation Hammer (May-Jul 1997)"
   date: "1997-05-12"
+  flavor: "In May 1997 Turkish forces launched Operation Hammer in northern Iraq, fighting alongside the KDP. The PKK shifted toward PUK-held areas."
   type: event
   unshaded:
     text: "With KDP help: the State conducts a free Sweep and a free Assault in the KDP Zone through Cross-Border. If KDP is Hostile, ignore the Mountain modifier and move KDP one step toward Aligned with Turkey."
@@ -423,6 +436,7 @@
   campaign: C5
   title: "US Designates the PKK (Oct 1997)"
   date: "1997-10-08"
+  flavor: "In October 1997 the United States listed the PKK as a foreign terrorist organization. Fund-raising and diplomacy abroad became harder."
   type: event
   unshaded:
     text: "Europe -1. PKK Resources -2."
@@ -445,6 +459,7 @@
   campaign: C5
   title: "Third Unilateral Ceasefire (Sep 1998)"
   date: "1998-09-01"
+  flavor: "On 1 September 1998 the PKK declared another unilateral ceasefire. Ankara dismissed it and increased pressure on Syria."
   type: event
   unshaded:
     text: "Ceasefire not recognized: the State conducts a free Sweep in up to 2 spaces."
@@ -467,6 +482,7 @@
   campaign: C5
   title: "Leader Calls for Withdrawal (Aug 1999)"
   date: "1999-08"
+  flavor: "In August 1999 Öcalan called from prison for his fighters to stop and leave Turkey. Many withdrew to northern Iraq; some were killed on the way."
   type: event
   unshaded:
     text: "Withdrawal under pressure: the State conducts a free Assault in one space with Active Guerrillas."
@@ -512,6 +528,7 @@
   campaign: C5
   title: "Emergency Rule Narrowed (1996-1998)"
   date: "1997"
+  flavor: "From the mid-1990s Ankara removed provinces from emergency rule one by one, starting with Mardin in 1996 and Batman, Bingöl and Bitlis in 1997. Others stayed until 2002."
   type: event
   unshaded:
     text: "Province relief: Legitimacy +1. The State may move Emergency Rule one step toward Normalizing now."
@@ -546,6 +563,7 @@
   campaign: C5
   title: "HADEP Wins Local Offices (Apr 1999)"
   date: "1999-04-18"
+  flavor: "In April 1999 HADEP won Diyarbakır and dozens of other town halls. Kurdish politics gained a durable local base."
   type: event
   unshaded:
     text: "Elections held on time: Legitimacy +1. If Legal Space is Prosecuted, set it to Open."
@@ -569,6 +587,7 @@
   campaign: C5
   title: "Return to Village Project (1999)"
   date: "1999"
+  flavor: "In 1999 the government announced a project to return villagers to emptied villages. Few returned in the following years; funds and security guarantees were lacking."
   type: event
   unshaded:
     text: "Return event: the State may remove up to 2 Displacement markers for 3 Resources each (07, section 3.3; no Support, Harm stays). Legitimacy +1."
@@ -605,6 +624,7 @@
   campaign: C5
   title: "Repentance Law (Aug 1999)"
   date: "1999-08"
+  flavor: "In August 1999 parliament passed a 'repentance' law offering lighter sentences to militants who surrendered. Few PKK fighters accepted."
   type: event
   unshaded:
     text: "Surrender offer: remove up to 3 Active Guerrillas from domestic spaces to Available. Legitimacy +1."
@@ -648,6 +668,7 @@
 - id: DK-099
   campaign: C5
   title: Propaganda
+  flavor: "1996-1999: Susurluk, regional isolation and the leader's capture end the decade."
   type: propaganda
   deckEligible: false
   unshaded:
@@ -661,6 +682,7 @@
   campaign: C5
   title: "Joint Border Operation Agreed (Aug-Oct 1996)"
   date: "1996-08-10"
+  flavor: "After Erbakan visited Tehran in August 1996, Turkey and Iran agreed a joint border operation that Iran reportedly failed to support."
   type: event
   unshaded:
     text: "Erbakan in Tehran: Iran posture one step toward Hostile. The State conducts a free Sweep in Hakkari, Van hinterland or Ağrı-Iğdır."
@@ -689,6 +711,7 @@
   campaign: C5
   title: "Border Incident at Piranshahr (Jul-Aug 1999)"
   date: "1999-07"
+  flavor: "In summer 1999 Iran said Turkish jets struck near Piranshahr and held two Turkish soldiers; Turkey denied the strike."
   type: event
   unshaded:
     text: "Hot pursuit at the frontier: remove up to 2 Guerrillas from Iran, Active first."

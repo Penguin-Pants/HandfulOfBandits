@@ -29,6 +29,8 @@ export interface PieceView {
 export interface CardView {
   readonly id: string;
   readonly title: string;
+  /** Flavor line: context only, no game effect (DEC-108). Null: none. */
+  readonly flavor: string | null;
   readonly type: string;
   readonly encoded: boolean;
   readonly unshaded: { readonly text: string; readonly owner: string | null; readonly blockOnly: boolean } | null;
@@ -85,7 +87,9 @@ export interface BoardView {
     readonly propagandaRound: number;
     readonly card: CardView | null;
     readonly pending?: GameState["pending"];
-    readonly modifiers?: readonly {readonly id: string; readonly title: string; readonly duration: "game" | "untilReset"}[];
+    readonly modifiers?: readonly {readonly id: string; readonly title: string; readonly flavor: string | null; readonly duration: "game" | "untilReset"}[];
+    /** Flavor line of each Pivotal card by ID, for the Pivotal window (DEC-108). */
+    readonly pivotalFlavor?: Readonly<Record<string, string>>;
     /** Cards left face down in the draw piles, and cards already played. */
     readonly deckCount: number;
     readonly playedCount: number;
@@ -118,7 +122,7 @@ export interface BoardView {
 function cardView(ruleset: Ruleset, id: string): CardView {
   const c = ruleset.cards[id];
   const side = (s: NonNullable<typeof c>["unshaded"] | undefined): CardView["unshaded"] => (s === null || s === undefined ? null : { text: s.text, owner: s.owner, blockOnly: s.blockOnly });
-  return { id, title: c?.title ?? id, type: c?.type ?? "unknown", encoded: c?.encoded ?? false, unshaded: side(c?.unshaded), shaded: side(c?.shaded) };
+  return { id, title: c?.title ?? id, flavor: c?.flavor ?? null, type: c?.type ?? "unknown", encoded: c?.encoded ?? false, unshaded: side(c?.unshaded), shaded: side(c?.shaded) };
 }
 
 export interface AgitationControls {
@@ -201,7 +205,8 @@ export function boardView(ruleset: Ruleset, data: PackageData, state: GameState)
       cardIndex: state.turn.cardIndex,
       propagandaRound: state.turn.propagandaRound,
       card: card === null ? null : cardView(ruleset, card),
-      modifiers: state.modifiers.map(m => ({id: m.id, title: ruleset.cards[m.sourceCard]?.title ?? m.sourceCard, duration: m.duration})),
+      modifiers: state.modifiers.map(m => ({id: m.id, title: ruleset.cards[m.sourceCard]?.title ?? m.sourceCard, flavor: ruleset.cards[m.sourceCard]?.flavor ?? null, duration: m.duration})),
+      pivotalFlavor: Object.fromEntries(Object.values(ruleset.cards).flatMap(c => (c.type === "pivotal" && c.flavor !== null ? [[c.id, c.flavor]] : []))),
       deckCount: state.deck.piles.reduce((n, pile) => n + pile.length, 0),
       playedCount: state.deck.played.length,
       propagandaPhases: ruleset.sequence.propagandaPhases,

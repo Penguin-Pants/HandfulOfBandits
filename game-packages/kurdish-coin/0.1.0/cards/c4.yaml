@@ -4,6 +4,7 @@
   campaign: C4
   title: "PKK Unilateral Ceasefire (Mar 1993)"
   date: "1993-03-17"
+  flavor: "In March 1993, with Jalal Talabani mediating, Öcalan announced a unilateral ceasefire in Lebanon. President Özal was reported open to a political approach."
   type: event
   unshaded:
     text: "Ceasefire not recognized: State Resources +3. The State conducts a free Garrison."
@@ -32,6 +33,7 @@
   campaign: C4
   title: "Ceasefire Extended at Bar Elias (Apr 1993)"
   date: "1993-04-16"
+  flavor: "In April 1993 Öcalan extended the ceasefire without a time limit. Kurdish politicians urged Ankara to respond."
   type: event
   chainAfter: [DK-056]
   unshaded:
@@ -71,6 +73,7 @@
   campaign: C4
   title: "President Özal Dies (Apr 1993)"
   date: "1993-04-17"
+  flavor: "President Turgut Özal died of a heart attack in April 1993. With him went the strongest advocate in Ankara of a political approach to the Kurdish question."
   type: event
   chainAfter: [DK-056]
   unshaded:
@@ -97,6 +100,7 @@
   campaign: C4
   title: "Bingöl Road Killings (May 1993)"
   date: "1993-05-24"
+  flavor: "On 24 May 1993 PKK fighters stopped a bus on the Bingöl-Elazığ road and killed 33 unarmed conscripts. The killings ended the ceasefire."
   type: event
   chainAfter: [DK-056]
   unshaded:
@@ -124,6 +128,7 @@
   campaign: C4
   title: "Constitutional Court Dissolves HEP (Jul 1993)"
   date: "1993-07-14"
+  flavor: "In July 1993 the Constitutional Court closed HEP for separatism. Its deputies had already formed a successor, DEP."
   type: event
   unshaded:
     text: "If a Closure Case marker is on the track, resolve Legal Politics line 1 now (ban)."
@@ -151,6 +156,7 @@
   campaign: C4
   title: "PKK Attacks on Turkish Offices in Europe (Jun 1993)"
   date: "1993-06-24"
+  flavor: "On 24 June 1993 PKK supporters attacked Turkish diplomatic and business offices in dozens of European cities. The attacks hardened European governments against the PKK."
   type: event
   unshaded:
     text: "Europe -2. Legitimacy +1."
@@ -174,6 +180,7 @@
   campaign: C4
   title: "Deputy Shot Dead in Batman (Sep 1993)"
   date: "1993-09-04"
+  flavor: "In September 1993 DEP deputy Mehmet Sincar was shot dead in Batman while investigating killings there. Suspects named by police were later acquitted."
   type: event
   unshaded:
     text: "Place a Disputed Harm marker in Batman City. A prosecution opens: Legitimacy +1."
@@ -198,6 +205,7 @@
   campaign: C4
   title: "Destruction in Lice (Oct 1993)"
   date: "1993-10-22"
+  flavor: "In October 1993 the regional gendarmerie commander was shot in Lice. In the following days much of the town burned and many residents fled to Diyarbakır."
   type: event
   unshaded:
     text: "Block only: place a State Harm marker in Diyarbakır hinterland and 1 Reception marker in Diyarbakır City. No other effect."
@@ -224,6 +232,7 @@
   campaign: C4
   title: "Germany Bans PKK and ERNK (Nov 1993)"
   date: "1993-11-22"
+  flavor: "In November 1993 Germany banned the PKK and its front ERNK after attacks on Turkish targets. Germany held Europe's largest Kurdish community."
   type: event
   chainAfter: [DK-061]
   unshaded:
@@ -250,6 +259,7 @@
   campaign: C4
   title: "DEP Founded (May 1993)"
   date: "1993-05-07"
+  flavor: "Expecting HEP's closure, its deputies founded the Democracy Party (DEP) in May 1993. The party carried on in parliament until its own ban."
   type: event
   unshaded:
     text: "The State may place the Closure Case marker if none is on the track."
@@ -284,6 +294,7 @@
   campaign: C4
   title: "Parliament Lifts DEP Immunity (Mar 1994)"
   date: "1994-03-02"
+  flavor: "In March 1994 parliament lifted the immunity of DEP deputies. Police arrested Leyla Zana and others outside the building; they were later sentenced to 15 years."
   type: event
   unshaded:
     text: "Remove 2 Offices. Legitimacy -1."
@@ -313,6 +324,7 @@
   campaign: C4
   title: "HADEP Founded (May 1994)"
   date: "1994-05-11"
+  flavor: "In May 1994 activists founded the People's Democracy Party (HADEP) as DEP faced closure. HADEP became the main pro-Kurdish party for the rest of the decade."
   type: event
   unshaded:
     text: "Legal Space to Prosecuted if it is Open."
@@ -338,6 +350,7 @@
   campaign: C4
   title: "Constitutional Court Dissolves DEP (Jun 1994)"
   date: "1994-06-16"
+  flavor: "In June 1994 the Constitutional Court dissolved DEP. Six deputies went to Europe, where some later joined the Kurdistan Parliament in Exile."
   type: event
   chainAfter: [DK-066]
   unshaded:
@@ -370,6 +383,7 @@
   campaign: C4
   title: "HRW Forced-Displacement Report (Oct 1994)"
   date: "1994-10"
+  flavor: "In October 1994 Helsinki Watch documented the forced evacuation and burning of Kurdish villages by security forces. Ankara denied a policy of displacement."
   type: event
   unshaded:
     text: "Official denial: if fewer than 2 Displacement markers are on the map, Legitimacy +1; otherwise Legitimacy -1."
@@ -392,6 +406,7 @@
   campaign: C4
   title: "KDP-PUK Civil War (May 1994)"
   date: "1994-05"
+  flavor: "In May 1994 the two main Iraqi Kurdish parties went to war with each other. The KDP turned to Ankara, and the PKK moved into the gaps."
   type: event
   unshaded:
     text: "KDP seeks Turkish help: KDP posture one step toward Aligned with Turkey."
@@ -427,6 +442,7 @@
   campaign: C4
   title: "Operation Steel (Mar-May 1995)"
   date: "1995-03-20"
+  flavor: "In March 1995 some 35,000 Turkish troops crossed into northern Iraq in Operation Steel. Many PKK fighters slipped away before the six-week operation ended."
   type: event
   unshaded:
     text: "The State conducts a free Sweep and a free Assault in the KDP Zone through Cross-Border, moving up to 10 Troops from Hakkari or Şırnak (access and Disputed Harm rules apply)."
@@ -454,6 +470,7 @@
   campaign: C4
   title: "EU-Turkey Customs Union (Mar 1995)"
   date: "1995-03-06"
+  flavor: "Turkey and the EU agreed a customs union in March 1995. The European Parliament made its assent depend on human rights reforms, and Turkey amended Article 8."
   type: momentum
   unshaded:
     text: "Legitimacy +2. State Resources +3."
@@ -477,6 +494,7 @@
   campaign: C4
   title: "Second Unilateral Ceasefire (Dec 1995)"
   date: "1995-12-15"
+  flavor: "In December 1995, before Turkish elections, the PKK declared a second unilateral ceasefire. The army continued operations."
   type: event
   unshaded:
     text: "Ceasefire not recognized: the State conducts a free Sweep in one Mountain space. State Resources +2."
@@ -500,6 +518,7 @@
   campaign: C4
   title: "US Lending Conditions (1994)"
   date: "1994"
+  flavor: "In 1994 the US Congress withheld part of Turkey's aid over human rights and Cyprus, and asked how US weapons were used in the southeast. Ankara rejected conditions."
   type: momentum
   unshaded:
     text: "Aid flows: State Resources +4."
@@ -522,6 +541,7 @@
   campaign: C4
   title: "Raid on Two Guard Villages (Jan 1994)"
   date: "1994-01-22"
+  flavor: "On 22 January 1994 PKK fighters raided two village-guard villages in Mardin, killing guards, women and children. Such raids were meant to stop villages joining the guards."
   type: event
   unshaded:
     text: "Place a PKK Harm marker in one space with a Village Guard (State choice). Europe -1. Place 1 Village Guard there."
@@ -555,6 +575,7 @@
 - id: DK-077
   campaign: C4
   title: Propaganda
+  flavor: "1993-1995: the ceasefire collapses, villages are emptied and the war reaches its height."
   type: propaganda
   deckEligible: false
   unshaded:
@@ -568,6 +589,7 @@
   campaign: C4
   title: "Tehran Pledges to Curb the PKK (Nov 1993 and Jun 1994)"
   date: "1993-11"
+  flavor: "In November 1993 and June 1994 Iran pledged to suppress all PKK activity on its soil, but little changed."
   type: event
   unshaded:
     text: "Iran posture one step toward Hostile. Remove 1 Guerrilla from Iran."
