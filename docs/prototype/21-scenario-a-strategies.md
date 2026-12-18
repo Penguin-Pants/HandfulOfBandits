@@ -21,7 +21,7 @@ These strategies are hypotheses about scoring routes. They are not proven strong
 
 ## Candidate generation and pruning
 
-Generator version `cand-8` (revisions: `cand-2` to `cand-5` fix PR #40 and #41 review findings, `cand-8` follows the Rally option merge; see "Generator revisions and known gaps" below). Every emitted command passed engine validation. Each family has its own cap of 14 retained candidates, so one family cannot crowd out another. Single-location plans are split by option (for example `train/base`, `rally/place`), by multi-location plans (`/multi`), by Europe Rally and by political sub-action (`/civicAction`, `/agitate`).
+Generator version `cand-9` (revisions: `cand-2` to `cand-5` fix PR #40 and #41 review findings, `cand-8` follows the Rally option merge, `cand-9` opens Iran; see "Generator revisions and known gaps" below). Every emitted command passed engine validation. Each family has its own cap of 14 retained candidates, so one family cannot crowd out another. Single-location plans are split by option (for example `train/base`, `rally/place`), by multi-location plans (`/multi`), by Europe Rally and by political sub-action (`/civicAction`, `/agitate`).
 
 | Decision | Generated plans | Pruning |
 |---|---|---|
@@ -52,6 +52,7 @@ A wider generator (all bounds x4) is compared with the bounded one on three open
 | `cand-4` | Spending: one exact search replaces the greedy fallback and the redress add-on; fixes the four gaps below | PR #40 review, rounds 3 and 4 |
 | `cand-5` | Spending: up to three tied Civic Action allocations with different exposed shifts kept per search state | PR #41 review |
 | `cand-8` | Rally options are `place`, `base` and `flip`. One `place` atom per space, at the limit. No `place` at 1 in a Base space | DEC-96, decision D1 of `48-rally-place-merge-build-plan.md` |
+| `cand-9` | Iran is a host box for Rally, March, Redeploy and ARGK placement. No Rally Base, Extort or Host Pressure in Iran. March and Redeploy groups are cut to the 4-Guerrilla limit | DEC-105, doc 56 IR-60 |
 
 Gaps in `cand-3`, found in review rounds 3 and 4 and fixed in `cand-4` (each has a regression test in `sim/test/candidates.test.ts`):
 

@@ -4,12 +4,14 @@
 // validation; legality is never copied here. Pruning is bounded and documented per family below;
 // each action family keeps its own cap so one family cannot consume the whole budget.
 import { canonicalHash, canonicalJson } from "../engine/core/canonical.ts";
+import { stackingRoom } from "../engine/core/effects/common.ts";
 import { param } from "../engine/core/params.ts";
 import { neighbors } from "../engine/core/terms.ts";
 import type { AnyCommand, FactionId, GameState, JsonObject, JsonValue, Question, Ruleset } from "../engine/core/types.ts";
 import type { Engine } from "../engine/index.ts";
 import { controlOf, count, isTerrain, markers, resources, terrainRate } from "../engine/coin/ops/common.ts";
 import { postureOf } from "../engine/coin/ops/common-pkk.ts";
+import { IRAN_BOX } from "../engine/coin/ops/ids.ts";
 import { rallyAgitationPosition } from "../engine/coin/ops/choose-operation.ts";
 import { canAgitate } from "../engine/coin/ops/pkk/agitation.ts";
 import { crossBorderOrigins } from "../engine/coin/ops/sa/cross-border.ts";
@@ -20,7 +22,7 @@ import { closureViolations } from "../engine/coin/propaganda/legal-politics.ts";
 import { emergencyMoves } from "../engine/coin/propaganda/legitimacy.ts";
 import { activeFaction, BOX, legalBoxes } from "../engine/coin/sequence/ct.ts";
 
-export const GENERATOR_VERSION = "cand-8";
+export const GENERATOR_VERSION = "cand-9";
 
 export type DecisionKind = "card" | "pivotal" | "resume" | "upkeep" | "legitimacy" | "legalPoliticsState" | "legalPoliticsPkk" | "civicAction" | "agitation" | "redeployState" | "redeployPkk";
 
@@ -62,7 +64,9 @@ export const DEFAULT_OPTIONS: GeneratorOptions = { familyCap: 14, broad: false }
 const AUTO_PHASES = new Set(["victory", "resources", "reset"]);
 const ARGK = "DK-015";
 const ZONES = ["kdp-zone", "puk-zone"];
-const HOSTS = ["syria-bekaa", "kdp-zone", "puk-zone"];
+// Doc 56 IR-60: Iran takes Rally, March, Redeploy and Base plans. DEC-105: never Extort, Host Pressure or Diplomacy.
+const HOSTS = ["syria-bekaa", "kdp-zone", "puk-zone", IRAN_BOX];
+const PRESSURE_HOSTS = HOSTS.filter((h) => h !== IRAN_BOX);
 
 /** The decision owner for the current state (rules 2.0, 5.3, 6.0). */
 export function decisionPoint(engine: Engine, r: Ruleset, s: GameState): DecisionPoint {
@@ -259,7 +263,7 @@ function rallyPlans(r: Ruleset, s: GameState, limited: boolean, wide: number): P
     const space = r.spaces.find((x) => x.id === l);
     if (space === undefined) return false;
     if (l === "europe") return true;
-    if (space.kind === "external") { const p = postureOf(s, l); return p === "host" || p === "tolerant"; }
+    if (space.kind === "external") { const p = postureOf(s, l); return (p === "host" || p === "tolerant") && stackingRoom(r, s, l, "guerrilla") > 0; } // DEC-105: Iran holds at most 4 Guerrillas
     return markers(s, l, "displacement") === 0 && !(isTerrain(r, l, "city") && level(s, l) > 0 && !space.tags.includes("rallyAtSupport"));
   };
   const atoms = (l: string): JsonObject[] => {
@@ -270,7 +274,7 @@ function rallyPlans(r: Ruleset, s: GameState, limited: boolean, wide: number): P
     // One place atom per space (D1 of plan 48): place resolves to the limit, so place at 1 is not listed.
     const place = { option: "place", ...(base && academy > 0 ? { extra: academy } : {}) };
     if (base) out.push(place);
-    if (count(s, l, "guerrilla") >= 2 && l !== "western-cities") out.push({ option: "base" });
+    if (count(s, l, "guerrilla") >= 2 && l !== "western-cities" && l !== IRAN_BOX) out.push({ option: "base" }); // IR-11: no Rally Base in Iran
     if (!base) out.push(place);
     if (count(s, l, "guerrilla", "active") > 0) out.push({ option: "flip" });
     return out;
@@ -312,8 +316,13 @@ function marchPlans(r: Ruleset, s: GameState, limited: boolean, wide: number): P
     const under = from.filter((f) => count(s, f, "guerrilla", "underground") > 0).map((f) => ({ from: f, count: count(s, f, "guerrilla", "underground"), face: "underground" }));
     const small = from.map((f) => ({ from: f, count: Math.min(2, count(s, f, "guerrilla")) }));
     const keep = from.filter((f) => count(s, f, "guerrilla") > 1).map((f) => ({ from: f, count: count(s, f, "guerrilla") - 1 }));
+    // DEC-105: trim the groups to the Guerrilla room in the destination (Iran holds at most 4).
+    const fit = (moves: readonly JsonObject[]): JsonObject[] => {
+      let room = stackingRoom(r, s, d, "guerrilla");
+      return moves.flatMap((m) => { const n = Math.min(Number(m["count"]), room); room -= n; return n > 0 ? [{ ...m, count: n }] : []; });
+    };
     const seen = new Set<string>();
-    return [all, under, small, keep].filter((m) => {
+    return [all, under, small, keep].map(fit).filter((m) => {
       const key = canonicalJson(m);
       if (m.length === 0 || seen.has(key)) return false;
       seen.add(key);
@@ -402,7 +411,7 @@ function saVariants(r: Ruleset, s: GameState, sa: string, base: Plan): Plan[] {
     }
     case "pkk.extort": {
       const ok = (l: string): boolean => count(s, l, "guerrilla", "underground") > 0 && (r.spaces.find((x) => x.id === l)?.kind === "domestic" ? pop(r, l) > 0 && markers(s, l, "displacement") === 0 : ["host", "tolerant"].includes(postureOf(s, l) ?? ""));
-      const locs = [...domestic(r), ...HOSTS].filter(ok);
+      const locs = [...domestic(r), ...PRESSURE_HOSTS].filter(ok);
       // Extort needs no Control (06 s5.2), so it can share a space with the Op. Also offer the set
       // outside the Op spaces: a lone Underground Guerrilla cannot serve both Coerce and Extort.
       // Before the Op, that set can also pay for it (DEC-16).
@@ -428,7 +437,7 @@ function saVariants(r: Ruleset, s: GameState, sa: string, base: Plan): Plan[] {
       return locs.flatMap((l) => (["before", "after"] as const).map((timing) => withSa(sa, [l], {}, timing)));
     }
     case "pkk.host-pressure":
-      return HOSTS.filter((h) => count(s, h, "guerrilla") + count(s, h, "pkkBase") > 0).flatMap((h) => [withSa(sa, [h], {}, "before"), withSa(sa, [h], {}, "after")]);
+      return PRESSURE_HOSTS.filter((h) => count(s, h, "guerrilla") + count(s, h, "pkkBase") > 0).flatMap((h) => [withSa(sa, [h], {}, "before"), withSa(sa, [h], {}, "after")]);
     default:
       return [];
   }
@@ -622,7 +631,15 @@ function pkkRedeployChoices(r: Ruleset, s: GameState): JsonValue[] {
   const bases = [...domestic(r), ...HOSTS].filter((l) => count(s, l, "pkkBase") > 0);
   const moves = (only: (from: string) => boolean): JsonObject[] => {
     const used = new Set<string>();
-    return bases.flatMap((b) => neighbors(r, b).filter((f) => !used.has(f) && count(s, f, "pkkBase") === 0 && count(s, f, "guerrilla") > 0 && only(f)).map((f) => { used.add(f); return { from: f, to: b, count: count(s, f, "guerrilla") }; }));
+    // DEC-105: Iran holds at most 4 Guerrillas, so the routes into it share its room.
+    const room = new Map(bases.map((b) => [b, stackingRoom(r, s, b, "guerrilla")]));
+    return bases.flatMap((b) => neighbors(r, b).filter((f) => !used.has(f) && count(s, f, "pkkBase") === 0 && count(s, f, "guerrilla") > 0 && only(f)).flatMap((f) => {
+      const n = Math.min(count(s, f, "guerrilla"), room.get(b) ?? 0);
+      if (n < 1) return [];
+      used.add(f);
+      room.set(b, (room.get(b) ?? 0) - n);
+      return [{ from: f, to: b, count: n }];
+    }));
   };
   const external = (f: string): boolean => r.spaces.find((x) => x.id === f)?.kind === "external";
   // Decision 22 (m-24): Guerrillas in a space with no land links go to any domestic Base, here the first one.

@@ -286,6 +286,11 @@ describe("P-FLOW@2 March rows (doc 49 s6.4)", () => {
     expect(moves(sheetFor(s).march(BOX.opOnly, false), "hakkari")).toEqual([{ from: "kdp-zone", count: 1, face: "underground" }]);
   });
 
+  it("row 3 reads Iran as a camp (doc 56 IR-61)", () => {
+    const s = setPieces(setPieces(base(), "iran", "guerrilla", 4), "hakkari", "police", 2); // row 2 takes 3 first
+    expect(moves(sheetFor(s).march(BOX.opOnly, false), "hakkari")).toEqual([{ from: "iran", count: 1, face: "underground" }]);
+  });
+
   it("row 4: break State Control in a Pop 2+ space at Support", () => {
     const s = setLevel(setPieces(setPieces(base(), "mardin", "police", 2), "sanliurfa", "guerrilla", 2, "active"), "mardin", 1);
     expect(moves(sheetFor(s).march(BOX.opOnly, false), "mardin")).toEqual([{ from: "sanliurfa", count: 2, face: "active" }]);
@@ -352,6 +357,12 @@ describe("P-FLOW@2 Special Activities (doc 49 s6.5)", () => {
     s = setPieces(setPieces(setPieces(s, "sanliurfa", "guerrilla", 1), "adiyaman", "troops", 1), "batman-rural", "guerrilla", 1);
     const sheet = sheetFor(s);
     expect(sheet.extort(sheet.s)?.locations).toEqual(["kdp-zone", "mardin"]); // Şanlıurfa has a Troop next door; Batman hinterland is past Resources 5
+  });
+
+  it("Extort never takes Iran as a camp (DEC-105, doc 56 IR-61)", () => {
+    const s = setPieces(setPieces(setTrack(base("C2", 3), "posture.iran", "tolerant"), "iran", "guerrilla", 3), "kdp-zone", "guerrilla", 2);
+    const sheet = sheetFor(s);
+    expect(sheet.extort(sheet.s)?.locations).toEqual(["kdp-zone"]);
   });
 
   it("Extort goes first and pays for the Operation when no Op + SA plan is affordable (DEC-16, doc 49 s13)", () => {

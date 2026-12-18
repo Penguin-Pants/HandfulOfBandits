@@ -10,6 +10,7 @@ import { createEngine } from "../engine/index.ts";
 import { loadPackage, withSessionOptions } from "../package/load.ts";
 import { gameSteps, readArchive } from "./experiment-artifacts.ts";
 import { derive } from "../engine/coin/derive.ts";
+import { HOST_OF, IRAN_BOX } from "../engine/coin/ops/ids.ts";
 import { param } from "../engine/core/params.ts";
 import type { GameJob } from "./game-runner.ts";
 
@@ -64,10 +65,14 @@ const F = {
   structural: "src/engine/coin/structural.test.ts",
   c4: "src/engine/coin/c4-cards.test.ts",
   decisions: "test/decisions.test.ts",
+  iran: "test/iran-cards.test.ts",
 };
 const track = (x: Seen, id: string, after: string, pred: (d: JsonObject) => boolean = () => true): boolean => effect(x, "setTrack", (d) => d["track"] === id && d["after"] === after && pred(d));
 const legalChoice = (c: AnyCommand): JsonObject => (c.type === "PropagandaChoice" && c["phase"] === "legalPolitics" ? ((c["choice"] ?? {}) as JsonObject) : {});
 const pivotal = (card: string): Probe => (x) => x.command.type === "PlayPivotal" && x.command["card"] === card;
+const eventSide = (card: string, side: string): Probe => (x) => x.command.type === "ChooseEvent" && x.command["side"] === side && x.before.deck.currentCard === card;
+/** Doc 56 IR-62: the six Iran cards (DEC-104). */
+const IRAN_CARDS = ["DK-110", "DK-111", "DK-112", "DK-113", "DK-115", "DK-116"] as const;
 
 /** R8 mechanics with probes over replayed log entries and commands. */
 export const MECHANICS: readonly (Mechanic & { readonly probe: Probe })[] = [
@@ -95,19 +100,24 @@ export const MECHANICS: readonly (Mechanic & { readonly probe: Probe })[] = [
   { id: "C-marker-removal", area: "Civilian effects", label: "Harm or Coercion marker removed (Redress, Reset)", fixtures: [F.redeploy, F.qual], notApplicable: null, probe: (x) => effect(x, "removeMarker", (d) => ["stateHarm", "pkkHarm", "coercion"].includes(str(d["marker"]))) },
   { id: "C-reception", area: "Civilian effects", label: "Reception marker placed", fixtures: [F.prop], notApplicable: null, probe: (x) => effect(x, "placeMarker", (d) => d["marker"] === "reception") },
   { id: "C-displacement", area: "Civilian effects", label: "Displacement marker placed", fixtures: [F.prop], notApplicable: null, probe: (x) => effect(x, "placeMarker", (d) => d["marker"] === "displacement") },
-  ...(["syria", "kdp", "puk"] as const).flatMap((host) => (["host", "tolerant", "restricted", "hostile", "aligned"] as const).map((posture) => ({
+  // Doc 56 IR-62: the Iran track has Tolerant, Restricted and Hostile only (DEC-103).
+  ...(["syria", "kdp", "puk", "iran"] as const).flatMap((host) => (host === "iran" ? (["tolerant", "restricted", "hostile"] as const) : (["host", "tolerant", "restricted", "hostile", "aligned"] as const)).map((posture) => ({
     id: `H-${host}-${posture}`, area: "Sanctuary" as const, label: `${host} posture reaches ${posture}`, fixtures: [F.host, F.events],
     notApplicable: host === "syria" && posture === "aligned" ? "Syria has no Aligned step (rules 8.1)" : null,
-    probe: (x: Seen) => ((host === "kdp" && posture === "host") || (host === "syria" && posture === "host") || (host === "puk" && posture === "tolerant")) ? true : effect(x, "stepOrdinal", (d) => d["track"] === `posture.${host}` && d["after"] === posture) || effect(x, "setTrack", (d) => d["track"] === `posture.${host}` && d["after"] === posture),
+    probe: (x: Seen) => ((host === "kdp" && posture === "host") || (host === "syria" && posture === "host") || (host === "puk" && posture === "tolerant") || (host === "iran" && posture === "restricted")) ? true : effect(x, "stepOrdinal", (d) => d["track"] === `posture.${host}` && d["after"] === posture) || effect(x, "setTrack", (d) => d["track"] === `posture.${host}` && d["after"] === posture),
   }))),
   { id: "H-host-pressure", area: "Sanctuary", label: "Host Pressure", fixtures: [F.host], notApplicable: null, probe: (x) => sa(x.command) === "pkk.host-pressure" },
   { id: "H-diplomacy", area: "Sanctuary", label: "Diplomacy", fixtures: [F.host], notApplicable: null, probe: (x) => sa(x.command) === "state.diplomacy" },
   { id: "H-cross-border", area: "Sanctuary", label: "Cross-Border Sweep or Assault", fixtures: [F.host], notApplicable: null, probe: (x) => sa(x.command) === "state.cross-border" },
   { id: "H-hot-pursuit", area: "Sanctuary", label: "Early KDP hot pursuit (KDP Host or Tolerant)", fixtures: [F.host], notApplicable: null, probe: (x) => sa(x.command) === "state.cross-border" && JSON.stringify(plan(x.command)["sa"]).includes("kdp-zone") && ["host", "tolerant"].includes(str(x.before.tracks["posture.kdp"])) },
   { id: "H-interrupted", area: "Sanctuary", label: "Operation resumed after Host Pressure (interrupted continuation)", fixtures: [F.host, F.qual], notApplicable: null, probe: (x) => x.entries.some((e) => e.kind === "DecisionOpened" && str(e.data["decisionId"]).startsWith("operation-")) },
-  { id: "H-restricted-entry", area: "Sanctuary", label: "March into a Restricted box (+1, activates)", fixtures: [F.host, F.pkk], notApplicable: null, probe: (x) => x.command.type === "ChooseOperation" && plan(x.command)["op"] === "pkk.march" && effect(x, "movePieces", (d) => { const host = { "syria-bekaa": "posture.syria", "kdp-zone": "posture.kdp", "puk-zone": "posture.puk" }[str(d["to"])]; return host !== undefined && x.before.tracks[host] === "restricted"; }) },
+  { id: "H-restricted-entry", area: "Sanctuary", label: "March into a Restricted box (+1, activates)", fixtures: [F.host, F.pkk], notApplicable: null, probe: (x) => x.command.type === "ChooseOperation" && plan(x.command)["op"] === "pkk.march" && effect(x, "movePieces", (d) => { const host = HOST_OF[str(d["to"])]; return host !== undefined && x.before.tracks[host] === "restricted"; }) },
   { id: "H-leadership-abroad", area: "Sanctuary", label: "Leadership flips Abroad", fixtures: [F.host], notApplicable: null, probe: (x) => effect(x, "flipMarker", (d) => d["marker"] === "leadership") },
-  { id: "S-always", area: "Sequence/cards", label: "Mandatory Always line on reveal (DK-003, DK-005, DK-019, DK-020)", fixtures: [F.events, F.cards], notApplicable: null, probe: (x) => x.entries.some((e) => e.kind === "CardRevealed" && ["DK-003", "DK-005", "DK-019", "DK-020"].includes(str(e.data["card"]))) },
+  // Doc 56 IR-62: Iran probes.
+  { id: "H-iran-march", area: "Sanctuary", label: "March into Iran", fixtures: [F.pkk], notApplicable: null, probe: (x) => x.command.type === "ChooseOperation" && plan(x.command)["op"] === "pkk.march" && effect(x, "movePieces", (d) => d["to"] === IRAN_BOX) },
+  { id: "H-iran-rally", area: "Sanctuary", label: "Rally in Iran", fixtures: [F.pkk], notApplicable: null, probe: (x) => ops("pkk.rally")(x) && Array.isArray(plan(x.command)["locations"]) && (plan(x.command)["locations"] as unknown[]).includes(IRAN_BOX) },
+  ...IRAN_CARDS.flatMap((card) => (["unshaded", "shaded"] as const).map((side) => ({ id: `S-iran-${card}-${side}`, area: "Sequence/cards" as const, label: `${card} ${side} played`, fixtures: [F.iran], notApplicable: null, probe: eventSide(card, side) }))),
+  { id: "S-always", area: "Sequence/cards", label: "Mandatory Always line on reveal (DK-003, DK-005, DK-019, DK-020, DK-111)", fixtures: [F.events, F.cards], notApplicable: null, probe: (x) => x.entries.some((e) => e.kind === "CardRevealed" && ["DK-003", "DK-005", "DK-019", "DK-020", "DK-111"].includes(str(e.data["card"]))) },
   { id: "S-event-unshaded", area: "Sequence/cards", label: "Unshaded Event executed", fixtures: [F.events], notApplicable: null, probe: (x) => x.command.type === "ChooseEvent" && x.command["side"] === "unshaded" },
   { id: "S-event-shaded", area: "Sequence/cards", label: "Shaded Event executed", fixtures: [F.events], notApplicable: null, probe: (x) => x.command.type === "ChooseEvent" && x.command["side"] === "shaded" },
   { id: "S-argk-play", area: "Sequence/cards", label: "ARGK played", fixtures: [F.pivotal], notApplicable: null, probe: pivotal("DK-015") },

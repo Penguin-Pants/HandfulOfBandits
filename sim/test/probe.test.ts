@@ -86,6 +86,11 @@ describe("PKK probe", () => {
     expect(scores).toEqual([88, 88, 85, 85, 0, 0]);
   });
 
+  it("Marches into Iran while Iran is Restricted (doc 56 IR-61)", () => {
+    const march = (posture: string): number => probeScore({ id: "m", family: "op:pkk.march", command: op("pkk", "limitedOp", { op: "pkk.march", locations: ["iran"] }) }, observe(setTrack(rich(turnOf("pkk")), "posture.iran", posture), "pkk"));
+    expect([march("restricted"), march("tolerant")]).toEqual([85, 0]);
+  });
+
   it("is random among candidates when none is a probe target", () => {
     const candidates = cards(turnOf("pkk"), "pkk").filter((c) => probeScore(c, observe(turnOf("pkk"), "pkk")) === 0);
     const picks = new Set([1, 2, 3, 4, 5, 6, 7, 8].map((seed) => probePlayer("pkk").decide({ decisionId: "d", kind: "card", faction: "pkk", observation: observe(turnOf("pkk"), "pkk"), candidates }, { engine, ruleset, rng: new SearchRng(seed), budget: new TransitionBudget(engine, 0) }).candidateId));

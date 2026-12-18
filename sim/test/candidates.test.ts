@@ -488,6 +488,29 @@ describe("Iran candidates (doc 56 IR-60)", () => {
     expect(saTargets(set, "pkk.host-pressure")).not.toContain("iran");
   });
 
+  it("cuts March into Iran to its room of 4 Guerrillas and offers Rally in Iran with no Base (IR-11, IR-16)", () => {
+    const s = withCard(setPieces(setPieces(setTrack(rich(turnOf("pkk")), "posture.iran", "tolerant"), "iran", "guerrilla", 3), "hakkari", "guerrilla", 3), "DK-014");
+    const set = gen(s, "card", "pkk", true);
+    allLegal(s, set);
+    type Moves = { moves?: { count: number }[]; option?: string };
+    const into = set.candidates.flatMap((c) => { const p = (c.command["plan"] ?? {}) as Plan & { perLocation?: Record<string, Moves> }; return p.op === "pkk.march" && p.perLocation?.["iran"] !== undefined ? [p.perLocation["iran"]] : []; });
+    expect(into.length).toBeGreaterThan(0);
+    for (const m of into) expect((m.moves ?? []).reduce((n, x) => n + x.count, 0)).toBe(1);
+    const rallies = set.candidates.flatMap((c) => { const p = (c.command["plan"] ?? {}) as Plan & { perLocation?: Record<string, Moves> }; return p.op === "pkk.rally" && p.perLocation?.["iran"] !== undefined ? [p.perLocation["iran"]] : []; });
+    expect(rallies.length).toBeGreaterThan(0);
+    expect(rallies.map((r) => r.option)).not.toContain("base");
+  });
+
+  it("cuts Redeploy routes into an Iran Base to its room (IR-16)", () => {
+    let s = setPieces(setPieces(setTrack(turnOf("state"), "posture.iran", "tolerant"), "iran", "pkkBase", 1), "iran", "guerrilla", 3);
+    s = propaganda(setPieces(setPieces(s, "agri-igdir", "guerrilla", 3), "van-rural", "guerrilla", 2), "redeploy");
+    const part = (gen(s, "redeployState", "state").candidates[0]?.command["choice"] ?? {}) as Record<string, unknown>;
+    const pkk = generateCandidates(engine, ruleset, s, "redeployPkk", "pkk", { familyCap: 14, broad: false, stateRedeploy: { troops: part["troops"] as never, police: part["police"] as never } });
+    allLegal(s, pkk);
+    const into = pkk.candidates.map((c) => [...JSON.stringify(c.command).matchAll(/"to":"iran","count":(\d+)/g)].reduce((n, m) => n + Number(m[1]), 0));
+    expect(Math.max(...into)).toBe(1);
+  });
+
   it("never offers Diplomacy on Iran", () => {
     const s = withCard(rich(turnOf("state")), "DK-014");
     const set = gen(s, "card", "state", true);

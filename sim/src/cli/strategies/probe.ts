@@ -5,6 +5,7 @@
 // shaded), the Europe Ban (DK-064) and Coercive Diplomacy (DK-098). Each decision takes the
 // candidate with the highest probe score; ties and unscored decisions are random among the
 // candidates. Probes are role "baseline": they never enter headline results (19 s4).
+import { HOST_OF } from "../../engine/coin/ops/ids.ts";
 import { asObject } from "../../engine/coin/ops/plan.ts";
 import type { FactionId, JsonObject } from "../../engine/core/types.ts";
 import { GENERATOR_VERSION, type Candidate } from "../candidates.ts";
@@ -14,7 +15,6 @@ import type { ObservationPlayer } from "../players.ts";
 // Card slots of the Op + SA rotation: 0 Village Clearance, 1 Cross-Border, 2 and 3 Diplomacy.
 const SA_SLOTS = 4;
 const POSTURES = ["host", "tolerant", "restricted", "hostile", "aligned"];
-const BOXES: Readonly<Record<string, string>> = { "syria-bekaa": "posture.syria", "kdp-zone": "posture.kdp", "puk-zone": "posture.puk" };
 
 const plan = (c: Candidate): JsonObject => asObject(c.command["plan"]) ?? {};
 const saPart = (c: Candidate): JsonObject => asObject(plan(c)["sa"]) ?? {};
@@ -49,7 +49,7 @@ export function probeScore(c: Candidate, o: Observation): number {
       const target = locations(saPart(c))[0] ?? "";
       const late = ["C3", "C4", "C5"].includes(o.turn.campaign ?? "") && ["host", "tolerant"].includes(String(o.tracks["posture.syria"]));
       const step = (track: string): number => POSTURES.indexOf(String(o.tracks[track]));
-      const base = target === "syria-bekaa" ? (late ? 49 : 36) : target === "europe" ? 30 : 40 + step(BOXES[target] ?? "") * 2 + (target === focusHost(o) ? 9 : 0);
+      const base = target === "syria-bekaa" ? (late ? 49 : 36) : target === "europe" ? 30 : 40 + step(HOST_OF[target] ?? "") * 2 + (target === focusHost(o) ? 9 : 0);
       return base + favored(2);
     }
     // Legal Politics: no State filing, so the Prosecutor files at the Office limit (rules 8.5 line 6).
@@ -58,12 +58,12 @@ export function probeScore(c: Candidate, o: Observation): number {
   }
   if (event(c, o, "DK-006", "shaded")) return 100;
   if (sa === "pkk.strike-collaborators" && saPart(c)["timing"] === "after") return 90;
-  const restricted = (l: string): boolean => BOXES[l] !== undefined && o.tracks[BOXES[l] ?? ""] === "restricted";
+  const restricted = (l: string): boolean => HOST_OF[l] !== undefined && o.tracks[HOST_OF[l] ?? ""] === "restricted";
   const march = plan(c)["op"] === "pkk.march" ? locations(plan(c)).filter(restricted) : [];
   // Host Pressure before the Operation in the same box, one step before it closes (Rally at
   // Tolerant, March at Restricted): a backfire closes the box and interrupts the Operation (DEC-54,
   // DEC-56). Elsewhere Host Pressure would undo the State probe's posture shifts.
-  const closing = plan(c)["op"] === "pkk.rally" ? locations(plan(c)).filter((l) => BOXES[l] !== undefined && o.tracks[BOXES[l] ?? ""] === "tolerant") : march;
+  const closing = plan(c)["op"] === "pkk.rally" ? locations(plan(c)).filter((l) => HOST_OF[l] !== undefined && o.tracks[HOST_OF[l] ?? ""] === "tolerant") : march;
   if (sa === "pkk.host-pressure" && saPart(c)["timing"] === "before" && locations(saPart(c)).some((l) => closing.includes(l))) return 88;
   if (march.length > 0) return 85;
   return 0;
