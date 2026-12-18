@@ -1,7 +1,8 @@
 // Host posture helpers for PKK actions in external boxes (research 07 s5.1, 06 s4).
+import { stackingRoom } from "../../core/effects/common.ts";
 import type { GameState, Ruleset } from "../../core/types.ts";
 import { count, space } from "./common.ts";
-import { FACTION, FLAG_VACUUM, HOST_OF, OPTION, PIECE, POSTURE, SYRIA_BOX } from "./ids.ts";
+import { FACTION, FLAG_VACUUM, HOST_OF, IRAN_BOX, OPTION, PIECE, POSTURE, SYRIA_BOX } from "./ids.ts";
 
 /** Host posture of an external box, or null for a box with no host. */
 export function postureOf(state: GameState, box: string): string | null {
@@ -15,10 +16,17 @@ export function rallyGuerrillasOpen(state: GameState, box: string): boolean {
   return p === POSTURE.host || p === POSTURE.tolerant;
 }
 
-/** Rally may place a Base in the box: Host, or Tolerant in KDP and PUK after Northern Iraq Vacuum. */
+/** Rally may place a Base in the box: Host, or Tolerant in KDP and PUK after Northern Iraq Vacuum. Never in Iran (doc 56 IR-11, DEC-105). */
 export function rallyBaseOpen(state: GameState, box: string): boolean {
+  if (box === IRAN_BOX) return false;
   const p = postureOf(state, box);
   return p === POSTURE.host || (p === POSTURE.tolerant && box !== SYRIA_BOX && state.flags[FLAG_VACUUM] === true);
+}
+
+/** The stacking message for Guerrillas (doc 56 IR-16; DEC-105), for example "Iran holds at most 4 Guerrillas." */
+export function guerrillaLimitMessage(ruleset: Ruleset, state: GameState, at: string): string {
+  const limit = count(state, at, PIECE.guerrilla) + stackingRoom(ruleset, state, at, PIECE.guerrilla);
+  return `${at === IRAN_BOX ? "Iran" : at} holds at most ${String(limit)} Guerrillas.`;
 }
 
 /** Guerrillas in a space, all faces. */

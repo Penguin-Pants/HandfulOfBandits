@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codes, inCampaign, play, ruleset, setMarkers, setPieces, setTrack, turnOf } from "../../../../test/board.ts";
+import { codes, engine, inCampaign, play, ruleset, setMarkers, setPieces, setTrack, turnOf } from "../../../../test/board.ts";
 import type { GameState } from "../../core/types.ts";
 const at = (s: GameState, phase: string): GameState => ({ ...s, turn: { ...s.turn, phase: "propaganda", step: ruleset.sequence.propagandaPhases.indexOf(phase) } });
 const choose = (choice: unknown) => ({ type: "PropagandaChoice", phase: "redeploy", choice });
@@ -65,6 +65,7 @@ describe("Redeploy into Iran (doc 56 IR-16)", () => {
   const start = at(setPieces(setPieces(setTrack(turnOf("pkk"), "posture.iran", "tolerant"), "iran", "pkkBase", 1), "iran", "guerrilla", 3), "redeploy");
   it("rejects one route of 2 into Iran with 3 there", () => {
     expect(codes(start, choose({guerrilla: [{from: "hakkari", to: "iran", count: 2}]}))).toContain("stackingLimit");
+    expect(engine.validate(ruleset, start, choose({guerrilla: [{from: "hakkari", to: "iran", count: 2}]})).violations.find(v => v.code === "stackingLimit")?.message).toBe("Iran holds at most 4 Guerrillas.");
   });
   it("rejects two routes of 1 each into Iran with 3 there", () => {
     expect(codes(start, choose({guerrilla: [{from: "hakkari", to: "iran", count: 1}, {from: "van-rural", to: "iran", count: 1}]}))).toContain("stackingLimit");

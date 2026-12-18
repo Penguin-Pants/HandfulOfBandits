@@ -2,12 +2,14 @@
 // Per destination: `moves: [{from, count, face?}]`. One group is all Guerrillas from one origin to
 // one destination (rules 3.3.2), so entries with the same origin count as one group. Entry into a box at
 // Restricted costs 1 more and the group Activates; Hostile or Aligned is closed. Syria at
-// Restricted follows option syriaMarchRestricted (PA-16).
+// Restricted follows option syriaMarchRestricted (PA-16). A March may not take a space above its
+// Guerrilla limit (Iran: 4; doc 56 IR-16, DEC-105).
+import { stackingRoom } from "../../../core/effects/common.ts";
 import { param } from "../../../core/params.ts";
 import type { GameState, Ruleset, Violation } from "../../../core/types.ts";
 import { at, type ActionHandler } from "../action.ts";
 import { adjacent, count, hasTag, pay, space } from "../common.ts";
-import { entryToBox, statePieces } from "../common-pkk.ts";
+import { entryToBox, guerrillaLimitMessage, statePieces } from "../common-pkk.ts";
 import { FACE, FACTION, PIECE, SYRIA_BOX, TAG } from "../ids.ts";
 import { asMoves } from "../plan.ts";
 
@@ -62,7 +64,7 @@ export const march: ActionHandler = {
     for (const dest of part.locations) {
       const v = (code: string, message: string): void => { out.push(at(dest, code, message, ruleRef)); };
       if (space(ruleset, dest) === undefined || hasTag(ruleset, dest, TAG.noLandLinks) || hasTag(ruleset, dest, TAG.noPieces) || hasTag(ruleset, dest, TAG.eventsOnly)) {
-        v("marchWhere", "No March into Western Cities, Europe or Iran (03 s4.2, s3).");
+        v("marchWhere", "No March into Western Cities or Europe (03 s4.2, s3).");
         continue;
       }
       if (entryToBox(ruleset, state, dest) === "closed") v("marchHost", "The host posture closes this box to March (07 s5.1).");
@@ -75,6 +77,8 @@ export const march: ActionHandler = {
         if (!adjacent(ruleset, m.from, dest)) v("marchAdjacent", `Guerrillas move one step only: ${m.from} is not adjacent.`);
         if (m.face !== null && m.face !== FACE.underground && m.face !== FACE.active) v("badMoves", `Unknown face "${m.face}".`);
       }
+      // Doc 56 IR-16: the Guerrillas there plus all arriving groups must fit the limit; movePieces would clip in silence.
+      if (list.reduce((n, m) => n + m.count, 0) > stackingRoom(ruleset, state, dest, PIECE.guerrilla)) v("stackingLimit", guerrillaLimitMessage(ruleset, state, dest));
     }
     if (out.length > 0) return out;
     for (const s of reserveGroups(state, part).short) {

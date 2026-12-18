@@ -1,10 +1,10 @@
-// Diplomacy and Host Pressure (06 s3.3, s5.4; PA-02, PA-03).
+// Diplomacy and Host Pressure (06 s3.3, s5.4; PA-02, PA-03). Neither targets Iran: only Events move its posture (doc 56 IR-13, IR-14; DEC-103).
 import type { Exec } from "../../../core/exec.ts";
 import { param } from "../../../core/params.ts";
 import { at, type ActionHandler } from "../action.ts";
 import { activate, atLastStep, count, pay, trackEnd } from "../common.ts";
 import { postureOf } from "../common-pkk.ts";
-import { FACTION, HOST_OF, MARKER, PIECE, POSTURE, SYRIA_BOX, TRACK } from "../ids.ts";
+import { FACTION, HOST_OF, IRAN_BOX, MARKER, PIECE, POSTURE, SYRIA_BOX, TRACK } from "../ids.ts";
 
 /** Apply a posture shift and the consequences of entering Hostile or Aligned (07 s5.1). */
 export function shiftHost(ctx: Exec, box: string, delta: number, ruleRef: string): void {
@@ -23,7 +23,7 @@ export const diplomacy: ActionHandler = {
   check(r, s, p) {
     const target = p.locations[0] ?? "";
     const track = target === "europe" ? TRACK.europe : HOST_OF[target];
-    if (p.locations.length !== 1 || track === undefined) return [at(null, "diplomacyTarget", "Choose one host box or Europe.", "06 s3.3")];
+    if (p.locations.length !== 1 || track === undefined || target === IRAN_BOX) return [at(null, "diplomacyTarget", "Choose one host box other than Iran, or Europe.", "06 s3.3")];
     // Decision 18 (m-17): Diplomacy moves Europe down or a host toward its last step; at that end it can change nothing.
     const atEnd = target === "europe" ? Number(s.tracks[track]) <= trackEnd(r, track, "min") : atLastStep(r, s, track);
     return atEnd ? [at(target, "diplomacyNoEffect", "This target is already at the end of its track: Diplomacy can change nothing.", "06 s3.3")] : [];
@@ -54,7 +54,7 @@ export const hostPressure: ActionHandler = {
   id: "pkk.host-pressure", faction: FACTION.pkk, kind: "sa", ruleRef: "06 s5.4", accompanies: ["pkk.rally", "pkk.march"],
   check(_r, s, p) {
     const loc = p.locations[0] ?? "";
-    if (p.locations.length !== 1 || HOST_OF[loc] === undefined || count(s, loc, PIECE.guerrilla) + count(s, loc, PIECE.pkkBase) === 0) return [at(loc, "hostPressureTarget", "Choose one host box with a PKK piece.", "06 s5.4")];
+    if (p.locations.length !== 1 || HOST_OF[loc] === undefined || loc === IRAN_BOX || count(s, loc, PIECE.guerrilla) + count(s, loc, PIECE.pkkBase) === 0) return [at(loc, "hostPressureTarget", "Choose one host box other than Iran with a PKK piece.", "06 s5.4")];
     return loc === SYRIA_BOX && (s.spaces[loc]?.markers[MARKER.leadership]?.["present"] ?? 0) === 0 ? [at(loc, "leadershipAbroad", "Host Pressure in Syria needs Leadership Present.", "06 s5.4")] : [];
   },
   cost: (r, _s, _p, o) => o.free ? 0 : param(r, "hostPressure.cost", "number"),

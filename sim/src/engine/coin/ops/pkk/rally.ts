@@ -9,7 +9,7 @@ import { param } from "../../../core/params.ts";
 import type { GameState, Ruleset, Violation } from "../../../core/types.ts";
 import { at, type ActionHandler, type ActionOptions, type ActionPart } from "../action.ts";
 import { adjustEurope, count, europeCap, hasTag, isTerrain, markers, pay, space } from "../common.ts";
-import { rallyBaseOpen, rallyGuerrillasOpen } from "../common-pkk.ts";
+import { guerrillaLimitMessage, rallyBaseOpen, rallyGuerrillasOpen } from "../common-pkk.ts";
 import { EUROPE_SPACE, FACE, FACTION, MARKER, PIECE, TAG, TERRAIN, TRACK } from "../ids.ts";
 import { asCount, asString } from "../plan.ts";
 import { agitationCost, agitationExecute, agitationViolations, canAgitate, readAgitation, type AgitationSpend } from "./agitation.ts";
@@ -29,15 +29,17 @@ function costOf(ruleset: Ruleset, state: GameState, loc: string): number {
 
 /**
  * Guerrillas `place` may put in a space (06 s4.1; DEC-96): 1 with no PKK Base. With a Base, Pop
- * (external box: rally.externalPop) + PKK Bases; a Mountain subtracts Rivals, minimum 1.
+ * (external box: rally.externalPop) + PKK Bases; a Mountain subtracts Rivals, minimum 1. Never more
+ * than the stacking room (Iran: 4 Guerrillas; doc 56 IR-16, DEC-105).
  */
 export function rallyPlaceLimit(ruleset: Ruleset, state: GameState, loc: string): number {
+  const room = stackingRoom(ruleset, state, loc, PIECE.guerrilla);
   const bases = count(state, loc, PIECE.pkkBase);
-  if (bases === 0) return 1;
+  if (bases === 0) return Math.min(1, room);
   const s = space(ruleset, loc);
   const pop = s?.kind === "external" ? param(ruleset, "rally.externalPop", "number") : (s?.pop ?? 0);
   const limit = pop + bases;
-  return isTerrain(ruleset, loc, TERRAIN.mountain) ? Math.max(1, limit - modifierLimit(state, MOD.rivals, "reduction", 0)) : limit;
+  return Math.min(room, isTerrain(ruleset, loc, TERRAIN.mountain) ? Math.max(1, limit - modifierLimit(state, MOD.rivals, "reduction", 0)) : limit);
 }
 
 /** Guerrillas `place` puts in a space: `count`, default the limit (DEC-96). Null: outside 1 to the limit. */
@@ -97,8 +99,9 @@ export function rallySpaceViolations(ruleset: Ruleset, state: GameState, part: A
   if (choice === null) {
     v("rallyOption", "Choose option place, base or flip.");
   } else if (choice === "place") {
-    // DEC-96: one count check.
-    if (placeCount(ruleset, state, part, loc) === null) v("rallyPlaceCount", placeCountMessage(rallyPlaceLimit(ruleset, state, loc)));
+    // DEC-96: one count check. Doc 56 IR-16: with no stacking room left, the space takes no Guerrilla.
+    if (stackingRoom(ruleset, state, loc, PIECE.guerrilla) < 1) v("stackingLimit", guerrillaLimitMessage(ruleset, state, loc));
+    else if (placeCount(ruleset, state, part, loc) === null) v("rallyPlaceCount", placeCountMessage(rallyPlaceLimit(ruleset, state, loc)));
   } else if (choice === "base") {
     const need = param(ruleset, "rally.baseFromGuerrillas", "number");
     if (count(state, loc, PIECE.guerrilla) < need) v("rallyBaseGuerrillas", `A Base replaces ${String(need)} Guerrillas.`);
