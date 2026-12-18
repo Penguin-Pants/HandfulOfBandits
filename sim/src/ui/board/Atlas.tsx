@@ -49,7 +49,6 @@ export function AtlasInfo({ space, view, layout, highlights = [] }: {readonly sp
         <text x={political.x+political.width/2} y={political.y+16} textAnchor="middle" className={level === null ? "level-marker neutral" : "level-marker on-counter"} fill={level === null ? "var(--counter-text)" : Math.abs(space.level ?? 0)>1 ? "var(--counter-on-color)" : (space.level ?? 0)>0 ? "var(--state-deep)" : "var(--pkk-deep)"}>{alignment?.replace("Opposition","Opp.")}</text>
       </g>
     </>}
-    {space.id === "iran" && <text x={p.x+p.width/2} y={p.y+44} textAnchor="middle" className="atlas-special">EVENTS ONLY</text>}
     <Stack space={space} view={view} layout={layout} highlights={highlights} />
   </g>;
 }

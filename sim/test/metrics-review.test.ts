@@ -50,7 +50,7 @@ describe("P4-03 metrics table: research 12 s4 items 6 to 15", () => {
 
   it("has columns for every per-round sheet item", () => {
     expect([...new Set(table.columns.map((c) => c.item))].filter((i) => i > 0)).toEqual([6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
-    const named = ["resources.state", "resources.pkk", "legitimacy", "europe", "emergency_rule", "state_step_choice", "posture.syria", "posture.kdp", "posture.puk", "leadership",
+    const named = ["resources.state", "resources.pkk", "legitimacy", "europe", "emergency_rule", "state_step_choice", "posture.syria", "posture.kdp", "posture.puk", "posture.iran", "leadership",
       "legal_space", "offices", "closure_filings", "successor_returns", "ceasefire", "restraint_broken.state", "restraint_broken.pkk",
       "harm.state", "harm.pkk", "markers.disputedHarm", "markers.coercion", "markers.displacement.new", "markers.displacement.old", "markers.reception", "markers.covert",
       "score.state", "score.pkk", "threshold.state", "threshold.pkk", "margin.state", "margin.pkk", "action_use", "available.troops", "available.guerrilla"];
@@ -67,6 +67,9 @@ describe("P4-03 metrics table: research 12 s4 items 6 to 15", () => {
       expect(row["margin.pkk"]).toBe(m["margins"]?.["pkk"]);
       expect(row["available.guerrilla"]).toBe(m["available"]?.["guerrilla"]);
       expect(row["legal_space"]).toBe(m["legalSpace"]);
+      // Doc 56 IR-53: the Iran posture is exported each round.
+      expect(row["posture.iran"]).toBe(m["postures"]?.["iran"]);
+      expect(["tolerant", "restricted", "hostile"]).toContain(row["posture.iran"]);
       expect(row["leadership"]).toBe("present");
     }
   });

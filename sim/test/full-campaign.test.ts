@@ -19,7 +19,7 @@ describe("full campaign setup (10 s2.1, s2.2, s2.3)", () => {
     expect(state.turn.campaign).toBe("C1");
     expect(state.tracks).toMatchObject({
       "resources.state": 12, "resources.pkk": 5, legitimacy: 10, emergencyRule: "martialLaw", "posture.syria": "host", "posture.kdp": "host",
-      "posture.puk": "tolerant", europe: 1, ceasefire: "none", legalSpace: "absent",
+      "posture.puk": "tolerant", "posture.iran": "restricted", europe: 1, ceasefire: "none", legalSpace: "absent",
     });
   });
 

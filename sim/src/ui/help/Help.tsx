@@ -121,7 +121,7 @@ export function Help({ onClose, view, forms = [] }: HelpProps) {
             <li>Victory track in the menu bar: each faction's score and the score it needs to win, for example State 21/49.</li>
             <li>Mountain marks: Mountain spaces (Activation and Assault work at half rate there). Blue lines: the Euphrates and Tigris; blue area: Lake Van.</li>
             <li>Rule button next to a log line (Last action and History): shows the research text that the line cites. A line with no Rule button cites no rule.</li>
-            <li>Host posture of Syria, KDP and PUK under their boxes; Europe in its box. The other tracks are in the Resources and politics strip (View menu: Tracks).</li>
+            <li>Host posture of Syria, KDP, PUK and Iran under their boxes; Europe in its box. The other tracks are in the Resources and politics strip (View menu: Tracks).</li>
           </ul>
           <h3>Keys</h3>
           <table>

@@ -32,7 +32,8 @@ describe("boardView", () => {
     expect(view.status).toMatchObject({ campaign: "C1", scores: { state: 21, pkk: 6 }, thresholds: { state: 49, pkk: 32 }, margins: { state: -28, pkk: -26 }, harmLimit: 6, active: "pkk" });
     expect(view.status.tracks.find((t) => t.id === "legitimacy")).toEqual({ id: "legitimacy", display: "Legitimacy", value: 10, min: 0, max: 20 });
     expect(view.status.tracks.find((t) => t.id === "ceasefire")?.steps).toEqual(["none", "declared", "reciprocalRestraint"]);
-    expect(view.links).toHaveLength(36);
+    // 31 domestic and 8 external links (doc 56 IR-02: 3 Iran links).
+    expect(view.links).toHaveLength(39);
   });
 
   it("offers closure filing only when the State may file (07 s6.3)", () => {

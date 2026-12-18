@@ -1,5 +1,5 @@
 // Map tracks (UC-7): Europe has a separate scale. Host postures appear on their external boxes
-// (Syria-Bekaa, KDP Zone, PUK Zone). Other tracks go in the Resources and politics card.
+// (Syria-Bekaa, KDP Zone, PUK Zone, Iran; doc 56 IR-50). Other tracks go in the Resources and politics card.
 import type { BoardView } from "../api.ts";
 
 type Space = BoardView["spaces"][number];
