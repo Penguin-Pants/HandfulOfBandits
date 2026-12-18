@@ -4,6 +4,7 @@
   campaign: C3
   title: "OHAL Powers (KHK 413, Apr 1990)"
   date: "1990-04-09"
+  flavor: "Decree 413 of April 1990 let the regional governor censor the press, ban strikes and exile people he judged a threat. Critics called it a censorship and exile decree."
   type: event
   unshaded:
     text: "If Emergency Rule is OHAL, set it to OHAL Extended Powers. Village Clearance is now available (DD-07.2; 07, section 8.2)."
@@ -26,6 +27,7 @@
   campaign: C3
   title: "HEP Founded (Jun 1990)"
   date: "1990-06-07"
+  flavor: "In June 1990 expelled SHP deputies founded the People's Labor Party (HEP). It opened a legal channel for Kurdish politics and faced prosecution from its first year."
   type: event
   mandatory: true
   always:
@@ -68,6 +70,7 @@
   campaign: C3
   title: "KHK 430 (Dec 1990)"
   date: "1990-12-15"
+  flavor: "Decree 430 of December 1990 widened emergency powers and barred lawsuits against officials for acts under them. Rights groups called it a grant of impunity."
   type: momentum
   unshaded:
     text: "State Momentum: until the next Reset, Sweep costs 1 Resource per space at any Emergency Rule step. The State conducts a free Garrison."
@@ -90,6 +93,7 @@
   campaign: C3
   title: "Law 3713 (Apr 1991)"
   date: "1991-04-12"
+  flavor: "The April 1991 Anti-Terror Law lifted the ban on spoken Kurdish. Its Article 8 also made 'separatist propaganda' a crime, which jailed hundreds of writers and politicians."
   type: event
   unshaded:
     text: "Language ban lifted: Legitimacy +2. Shift one City with State Control and Police one level toward Support."
@@ -118,6 +122,7 @@
   campaign: C3
   title: "Northern Iraq Vacuum (Apr 1991)"
   date: "1991-04-06"
+  flavor: "After the 1991 Gulf War, a Kurdish uprising and Allied protection ended Baghdad's control of northern Iraq. The PKK moved camps into the vacuum; Turkey gained room to strike them."
   type: event
   mandatory: true
   always:
@@ -159,6 +164,7 @@
   campaign: C3
   title: "Operation in Northern Iraq (Aug 1991)"
   date: "1991-08-05"
+  flavor: "In August 1991 Turkish aircraft and troops hit PKK camps across the Iraqi border after an attack on a border post. It was the first large operation into the post-war vacuum."
   type: event
   chainAfter: [DK-040]
   unshaded:
@@ -183,6 +189,7 @@
   campaign: C3
   title: "Election Brings HEP Deputies to Parliament (Oct 1991)"
   date: "1991-10-20"
+  flavor: "In October 1991 HEP candidates won seats on the SHP list. At the swearing-in, Leyla Zana added a sentence in Kurdish, provoking uproar in parliament."
   type: event
   chainAfter: [DK-037]
   unshaded:
@@ -213,6 +220,7 @@
   campaign: C3
   title: "Newroz Killings (Mar 1992)"
   date: "1992-03-21"
+  flavor: "At Newroz in March 1992 security forces opened fire on crowds in Cizre, Nusaybin and Şırnak. Dozens died, and the killings deepened the urban uprising (serhildan)."
   type: event
   unshaded:
     text: "Block only: place a State Harm marker in Mardin and in Şırnak. No other effect."
@@ -240,6 +248,7 @@
   campaign: C3
   title: "Turkey-Syria Accord (1992)"
   date: "1992-04"
+  flavor: "In April 1992 Syria signed a new security protocol and announced the closure of a PKK camp in the Bekaa. The camp moved elsewhere in the valley within months."
   type: event
   unshaded:
     text: "Bekaa camp closed: Syria posture one step toward Hostile. Remove 1 PKK Base from Syria-Bekaa if 2 or more are there."
@@ -268,6 +277,7 @@
   campaign: C3
   title: "Şırnak Town Battle (Aug 1992)"
   date: "1992-08-18"
+  flavor: "In August 1992 fighting in Şırnak left much of the town burned and damaged. Officials blamed a PKK attack; residents and rights groups blamed the security forces."
   type: event
   unshaded:
     text: "Block only: place a State Harm marker in Şırnak and 1 Reception marker in Diyarbakır City. No other effect."
@@ -294,6 +304,7 @@
   campaign: C3
   title: "Large Operation with KDP Help (Oct-Nov 1992)"
   date: "1992-10-12"
+  flavor: "In autumn 1992 Iraqi Kurdish parties turned on the PKK while Turkish troops attacked its camps from the north. Thousands of PKK fighters surrendered to the PUK."
   type: event
   unshaded:
     text: "The State conducts a free Sweep and a free Assault in the KDP Zone through Cross-Border. If KDP is Hostile or Aligned with Turkey, ignore the Mountain modifier."
@@ -326,6 +337,7 @@
   campaign: C3
   title: "Houses Burned at Kelekçi (Nov 1992)"
   date: "1992-11-10"
+  flavor: "In November 1992 houses in Kelekçi village near Diyarbakır were burned. In 1996 the European Court of Human Rights held Turkey responsible in Akdivar and Others."
   type: event
   unshaded:
     text: "Block only: place a State Harm marker in Diyarbakır hinterland. No other effect."
@@ -350,6 +362,7 @@
   campaign: C3
   title: "Journalists and Press Staff Killed (1992)"
   date: "1992"
+  flavor: "In 1992 gunmen killed journalists, distributors and the veteran writer Musa Anter. Most cases were never solved, and suspicion fell on state-linked groups."
   type: event
   unshaded:
     text: "Block only: place a Disputed Harm marker in Diyarbakır City. No other effect."
@@ -374,6 +387,7 @@
   campaign: C3
   title: "Özgür Gündem Begins Publication (May 1992)"
   date: "1992-05-30"
+  flavor: "The daily Özgür Gündem began publishing in May 1992. Prosecutors seized issues and its staff were killed or jailed, but it gave the conflict a Kurdish-perspective press."
   type: momentum
   unshaded:
     text: "Press prosecutions: State Momentum: until the next Reset, Agitation in Diyarbakır City costs 1 more per step."
@@ -396,6 +410,7 @@
   campaign: C3
   title: "Prosecutor Files to Close HEP (Jul 1992)"
   date: "1992-07-03"
+  flavor: "In July 1992 the chief prosecutor asked the Constitutional Court to close HEP for separatism. The case set a pattern repeated against each successor party."
   type: event
   chainAfter: [DK-037]
   unshaded:
@@ -423,6 +438,7 @@
   campaign: C3
   title: "Attack on Boğazköy Gendarme Station (Nov 1992)"
   date: "1992-11-01"
+  flavor: "Boğazköy, November 1992. Two villages share this name. No source for this event has been found."
   type: event
   unshaded:
     text: "Reinforcement: place 2 Police and 1 Troop in Diyarbakır hinterland."
@@ -445,6 +461,7 @@
   campaign: C3
   title: "Unattributed Killings in the Southeast (1992)"
   date: "1992"
+  flavor: "In the early 1990s hundreds of Kurdish activists, journalists and suspected PKK supporters were shot by 'unknown perpetrators'. Kurdish Hizbullah carried out many killings; state links were alleged."
   type: event
   unshaded:
     text: "Apply 07, section 10.1: remove 1 Office or 1 Guerrilla, in that priority, from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there."
@@ -466,6 +483,7 @@
 - id: DK-055
   campaign: C3
   title: Propaganda
+  flavor: "1990-1992: serhildan, legal Kurdish politics and the post-Gulf War vacuum transform the conflict."
   type: propaganda
   deckEligible: false
   unshaded:

@@ -1,6 +1,6 @@
 """Print data for the card catalogue and the rulebook appendix: one source for each printed text.
 
-- Card titles, types and side text come from the game package card files.
+- Card titles, types, flavor and side text come from the game package card files (flavor: DEC-108).
 - Always text comes from the rules 5.4 table, plus any `note` text in the card's package Always line.
 - Pivotals print their rules 5.3 table row (Campaign, condition) and effect paragraph.
 - Propaganda cards print the rule 6.0 instruction.
@@ -58,7 +58,7 @@ def pivotal_table() -> dict[str, str]:
 
 
 def cards() -> dict[str, dict]:
-    """Printed fields of every package card by ID: id, campaign, type, title, mandatory, always, unshaded, shaded."""
+    """Printed fields of every package card by ID: id, campaign, type, title, flavor, mandatory, always, unshaded, shaded."""
     import yaml  # lazy: --check runs without PyYAML
     table = always_table()
     pivotals = pivotal_table()
@@ -73,6 +73,7 @@ def cards() -> dict[str, dict]:
             pivotal = card["type"] == "pivotal"
             out[card["id"]] = {
                 "id": card["id"], "campaign": card["campaign"], "type": card["type"], "title": card["title"],
+                "flavor": " ".join(card["flavor"].split()) if card.get("flavor") else None,
                 "mandatory": bool(card.get("mandatory")), "always": always,
                 "unshaded": PROPAGANDA_TEXT if card["type"] == "propaganda" else pivotals[card["id"]] if pivotal else side("unshaded"),
                 "shaded": None if pivotal else side("shaded"),

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Regenerate the review PDF and offline HTML. Card text comes from the game package and rules 5.4
-(docs/printdata.py); catalogue.json holds only flavor, images, sources and open questions."""
+(docs/printdata.py); catalogue.json holds only images, sources and open questions."""
 import json,html,os,sys
 from pathlib import Path
 from reportlab.pdfgen import canvas
@@ -14,7 +14,7 @@ D=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,os.path.dirname(D))
 import printdata
 package=printdata.cards()
-cards=[{**package[c['id']],**c,'printed':{**c['printed'],**{k:package[c['id']][k] for k in ('always','unshaded','shaded')}}} for c in json.load(open(D+'/catalogue.json',encoding='utf8'))['cards']]
+cards=[{**package[c['id']],**c,'printed':{k:package[c['id']][k] for k in ('flavor','always','unshaded','shaded')}} for c in json.load(open(D+'/catalogue.json',encoding='utf8'))['cards']]
 pdfmetrics.registerFont(TTFont('DejaVu','/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
 pdfmetrics.registerFont(TTFont('DejaVuItalic','/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf'))
 pdfmetrics.registerFont(TTFont('DejaVuBold','/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'))

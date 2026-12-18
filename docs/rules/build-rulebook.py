@@ -31,17 +31,18 @@ def card_reference() -> str:
         lines += [f"## A.{n} Campaign {campaign}: {years}", ""]
         for card in (c for c in cards if c["campaign"] == campaign and c["type"] != "pivotal"):
             lines += [f"### {card['id']} · {card['title']}", ""]
+            flavor = [f"*{card['flavor']}*", ""] if card["flavor"] else []
             if card["type"] == "propaganda":
-                lines += ["**Propaganda:** " + card["unshaded"], ""]
+                lines += ["**Propaganda:** " + card["unshaded"], "", *flavor]
                 continue
             if card["mandatory"]:
                 lines += ["**Mandatory structural card.**", ""]
             if card["always"]:
                 lines += ["**Always:** " + card["always"], ""]
-            lines += [f"**U:** {card['unshaded']}", "", f"**S:** {card['shaded']}", ""]
+            lines += [f"**U:** {card['unshaded']}", "", f"**S:** {card['shaded']}", "", *flavor]
     lines += [f"## A.{len(CAMPAIGNS) + 1} Pivotal Events in Hand", "", "See 5.3 for the window, timing and initiative.", ""]
     for card in (c for c in cards if c["type"] == "pivotal"):
-        lines += [f"### {card['id']} · {card['title']}", "", card["unshaded"], ""]
+        lines += [f"### {card['id']} · {card['title']}", "", card["unshaded"], "", *([f"*{card['flavor']}*", ""] if card["flavor"] else [])]
     return "\n".join(lines)
 
 

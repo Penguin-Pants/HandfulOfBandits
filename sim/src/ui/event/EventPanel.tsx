@@ -11,6 +11,7 @@ function CardHeader({ card }: { readonly card: Card }) {
     <header aria-label={`Current card ${card.id}`}>
       <span className="card-id">{card.id}</span> <span className="muted">{card.type}</span>
       <h3>{card.title}</h3>
+      {card.flavor === null ? null : <p className="card-flavor"><em>{card.flavor}</em></p>}
     </header>
   );
 }

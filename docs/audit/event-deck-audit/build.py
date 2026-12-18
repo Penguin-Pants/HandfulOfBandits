@@ -43,7 +43,7 @@ def load_reference_text():
             if mm:
                 entry[key] = mm.group(1).strip()
         if "u" not in entry and "Earliest" in body:
-            entry["pivotal"] = body.strip()
+            entry["pivotal"] = "\n".join(l for l in body.strip().split("\n") if not re.fullmatch(r"\*[^*].*\*", l)).strip()
         out[m.group(1)] = entry
     return out
 

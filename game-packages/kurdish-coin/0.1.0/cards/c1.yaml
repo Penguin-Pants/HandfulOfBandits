@@ -4,6 +4,7 @@
   campaign: C1
   title: "Eruh and Şemdinli (15 Aug 1984)"
   date: "1984-08-15"
+  flavor: "On 15 August 1984 PKK units raided state posts in Eruh and Şemdinli. The raids opened a fifteen-year war."
   type: event
   unshaded:
     text: "Martial law reinforcement: place 2 Troops from Available in Hakkari or Siirt. State Resources +2."
@@ -31,6 +32,7 @@
   campaign: C1
   title: "Raid in Siirt (17 Aug 1984)"
   date: "1984-08-17"
+  flavor: "Siirt province, August 1984. A second raid is reported in few sources. Its date and details are unconfirmed."
   type: event
   unshaded:
     text: "Police alert: the State conducts a free Garrison. Its Activation must be in Siirt."
@@ -53,6 +55,7 @@
   campaign: C1
   title: "Law 3175 (Mar 1985)"
   date: "1985-03-26"
+  flavor: "Law 3175 (March 1985) let the state arm and pay Kurdish villagers as temporary village guards. The system grew to tens of thousands and made villages choose a side."
   type: event
   mandatory: true
   always:
@@ -96,6 +99,7 @@
   campaign: C1
   title: ERNK Founded (Mar 1985)
   date: '1985-03-21'
+  flavor: "In March 1985 the PKK created the ERNK, a political front to organize supporters in towns, cities and the diaspora. It gave the armed movement a civilian network."
   type: capability
   unshaded:
     text: 'Front network exposed: remove 1 Guerrilla from Diyarbakır City or Western Cities, or PKK Resources -2
@@ -146,6 +150,7 @@
   campaign: C1
   title: "KDP Orders PKK Out (Oct 1985)"
   date: "1985-10"
+  flavor: "Iraqi Kurdistan, 1985. The KDP and the PKK fell out in the mid-1980s. Sources differ on the date of the break."
   type: event
   mandatory: true
   always:
@@ -176,6 +181,7 @@
   campaign: C1
   title: Chiefs Enter the Guard System (1985)
   date: '1985'
+  flavor: "Tribal chiefs enrolled whole retinues as village guards, gaining state pay and weapons. Some used them against rivals and civilians, a pattern later documented by rights groups."
   type: capability
   unshaded:
     text: 'State Capability (Tribal Allies): Train may place Village Guards in a Mountain or Plain space with State
@@ -240,6 +246,7 @@
   campaign: C1
   title: ERNK Action Campaign (Jun-Nov 1985)
   date: 1985-06
+  flavor: "Southeastern Turkey, 1985. The dates of this ERNK campaign are not firmly established."
   type: momentum
   unshaded:
     text: 'Police raids: the State conducts a free Garrison. Place 1 Police in Diyarbakır City.'
@@ -276,6 +283,7 @@
   campaign: C1
   title: "Former Member Killed Abroad (Nov 1985)"
   date: "1985-11-02"
+  flavor: "Stockholm, November 1985. A former PKK member was shot dead. The PKK was accused and denied responsibility."
   type: event
   unshaded:
     text: "Europe -1. PKK Resources -1."
@@ -299,6 +307,7 @@
   campaign: C1
   title: Bekaa Training Academy (1986)
   date: '1986'
+  flavor: "With Syrian tolerance, the PKK trained recruits in the Lebanese Bekaa valley from the mid-1980s. The camp made Damascus the movement's main external lifeline."
   type: capability
   unshaded:
     text: 'Camp watched: the State conducts a free Diplomacy targeting Syria with +1.'
@@ -338,6 +347,7 @@
   campaign: C1
   title: Rival Kurdish Groups (1986)
   date: '1986'
+  flavor: "Southeastern Turkey, 1980s. The PKK fought rival Kurdish groups. The year and the groups for this event are not established."
   type: momentum
   unshaded:
     text: 'Recruits divided: PKK Resources -2. State Momentum: until the next Reset, a PKK Rally in a Mountain space
@@ -391,6 +401,7 @@
   campaign: C1
   title: PKK Spring Offensive (Mar 1986)
   date: 1986-03
+  flavor: "Southeastern Turkey, 1985 or 1986. The date of this PKK offensive is not firmly established."
   type: momentum
   unshaded:
     text: 'Patrol security: the State conducts a free Sweep in up to 2 Mountain spaces.'
@@ -426,6 +437,7 @@
   campaign: C1
   title: "Ankara Names a Guerrilla War (May 1985)"
   date: "1985-05-24"
+  flavor: "In 1985 Interior Minister Yıldırım Akbulut described the PKK campaign as a guerrilla war. The admission brought more troops and money to the southeast."
   type: event
   unshaded:
     text: "War budget: State Resources +4. Place 2 Troops from Available in any Mountain spaces."
@@ -454,6 +466,7 @@
   campaign: C1
   title: Border Attack and Air Raid into Northern Iraq (Aug 1986)
   date: '1986-08-12'
+  flavor: "After a PKK ambush near Uludere killed twelve soldiers in August 1986, Turkish aircraft and troops struck PKK camps across the Iraqi border. Iran and Libya condemned the raid."
   type: event
   unshaded:
     text: 'Hot pursuit raid: the State conducts a free Assault with Cross-Border in the KDP Zone (06, section 3.2,
@@ -510,6 +523,7 @@
   campaign: C1
   title: "Human Rights Association Founded (Jul 1986)"
   date: "1986-07-17"
+  flavor: "Lawyers, writers and former prisoners founded the Human Rights Association in July 1986. Its branches in the southeast became the main civilian record of abuses by all sides."
   type: event
   unshaded:
     text: "Tolerated civil society: Legitimacy +1."
@@ -530,6 +544,7 @@
 - id: DK-016
   campaign: C1
   title: "Propaganda"
+  flavor: "1984-1986: the PKK's war begins. Ankara's martial-law regime responds with troops and village guards."
   type: propaganda
   encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Starts a Propaganda round (05 s6)"}
   deckEligible: false
@@ -537,6 +552,7 @@
   campaign: C1
   title: "Neighbors Condemn the Raid (Sep 1986)"
   date: "1986-09"
+  flavor: "Northern Iraq, 1986. Iran and Libya condemned a Turkish air raid, according to press reports."
   type: event
   unshaded:
     text: "Ankara names the raid a reprisal for the loss of its soldiers: Legitimacy +1. State Resources +1."

@@ -539,6 +539,7 @@ body:has(.play-screen) .tip {font-size:16px;}
 .card-face header {margin-bottom:4px;}
 .card-face .card-id {font-weight:700;}
 .card-face h3 {margin:2px 0 4px; font-size:20px; line-height:1.3;}
+.card-face .card-flavor {margin:2px 0 4px; font-size:14px; line-height:1.4;}
 .card-face:focus {outline:3px solid var(--changed); outline-offset:2px;}
 /* Eligibility track C: one shared row; the bar under a box marks it open to the 2nd Eligible, in its color. */
 .play-screen .elig-row {grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px;}
