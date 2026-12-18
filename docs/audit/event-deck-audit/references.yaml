@@ -163,3 +163,33 @@
   cite: "Joint declaration by Turkey, the US and the UK on the KDP-PUK agreement, 10 November 1998: commitment to deny sanctuary to the PKK."
   url: https://www.mfa.gov.tr/joint-declaration-by-turkey_-the-us-and-the-united-kingdom-regarding-the-agreement-reached-by-kdp-and-puk-november-10_-1998.en.mfa
   check: web-checked
+- id: R-GUNDOGAN03
+  cite: "Ünal Gündoğan, 'Islamist Iran and Turkey, 1979-1989: State Pragmatism and Ideological Influences', Middle East Review of International Affairs (MERIA) 7(1), 2003."
+  url: https://ciaotest.cc.columbia.edu/olj/meria/meria03_guu01.pdf
+  check: web-checked
+  note: "Doc 55 H1 to H6, H11: Iran-Iraq War trade, the 1984 hot pursuit refusal and the 28 November 1984 security agreement. Used by DK-110, DK-113."
+- id: R-GUNTER91
+  cite: "Michael M. Gunter, 'Transnational Sources of Support for the Kurdish Insurgency in Turkey', Conflict Quarterly 11(2), 1991."
+  url: https://journals.lib.unb.ca/index.php/JCS/article/view/14947
+  check: web-checked
+  note: "Doc 55 H4, H5, H7 to H10: PKK units on the Iranian border and the 1989 camp reports (Turkish intelligence and a defector). Used by DK-110, DK-111."
+- id: R-JENKINS12
+  cite: "Gareth Jenkins, 'Occasional Allies, Enduring Rivals: Turkey's Relations with Iran', Silk Road Paper, Central Asia-Caucasus Institute and Silk Road Studies Program, 2012."
+  url: https://silkroadstudies.org/resources/pdf/SilkRoadPapers/2012_05_SRP_Jenkins_Turkey-Iran.pdf
+  check: web-checked
+  note: "Doc 55 H5, H9, H13 to H16, H18: Iran's 1993 and 1994 pledges, the 1996 joint operation plan and Iran as a PKK platform. Used by DK-110, DK-111, DK-112, DK-115."
+- id: R-USDOS96
+  cite: "US Department of State, Patterns of Global Terrorism 1996: overview of state-sponsored terrorism."
+  url: https://irp.fas.org/threat/terror_96/overview.html
+  check: web-checked
+  note: "Doc 55 H15: Iran gives safehaven to PKK elements. Used by DK-115."
+- id: R-RFERL99
+  cite: "Radio Free Europe/Radio Liberty, 'Iran: Alleged Turkish Attack Remains Mystery', 1999."
+  url: https://www.rferl.org/a/1091798.html
+  check: web-checked
+  note: "Doc 55 H17: the July 1999 Piranshahr incident; facts disputed. Used by DK-116."
+- id: R-IRISHTIMES99
+  cite: "The Irish Times, 'Iran claims 5 die in Turkish raid', 1999."
+  url: https://www.irishtimes.com/news/iran-claims-5-die-in-turkish-raid-1.208420
+  check: web-checked
+  note: "Doc 55 H17: Iranian claim of the raid and the detained Turkish soldiers. Used by DK-116."

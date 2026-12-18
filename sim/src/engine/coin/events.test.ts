@@ -128,12 +128,7 @@ describe("T-EVT: S0 cards", () => {
     expect([t(state, "legitimacy"), t(state, "resources.state")]).toEqual([11, 13]);
   });
 
-  it("DK-100 S: Syria one step toward Host, or Europe +1 if Syria is already Host (playtest D9); PKK Resources +1", () => {
-    const host = play(on(pkk0, "DK-100"), event("pkk", "shaded"));
-    expect([t(host.state, "posture.syria"), t(host.state, "europe"), t(host.state, "resources.pkk")]).toEqual(["host", 2, 6]);
-    const restricted = play(setTrack(on(pkk0, "DK-100"), "posture.syria", "restricted"), event("pkk", "shaded")).state;
-    expect([t(restricted, "posture.syria"), t(restricted, "europe")]).toEqual(["tolerant", 1]);
-  });
+  // DK-100 shaded moves the Iran posture since doc 56 IR-34: test/iran-cards.test.ts.
 });
 
 describe("Event execution rules (05 s5)", () => {

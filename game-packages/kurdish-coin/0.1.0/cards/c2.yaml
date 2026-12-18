@@ -1095,3 +1095,43 @@
     status: encoded
     reviewedAgainstText: true
   sources: []
+- id: DK-111
+  campaign: C2
+  title: "Camps on the Iranian Border (1987-1989)"
+  date: "1987"
+  type: event
+  mandatory: true
+  always:
+    - {type: setTrack, track: posture.iran, value: tolerant}
+    - {type: note, text: "From 1987 PKK units use camps on the Iranian border (doc 55 H8 to H10). Mandatory, so Iran opens in every game (DEC-104). Evidence: Moderate."}
+  unshaded:
+    text: "Turkish intelligence maps the camps: place 2 Troops in Van hinterland or Ağrı-Iğdır, then a free Sweep in that space."
+    owner: state
+    tier: T1
+    effects:
+      - type: choice
+        options:
+          - label: Van hinterland
+            effects:
+              - {type: placePieces, piece: troops, count: 2, space: van-rural, state: null}
+              - {type: freeAction, action: state.sweep, constraints: {spaces: [van-rural]}}
+          - label: Ağrı-Iğdır
+            effects:
+              - {type: placePieces, piece: troops, count: 2, space: agri-igdir, state: null}
+              - {type: freeAction, action: state.sweep, constraints: {spaces: [agri-igdir]}}
+  shaded:
+    text: "Infiltration of April 1989: place 1 PKK Base and 1 Guerrilla in Iran. Then move up to 2 Guerrillas from Iran to Hakkari, Van hinterland or Ağrı-Iğdır, Underground."
+    owner: pkk
+    tier: T1
+    effects:
+      - {type: placePieces, piece: pkkBase, count: 1, space: iran, state: null}
+      - {type: placePieces, piece: guerrilla, count: 1, space: iran, state: underground}
+      - type: choice
+        options:
+          - {label: Hakkari, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 2}, from: iran, to: hakkari}]}
+          - {label: Van hinterland, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 2}, from: iran, to: van-rural}]}
+          - {label: Ağrı-Iğdır, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 2}, from: iran, to: agri-igdir}]}
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Doc 56 s2.3. The Always line (set Iran posture to Tolerant, from any posture) is the always list; each side text is the part after 'Then:'. Shaded placements ignore posture but stop at 1 Base and 4 Guerrillas (IR-32)"}
+  eventConfidence: Moderate
+  deckEligible: true
+  sources: [R-GUNTER91, R-JENKINS12]

@@ -90,7 +90,8 @@ describe("kurdish-coin cards", () => {
   it("encodes the first 8 C1 cards and the C1 Propaganda card, with their CSV text", () => {
     for (const id of firstCards) expect(ruleset.cards[id]?.encoded, id).toBe(true);
     expect(ruleset.cards["DK-001"]?.unshaded?.text).toBe("Martial law reinforcement: place 2 Troops from Available in Hakkari or Siirt. State Resources +2.");
-    expect(Object.values(ruleset.cards).filter((c) => c.campaign === "C1" && c.type !== "pivotal")).toHaveLength(16);
+    // 16 plus the Iran cards DK-110 and DK-113 (doc 56 IR-30).
+    expect(Object.values(ruleset.cards).filter((c) => c.campaign === "C1" && c.type !== "pivotal")).toHaveLength(18);
   });
 
   it("encodes DK-003 unshaded with forEachSpace and an up-to count, not a module procedure", () => {
