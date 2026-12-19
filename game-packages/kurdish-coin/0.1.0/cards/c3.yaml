@@ -491,3 +491,51 @@
     tier: T0
   encoding: {status: encoded, reviewedAgainstText: true}
   sources: []
+
+- id: DK-102
+  campaign: C3
+  title: "Euphrates Waters Halted (Jan 1990)"
+  date: "1990-01"
+  flavor: "In January 1990 Turkey stopped the Euphrates for a month to fill the Atatürk Dam. Syria protested, and Turkish officials linked water to Syria's support for the PKK."
+  type: event
+  unshaded:
+    text: "Water leverage: the State conducts a free Diplomacy targeting Syria with +1."
+    owner: state
+    tier: T0
+    effects:
+      - {type: freeAction, action: state.diplomacy, constraints: {spaces: [syria-bekaa], bonus: 1}}
+  shaded:
+    text: "Damascus retaliates: Syria posture one step toward Host. PKK Resources +1."
+    owner: pkk
+    tier: T0
+    effects:
+      - {type: stepOrdinal, track: posture.syria, direction: previous, steps: 1}
+      - {type: adjustTrack, track: resources.pkk, delta: 1}
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Designer-approved new card (DEC-113). Unshaded as DK-009 unshaded"}
+  eventConfidence: Moderate
+  deckEligible: true
+  sources: [R-NATION-WATER, R-OLSON]
+
+- id: DK-108
+  campaign: C3
+  title: "German Arms Deliveries Halted (1992)"
+  date: "1992-03"
+  flavor: "In 1992 reports that German-supplied armor was used against Kurds led Bonn to halt deliveries, and the defence minister resigned. Deliveries later resumed."
+  type: event
+  unshaded:
+    text: "Deliveries resume: State Resources +2."
+    owner: state
+    tier: T0
+    effects:
+      - {type: adjustTrack, track: resources.state, delta: 2}
+  shaded:
+    text: "Arms halt: State Resources -2. Europe +1."
+    owner: pkk
+    tier: T0
+    effects:
+      - {type: adjustTrack, track: resources.state, delta: -2}
+      - {type: adjustTrack, track: europe, delta: 1}
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Designer-approved new card (DEC-113). The shaded side raises Europe (DEC-109 count 13 to 15)"}
+  eventConfidence: Moderate
+  deckEligible: true
+  sources: [R-PACKAGE]

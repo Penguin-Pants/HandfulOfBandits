@@ -1129,3 +1129,30 @@
   eventConfidence: Moderate
   deckEligible: true
   sources: [R-GUNTER91, R-JENKINS12]
+
+- id: DK-101
+  campaign: C2
+  title: "Right of Individual Petition (Jan 1987)"
+  date: "1987-01-28"
+  flavor: "In January 1987 Turkey let individuals petition the European Commission of Human Rights. A decade later Kurdish villagers used that right to win landmark cases against the state."
+  type: event
+  unshaded:
+    text: "Turkey courts Europe: Legitimacy +1. Europe -1."
+    owner: state
+    tier: T0
+    effects:
+      - {type: adjustTrack, track: legitimacy, delta: 1}
+      - {type: adjustTrack, track: europe, delta: -1}
+  shaded:
+    text: "Petitions reach Strasbourg: Europe +1. If 2 or more State Harm markers are on the map, Legitimacy -1."
+    owner: pkk
+    tier: T0
+    effects:
+      - {type: adjustTrack, track: europe, delta: 1}
+      - type: conditional
+        if: {type: markersAtLeast, markers: [stateHarm], value: 2}
+        then: [{type: adjustTrack, track: legitimacy, delta: -1}]
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Designer-approved new card (DEC-113, audit proposal DK-101). State Harm counts every marker on the map"}
+  eventConfidence: High
+  deckEligible: true
+  sources: [R-ECHR-PETITION, R-KIRWIN]
