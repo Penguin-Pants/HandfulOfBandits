@@ -588,16 +588,27 @@
       - {type: stepOrdinal, track: posture.iran, direction: next, steps: 1}
       - {type: setPieceState, piece: guerrilla, space: iran, from: underground, to: active, count: all}
   shaded:
-    text: "No hot pursuit into Iran: move up to 2 Guerrillas from Hakkari or Van hinterland to Iran, free and Underground. They ignore posture entry limits."
+    text: "No hot pursuit into Iran: move up to 2 Guerrillas from Hakkari or Van hinterland to or from Iran, free and Underground. They ignore posture entry limits."
     owner: pkk
     tier: T0
     effects:
-      - type: forEachSpace
-        where: {type: spaceIn, spaces: [hakkari, van-rural]}
-        min: 1
-        max: 1
-        effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 2}, from: selected, to: iran}]
-  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Doc 56 s2.3 (doc 55 H3 to H5). Shaded: an Event move ignores posture entry; stacking still caps Iran at 4 Guerrillas (IR-32)"}
+      - type: choice
+        options:
+          - label: To Iran
+            effects:
+              - type: forEachSpace
+                where: {type: spaceIn, spaces: [hakkari, van-rural]}
+                min: 1
+                max: 1
+                effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 2}, from: selected, to: iran}]
+          - label: From Iran
+            effects:
+              - type: forEachSpace
+                where: {type: spaceIn, spaces: [hakkari, van-rural]}
+                min: 1
+                max: 1
+                effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 2}, from: iran, to: selected}]
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Doc 56 s2.3 (doc 55 H3 to H5). Shaded: an Event move ignores posture entry; stacking still caps Iran at 4 Guerrillas (IR-32). Both directions (designer 2026-12-19); Ağrı-Iğdır is not added"}
   eventConfidence: High
   deckEligible: true
   sources: [R-GUNDOGAN03, R-GUNTER91, R-JENKINS12]
