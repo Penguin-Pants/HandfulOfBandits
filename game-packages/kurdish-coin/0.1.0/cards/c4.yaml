@@ -112,14 +112,13 @@
       - {type: procedure, id: ceasefire.pkkBroken}
       - {type: adjustTrack, track: europe, delta: -1}
   shaded:
-    text: "Block only: place a PKK Harm marker in Bingöl-Tunceli. Ceasefire to None. No other effect."
+    text: "Remove up to 3 Troops in Bingöl-Tunceli. Ceasefire to None."
     owner: pkk
-    blockOnly: true
     tier: T2
     effects:
-      - {type: placeMarker, marker: pkkHarm, space: bingol-tunceli}
+      - {type: removePieces, piece: troops, count: {min: 0, max: 3}, space: bingol-tunceli, to: available}
       - {type: procedure, id: ceasefire.end}
-  encoding: {status: encoded, encodedBy: "P3b-07e", reviewedAgainstText: true, note: "U: the PKK marker even with Ceasefire None, unless one is on the map (DEC-69 point 7). Block-only harmer side (08 s7.2 item 3)"}
+  encoding: {status: encoded, encodedBy: "P3b-07e", reviewedAgainstText: true, note: "U: the PKK marker even with Ceasefire None, unless one is on the map (DEC-69 point 7). S: removes Troops to Available, not a block-only harmer side (designer 2026-12-19, DEC-112; departs from 08 s7.2 item 3)"}
   eventConfidence: High
   deckEligible: true
   sources: [E-0093, S-0076, S-0078, S-0263, S-0269, S-0075]

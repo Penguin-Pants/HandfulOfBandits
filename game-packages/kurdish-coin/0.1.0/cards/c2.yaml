@@ -92,12 +92,11 @@
   type: event
   deckEligible: true
   unshaded:
-    text: Place a Disputed Harm marker in Mardin. Place up to 2 Village Guards there (needs Law 3175). Europe
-      -1.
+    text: Place a PKK Harm marker in Mardin. Place up to 2 Village Guards there (needs Law 3175). Europe -1.
     owner: state
     effects:
     - type: placeMarker
-      marker: disputedHarm
+      marker: pkkHarm
       space: mardin
     - type: conditional
       if:
@@ -118,43 +117,14 @@
     tier: T2
     blockOnly: false
   shaded:
-    text: Place a Disputed Harm marker in Mardin. The PKK may pay 2 Resources to remove 1 PKK Harm marker
-      anywhere.
+    text: 'Block only: place a State Harm marker in Mardin.'
     owner: pkk
     effects:
     - type: placeMarker
-      marker: disputedHarm
+      marker: stateHarm
       space: mardin
-    - type: conditional
-      if:
-        type: trackAtLeast
-        track: resources.pkk
-        value: 2
-      then:
-      - type: choice
-        options:
-        - label: Keep Resources
-          effects: []
-        - label: Redress
-          effects:
-          - type: forEachSpace
-            where:
-              type: spaceHas
-              pieces: []
-              markers:
-              - pkkHarm
-            min: 0
-            max: 1
-            effects:
-            - type: adjustTrack
-              track: resources.pkk
-              delta: -2
-            - type: removeMarker
-              marker: pkkHarm
-              space: selected
-      else: []
     tier: T2
-    blockOnly: false
+    blockOnly: true
   encoding:
     status: encoded
     encodedBy: codex
@@ -163,7 +133,7 @@
   - E-0169
   - S-0158
   date: '1987-06-20'
-  flavor: "Pınarcık village, Mardin province, 20 June 1987. Many villagers were killed. Reports of the toll and of responsibility differ."
+  flavor: "On 20 June 1987 gunmen killed 30 people, half of them children, in the village-guard village of Pınarcık in Mardin. Most accounts attribute the massacre to the PKK."
   eventConfidence: Moderate
 - id: DK-019
   campaign: C2
@@ -270,7 +240,7 @@
   campaign: C2
   title: Attacks on Rival Newroz Gatherings (Mar 1987)
   type: event
-  deckEligible: true
+  deckEligible: false
   unshaded:
     text: Place a Disputed Harm marker in Şırnak or Mardin (State choice). Europe -1.
     owner: state
@@ -447,7 +417,7 @@
   campaign: C2
   title: Attacks on Village Schools (Nov 1988)
   type: event
-  deckEligible: true
+  deckEligible: false
   unshaded:
     text: Place a PKK Harm marker in Mardin, Elazığ or Bingöl-Tunceli (State choice). Europe -1.
     owner: state
@@ -845,7 +815,7 @@
   eventConfidence: Moderate
 - id: DK-030
   campaign: C2
-  title: İkikaya Village Killings (Nov 1989)
+  title: İkiyaka Village Killings (Nov 1989)
   type: event
   deckEligible: true
   unshaded:
@@ -983,7 +953,7 @@
   type: event
   deckEligible: true
   unshaded:
-    text: 'Block only: place a State Harm marker in Mardin or Hakkari (State choice). No other effect.'
+    text: 'Block only: place a State Harm marker in Mardin or Hakkari (State choice).'
     owner: state
     effects:
     - type: choice

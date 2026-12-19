@@ -40,9 +40,9 @@ describe("P-04 Europe +1 cut", () => {
   it("replaced sides carry the new effects and text", () => {
     expect(cards["DK-014"]?.shaded?.text).toBe("Documentation begins: PKK Resources +1.");
     expect(cards["DK-014"]?.shaded?.effects).toEqual([{ type: "adjustTrack", track: "resources.pkk", delta: 1 }]);
-    expect(cards["DK-051"]?.shaded?.effects).toEqual([{ type: "adjustTrack", track: "resources.pkk", delta: 1 }]);
-    expect(cards["DK-053"]?.shaded?.text).toContain("Then Legitimacy -1 (calls for an inquiry).");
-    expect(cards["DK-053"]?.shaded?.effects.at(-1)).toEqual({ type: "adjustTrack", track: "legitimacy", delta: -1 });
+    expect(cards["DK-051"]?.shaded?.effects).toEqual([{ type: "adjustTrack", track: "resources.pkk", delta: 2 }]);
+    expect(cards["DK-053"]?.shaded?.text).toContain("Then Legitimacy -2.");
+    expect(cards["DK-053"]?.shaded?.effects.at(-1)).toEqual({ type: "adjustTrack", track: "legitimacy", delta: -2 });
     expect(JSON.stringify(cards["DK-100"]?.shaded?.effects)).toContain('"track":"resources.pkk","delta":2');
   });
 });

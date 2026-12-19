@@ -264,10 +264,13 @@ describe("Bingöl Road Killings (DK-059)", () => {
     expect(rb(play(placed, event("state", "unshaded")).state, "pkk")).toEqual({ hakkari: 1 });
   });
 
-  it("S: block only: PKK Harm and Ceasefire None, no marker, Europe unchanged", () => {
-    expect(card("DK-059")?.shaded?.blockOnly).toBe(true);
-    const { state } = play(cf(board("pkk", "DK-059"), "declared"), event("pkk", "shaded"));
-    expect([harm(state), track(state, "ceasefire"), rb(state, "pkk"), track(state, "europe")]).toEqual([1, "none", {}, 1]);
+  it("S: up to 3 Troops leave Bingöl-Tunceli for Available, Ceasefire None, no marker, Europe unchanged (designer 2026-12-19)", () => {
+    expect(card("DK-059")?.shaded?.blockOnly).toBe(false);
+    const start = setPieces(cf(board("pkk", "DK-059"), "declared"), "bingol-tunceli", "troops", 5);
+    const { state } = play(start, event("pkk", "shaded", [3]));
+    expect([pieces(state, "bingol-tunceli", "troops"), harm(state), track(state, "ceasefire"), rb(state, "pkk"), track(state, "europe")]).toEqual([{ default: 2 }, 0, "none", {}, 1]);
+    expect(pieces(play(start, event("pkk", "shaded", [1])).state, "bingol-tunceli", "troops")).toEqual({ default: 4 });
+    expect(codes(start, event("pkk", "shaded", [4]))).toEqual(["badAnswer"]);
   });
 });
 

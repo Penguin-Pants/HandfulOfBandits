@@ -423,11 +423,11 @@
           - {type: setFlag, flag: closureCase, value: true}
           - {type: setTrack, track: legalSpace, value: prosecuted}
   shaded:
-    text: "The case draws donors abroad: PKK Resources +1."
+    text: "The case draws donors abroad: PKK Resources +2."
     owner: pkk
     tier: T0
     effects:
-      - {type: adjustTrack, track: resources.pkk, delta: 1}
+      - {type: adjustTrack, track: resources.pkk, delta: 2}
   encoding: {status: encoded, encodedBy: "P3b-07a", reviewedAgainstText: true, note: "As the HEP Founded filing; with a case already filed (DEC-68) or Legal Space Banned (DEC-72) nothing happens"}
   eventConfidence: High
   deckEligible: true
@@ -462,18 +462,18 @@
   flavor: "In the early 1990s hundreds of Kurdish activists, journalists and suspected PKK supporters were shot by 'unknown perpetrators'. Kurdish Hizbullah carried out many killings; state links were alleged."
   type: event
   unshaded:
-    text: "Apply 07, section 10.1: remove 1 Office or 1 Guerrilla, in that priority, from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there."
+    text: "Remove 1 Office or 1 Guerrilla from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there."
     owner: state
     tier: T3
     effects:
       - {type: procedure, id: hizbullah.unattributed}
   shaded:
-    text: "Apply 07, section 10.1 as unshaded. Then Legitimacy -1 (calls for an inquiry)."
+    text: "Apply unshaded event text. Then Legitimacy -2."
     owner: pkk
     tier: T3
     effects:
       - {type: procedure, id: hizbullah.unattributed}
-      - {type: adjustTrack, track: legitimacy, delta: -1}
+      - {type: adjustTrack, track: legitimacy, delta: -2}
   encoding: {status: encoded, encodedBy: "P3b-07b", reviewedAgainstText: true, note: "Non-player procedure; open to both factions (05 s5 item 1 exception, DEC-68). Underground Guerrilla first; no target: nothing"}
   eventConfidence: Moderate
   deckEligible: true

@@ -109,11 +109,11 @@ describe("Prosecutor Files to Close HEP (DK-051)", () => {
     expect(codes(board("pkk", "DK-051"), event("pkk", "unshaded"))).toEqual(["sideRestricted"]);
   });
 
-  it("S: PKK Resources +1, Europe unchanged (P-04)", () => {
+  it("S: PKK Resources +2, Europe unchanged (P-04, designer 2026-12-19)", () => {
     const start = board("pkk", "DK-051");
     const after = play(start, event("pkk", "shaded")).state;
     expect(track(after, "europe")).toBe(1);
-    expect((track(after, "resources.pkk") as number) - (track(start, "resources.pkk") as number)).toBe(1);
+    expect((track(after, "resources.pkk") as number) - (track(start, "resources.pkk") as number)).toBe(2);
   });
 });
 
@@ -225,12 +225,12 @@ describe("Unattributed Killings in the Southeast (DK-053)", () => {
     expect(marker(state, "mardin", "disputedHarm")).toBe(1);
   });
 
-  it("with no target, no marker; S still gives Legitimacy -1 and no Europe (DEC-68, P-04)", () => {
+  it("with no target, no marker; S still gives Legitimacy -2 and no Europe (DEC-68, P-04)", () => {
     const empty = setPieces(setPieces(board("pkk", "DK-053"), "mardin", "guerrilla", 0), "sirnak", "guerrilla", 0);
     const state = play(empty, event("pkk", "shaded")).state;
     expect(ruleset.spaces.map((x) => marker(state, x.id, "disputedHarm")).reduce((a, n) => a + n, 0)).toBe(0);
     expect(track(state, "europe")).toBe(1);
-    expect(track(state, "legitimacy")).toBe((track(empty, "legitimacy") as number) - 1);
+    expect(track(state, "legitimacy")).toBe((track(empty, "legitimacy") as number) - 2);
   });
 
   it("both factions may execute both sides (05 s5 item 1 exception, DEC-68)", () => {

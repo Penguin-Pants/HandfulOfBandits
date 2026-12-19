@@ -31,7 +31,7 @@ const rows: readonly [string, "unshaded" | "shaded", readonly unknown[], object]
   ["DK-011","unshaded",[plan(["sirnak"])],active("sirnak",2)], ["DK-011","shaded",[],mod("ambush")],
   ["DK-013","unshaded",[{locations: ["kdp-zone"], sa: {locations: ["kdp-zone"], perLocation: {"kdp-zone": {moves: [{from: "hakkari", count: 2}]}}}}],marker("kdp-zone","disputedHarm")], ["DK-013","shaded",[2],track("resources.pkk",6)],
   ["DK-017","unshaded",[["kdp-zone"]],{spaces: {"kdp-zone": {pieces: {guerrilla: {underground: 2}}, markers: {disputedHarm: {default: 1}}}}}], ["DK-017","shaded",["hakkari",3],{spaces: {hakkari: {pieces: {guerrilla: {underground: 5}}}}}],
-  ["DK-018","unshaded",[2],{...marker("mardin","disputedHarm"),...track("europe",0)}], ["DK-018","shaded",["Redress",["hakkari"]],{...track("resources.pkk",3),...marker("hakkari","pkkHarm",0)}],
+  ["DK-018","unshaded",[2],{...marker("mardin","pkkHarm"),...track("europe",0)}], ["DK-018","shaded",[],marker("mardin","stateHarm")],
   ["DK-019","unshaded",[plan(["syria-bekaa"])],track("posture.syria","tolerant")], ["DK-019","shaded",[plan(["syria-bekaa"])],{spaces: {"syria-bekaa": {pieces: {guerrilla: {underground: 4}}}}}] /* DEC-96: free Rally place at the limit, Pop 1 + 1 Base */,
   ["DK-020","unshaded",[plan(["sirnak"]),plan(["hakkari"])],active("hakkari",2)], ["DK-020","shaded",[],{tracks: {legitimacy: 9,europe: 1}}],
   ["DK-021","unshaded",["sirnak"],{...marker("sirnak","disputedHarm"),...track("europe",0)}], ["DK-021","shaded",["mardin"],marker("mardin","disputedHarm")],
