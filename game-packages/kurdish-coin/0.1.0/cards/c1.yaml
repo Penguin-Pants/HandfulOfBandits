@@ -148,14 +148,14 @@
   - S-0248
 - id: DK-005
   campaign: C1
-  title: "KDP Orders PKK Out (Oct 1985)"
-  date: "1985-10"
-  flavor: "Iraqi Kurdistan, 1985. The KDP and the PKK fell out in the mid-1980s. Sources differ on the date of the break."
+  title: "KDP Cools on the PKK (1985-1987)"
+  date: "1985"
+  flavor: "A 1983 protocol let the PKK train in KDP-held Iraqi Kurdistan. Turkish pressure on the KDP grew after 1985, and the protocol had collapsed by 1987."
   type: event
   mandatory: true
   always:
     - {type: setTrack, track: posture.kdp, value: tolerant, ifEquals: host}
-    - {type: note, text: "The date of the KDP break is disputed (1985, 1987 or 1988). October 1985 is a design assumption. Evidence: Low."}
+    - {type: note, text: "If KDP is Host, set it to Tolerant. The date of the KDP break is disputed (1985, 1987 or 1988). October 1985 is a design assumption. Evidence: Low."}
   unshaded:
     text: "KDP posture one more step toward Hostile."
     owner: state
@@ -163,7 +163,7 @@
     effects:
       - {type: stepOrdinal, track: posture.kdp, direction: next, steps: 1}
   shaded:
-    text: "Guests stay: the PKK moves up to 3 Guerrillas from the KDP Zone to the PUK Zone or Hakkari, Underground, free, or places 2 Underground Guerrillas in the PUK Zone. PKK Resources +1."
+    text: "Guests stay: PKK free marches up to 3 Guerrillas from KDP Zone to the PUK Zone or Hakkari or places 2 Underground Guerrillas in the PUK Zone. Guerrillas stay Underground. PKK Resources +1."
     owner: pkk
     tier: T0
     effects:
@@ -310,7 +310,7 @@
   flavor: "With Syrian tolerance, the PKK trained recruits in the Lebanese Bekaa valley from the mid-1980s. The camp made Damascus the movement's main external lifeline."
   type: capability
   unshaded:
-    text: 'Camp watched: the State conducts a free Diplomacy targeting Syria with +1.'
+    text: 'Camp watched: State conducts a free Diplomacy targeting Syria with +1.'
     owner: state
     tier: T0
     effects:
@@ -321,8 +321,7 @@
         - syria-bekaa
         bonus: 1
   shaded:
-    text: 'PKK Capability (Academy): while Syria is Host or Tolerant, a Rally in Syria-Bekaa places up to 2 extra
-      Guerrillas there.'
+    text: 'PKK Capability (Academy): while Syria is Host or Tolerant, Rally in Syria-Bekaa places up to 2 extra Guerrillas.'
     owner: pkk
     tier: T0
     effects:
@@ -521,7 +520,7 @@
   - S-0534
 - id: DK-014
   campaign: C1
-  title: "Human Rights Association Founded (Jul 1986)"
+  title: "Human Rights Association Founded"
   date: "1986-07-17"
   flavor: "Lawyers, writers and former prisoners founded the Human Rights Association in July 1986. Its branches in the southeast became the main civilian record of abuses by all sides."
   type: event
@@ -589,16 +588,27 @@
       - {type: stepOrdinal, track: posture.iran, direction: next, steps: 1}
       - {type: setPieceState, piece: guerrilla, space: iran, from: underground, to: active, count: all}
   shaded:
-    text: "No hot pursuit into Iran: move up to 2 Guerrillas from Hakkari or Van hinterland to Iran, free and Underground. They ignore posture entry limits."
+    text: "No hot pursuit into Iran: move up to 2 Guerrillas from Hakkari or Van hinterland to or from Iran, free and Underground. They ignore posture entry limits."
     owner: pkk
     tier: T0
     effects:
-      - type: forEachSpace
-        where: {type: spaceIn, spaces: [hakkari, van-rural]}
-        min: 1
-        max: 1
-        effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 2}, from: selected, to: iran}]
-  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Doc 56 s2.3 (doc 55 H3 to H5). Shaded: an Event move ignores posture entry; stacking still caps Iran at 4 Guerrillas (IR-32)"}
+      - type: choice
+        options:
+          - label: To Iran
+            effects:
+              - type: forEachSpace
+                where: {type: spaceIn, spaces: [hakkari, van-rural]}
+                min: 1
+                max: 1
+                effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 2}, from: selected, to: iran}]
+          - label: From Iran
+            effects:
+              - type: forEachSpace
+                where: {type: spaceIn, spaces: [hakkari, van-rural]}
+                min: 1
+                max: 1
+                effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 2}, from: iran, to: selected}]
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Doc 56 s2.3 (doc 55 H3 to H5). Shaded: an Event move ignores posture entry; stacking still caps Iran at 4 Guerrillas (IR-32). Both directions (designer 2026-12-19); Ağrı-Iğdır is not added"}
   eventConfidence: High
   deckEligible: true
   sources: [R-GUNDOGAN03, R-GUNTER91, R-JENKINS12]

@@ -15,7 +15,7 @@ const CASES: readonly (readonly [string, GameState, AnyCommand])[] = [
   ["H-iran-march", tolerant, op("pkk", "limitedOp", { op: "pkk.march", locations: ["iran"], perLocation: { iran: { moves: [{ from: "hakkari", count: 1 }] } } })],
   ["H-iran-rally", tolerant, op("pkk", "limitedOp", { op: "pkk.rally", locations: ["iran"], perLocation: { iran: { option: "place" } } })],
   ["S-iran-DK-110-unshaded", setPieces(board("state", "DK-110", "C1", "restricted"), "iran", "guerrilla", 2), event("state", "unshaded")],
-  ["S-iran-DK-110-shaded", board("pkk", "DK-110", "C1", "hostile"), event("pkk", "shaded", [["hakkari"], 2])],
+  ["S-iran-DK-110-shaded", board("pkk", "DK-110", "C1", "hostile"), event("pkk", "shaded", [0, ["hakkari"], 2])],
   ["S-iran-DK-111-unshaded", board("state", "DK-111", "C2", "tolerant"), event("state", "unshaded", ["Van hinterland", sweep("van-rural")])],
   ["S-iran-DK-111-shaded", setPieces(board("pkk", "DK-111", "C2", "tolerant"), "iran", "guerrilla", 2), event("pkk", "shaded", [["hakkari"], 2])],
   ["S-iran-DK-112-unshaded", setPieces(setPieces(board("state", "DK-112", "C4", "tolerant"), "iran", "guerrilla", 2), "iran", "pkkBase", 1), event("state", "unshaded")],

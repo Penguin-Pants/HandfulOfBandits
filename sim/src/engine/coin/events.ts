@@ -11,7 +11,7 @@ import type { CardEffect, CountSpec, Effect, FactionId, JsonObject, JsonValue, P
 import { shiftHost } from "./ops/sa/host-actions.ts";
 import { HOST_OF, PIECE, FACE, TRACK } from "./ops/ids.ts";
 import { adjustEurope, count, resources } from "./ops/common.ts";
-import { procedures } from "./procedures.ts";
+import { procedures, unattributedKillings, unattributedTarget } from "./procedures.ts";
 import { control } from "./derive.ts";
 import type { ActionOptions, ActionPart } from "./ops/action.ts";
 import { asList, asObject, asString } from "./ops/plan.ts";
@@ -233,6 +233,18 @@ function runOne(run: EventRun, cursor: Cursor, e: CardEffect): void {
     case "procedure": {
       const procedure = procedures[e.id];
       if (procedure === undefined) throw new RangeError(`Unknown procedure "${e.id}"`);
+      if (e.id === "hizbullah.unattributed") {
+        // DK-053 (DEC-114): with an Office and a Guerrilla in the target space, the executing faction chooses.
+        const found = unattributedTarget(ctx);
+        if (found !== undefined && found.kinds.length > 1) {
+          const labels = ["Office", "Guerrilla"];
+          const value = answer(run, cursor, { kind: "option", prompt: `Remove an Office or a Guerrilla in ${found.space}`, options: labels, min: 1, max: 1, space: found.space });
+          const index = typeof value === "number" ? value : labels.indexOf(asString(value) ?? "");
+          if (index !== 0 && index !== 1) ask(run, "badAnswer", `Answer one of: ${labels.join(", ")}.`);
+          unattributedKillings(ctx, index === 0 ? "office" : "guerrilla");
+        } else unattributedKillings(ctx);
+        return;
+      }
       procedure(ctx);
       return;
     }

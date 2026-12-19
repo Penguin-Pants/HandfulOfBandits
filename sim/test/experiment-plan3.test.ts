@@ -180,11 +180,11 @@ describe("experiment cards (audit Plan 3 A3)", () => {
   it("lists every package card side once, counts Propaganda by reveal and never invents a no-effect count for a reveal", () => {
     const cards = Object.values(kurdish.ruleset.cards);
     const rows = cardRows(cards, { "DK-001 unshaded": { runs: 3, noEffect: 3 }, "DK-001 shaded": { runs: 2, noEffect: 1 }, "DK-015 pivotal": { runs: 4, noEffect: 0 } }, { "DK-016": 5 });
-    expect(rows).toHaveLength(201); // 96 cards x 2 sides (90 plus 6 Iran cards, doc 56 s2.3), 4 Pivotals, 5 Propaganda (audit section 3.1)
+    expect(rows).toHaveLength(207); // 99 cards x 2 sides (90 plus 6 Iran cards, doc 56 s2.3, plus DK-101, DK-102 and DK-108, DEC-113), 4 Pivotals, 5 Propaganda (audit section 3.1)
     expect(rows.find((r) => r.id === "DK-016")).toMatchObject({ side: "propaganda", runs: 5, noEffect: null });
     expect(rows.find((r) => r.id === "DK-015")).toMatchObject({ side: "pivotal", runs: 4 });
     const text = renderCardCoverage(rows, ["run"], 1);
-    expect(text).toContain("Event sides that ran: 2 of 192, 1 with an effect at least once. Pivotals played: 1 of 4.");
+    expect(text).toContain("Event sides that ran: 2 of 198, 1 with an effect at least once. Pivotals played: 1 of 4.");
     expect(text).toContain("DK-098 pivotal");
   });
 
@@ -199,7 +199,7 @@ describe("experiment cards (audit Plan 3 A3)", () => {
     const commands = games.flatMap((id) => readJournal(run, id).flatMap((e) => (e.t === "step" ? [e.command] : [])));
     const table = readFileSync(out, "utf8").split("\n").filter((l) => /^\| DK-/.test(l)).map((l) => l.split("|").map((x) => x.trim()));
     const sum = (side: (s: string) => boolean): number => table.filter((c) => side(c[5] ?? "")).reduce((n, c) => n + Number(c[6]), 0);
-    expect(table).toHaveLength(201);
+    expect(table).toHaveLength(207);
     expect(commands.filter((c) => c.type === "ChooseEvent").length).toBeGreaterThan(0);
     expect(sum((s) => s === "unshaded" || s === "shaded")).toBe(commands.filter((c) => c.type === "ChooseEvent").length);
     expect(sum((s) => s === "pivotal")).toBe(commands.filter((c) => c.type === "PlayPivotal").length);

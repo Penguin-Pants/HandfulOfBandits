@@ -40,17 +40,17 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 *In March 1985 the PKK created the ERNK, a political front to organize supporters in towns, cities and the diaspora. It gave the armed movement a civilian network.*
 
-### DK-005 · KDP Orders PKK Out (Oct 1985)
+### DK-005 · KDP Cools on the PKK (1985-1987)
 
 **Mandatory structural card.**
 
-**Always:** If KDP is Host, set it to Tolerant. The date of the KDP break is disputed (1985, 1987 or 1988). October 1985 is a design assumption. Evidence: Low.
+**Always:** If KDP is Host, set it to Tolerant. If KDP is Host, set it to Tolerant. The date of the KDP break is disputed (1985, 1987 or 1988). October 1985 is a design assumption. Evidence: Low.
 
 **U:** KDP posture one more step toward Hostile.
 
-**S:** Guests stay: the PKK moves up to 3 Guerrillas from the KDP Zone to the PUK Zone or Hakkari, Underground, free, or places 2 Underground Guerrillas in the PUK Zone. PKK Resources +1.
+**S:** Guests stay: PKK free marches up to 3 Guerrillas from KDP Zone to the PUK Zone or Hakkari or places 2 Underground Guerrillas in the PUK Zone. Guerrillas stay Underground. PKK Resources +1.
 
-*Iraqi Kurdistan, 1985. The KDP and the PKK fell out in the mid-1980s. Sources differ on the date of the break.*
+*A 1983 protocol let the PKK train in KDP-held Iraqi Kurdistan. Turkish pressure on the KDP grew after 1985, and the protocol had collapsed by 1987.*
 
 ### DK-006 · Chiefs Enter the Guard System (1985)
 
@@ -78,9 +78,9 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 ### DK-009 · Bekaa Training Academy (1986)
 
-**U:** Camp watched: the State conducts a free Diplomacy targeting Syria with +1.
+**U:** Camp watched: State conducts a free Diplomacy targeting Syria with +1.
 
-**S:** PKK Capability (Academy): while Syria is Host or Tolerant, a Rally in Syria-Bekaa places up to 2 extra Guerrillas there.
+**S:** PKK Capability (Academy): while Syria is Host or Tolerant, Rally in Syria-Bekaa places up to 2 extra Guerrillas.
 
 *With Syrian tolerance, the PKK trained recruits in the Lebanese Bekaa valley from the mid-1980s. The camp made Damascus the movement's main external lifeline.*
 
@@ -116,7 +116,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 *After a PKK ambush near Uludere killed twelve soldiers in August 1986, Turkish aircraft and troops struck PKK camps across the Iraqi border. Iran and Libya condemned the raid.*
 
-### DK-014 · Human Rights Association Founded (Jul 1986)
+### DK-014 · Human Rights Association Founded
 
 **U:** Tolerated civil society: Legitimacy +1.
 
@@ -142,7 +142,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Security agreement of 28 November: Iran posture one step toward Hostile. Activate all Guerrillas in Iran.
 
-**S:** No hot pursuit into Iran: move up to 2 Guerrillas from Hakkari or Van hinterland to Iran, free and Underground. They ignore posture entry limits.
+**S:** No hot pursuit into Iran: move up to 2 Guerrillas from Hakkari or Van hinterland to or from Iran, free and Underground. They ignore posture entry limits.
 
 *In late 1984 Tehran refused a Turkish hot pursuit pact, then signed a security agreement on 28 November.*
 
@@ -166,11 +166,11 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 ### DK-018 · Killings at Pınarcık (Jun 1987)
 
-**U:** Place a Disputed Harm marker in Mardin. Place up to 2 Village Guards there (needs Law 3175). Europe -1.
+**U:** Place a PKK Harm marker in Mardin. Place up to 2 Village Guards there (needs Law 3175). Europe -1.
 
-**S:** Place a Disputed Harm marker in Mardin. The PKK may pay 2 Resources to remove 1 PKK Harm marker anywhere.
+**S:** Block only: place a State Harm marker in Mardin.
 
-*Pınarcık village, Mardin province, 20 June 1987. Many villagers were killed. Reports of the toll and of responsibility differ.*
+*On 20 June 1987 gunmen killed 30 people, half of them children, in the village-guard village of Pınarcık in Mardin. Most accounts attribute the massacre to the PKK.*
 
 ### DK-019 · Syria Security Protocol (Jul 1987)
 
@@ -268,11 +268,11 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 *The SHP expelled seven Kurdish deputies after the Paris conference. The expulsions led directly to the first pro-Kurdish legal party, HEP, in 1990.*
 
-### DK-030 · İkikaya Village Killings (Nov 1989)
+### DK-030 · İkiyaka Village Killings (Nov 1989)
 
 **U:** Place a PKK Harm marker in Hakkari. Europe -1. Place 1 Village Guard in Hakkari (needs Law 3175).
 
-**S:** Block only: place a PKK Harm marker in Hakkari. No other effect.
+**S:** Replace 2 Village Guards in Hakkari with 2 Active PKK Guerrillas.
 
 *On 24 November 1989 PKK fighters killed 28 people, including children, in İkiyaka village near Yüksekova. Many victims belonged to village-guard families.*
 
@@ -286,15 +286,15 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 ### DK-032 · Lawyer Access Decree (Sep 1989)
 
-**U:** Custody reform: Legitimacy +2.
+**U:** Custody reform on paper: Legitimacy +1. Shift an opposition space one move towards neutral.
 
-**S:** Lawyers barred again: Legitimacy -1.
+**S:** Lawyers barred again: Legitimacy -1. Shift one neutral space towards opposition.
 
 *A September 1989 decree promised detainees immediate access to a lawyer. Human rights groups reported that police and gendarmes rarely allowed it.*
 
 ### DK-033 · Abuse and Killings in Custody Reported (1989)
 
-**U:** Block only: place a State Harm marker in Mardin or Hakkari (State choice). No other effect.
+**U:** Block only: place a State Harm marker in Mardin or Hakkari (State choice).
 
 **S:** Place a State Harm marker in Mardin or Hakkari (PKK choice). Legitimacy -1. Shift that space one level toward Opposition.
 
@@ -325,6 +325,14 @@ Current package text is reproduced below for reading beside the rules. Original 
 **S:** Infiltration of April 1989: place 1 PKK Base and 1 Guerrilla in Iran. Then move up to 2 Guerrillas from Iran to Hakkari, Van hinterland or Ağrı-Iğdır, Underground.
 
 *From the late 1980s PKK units operated in the mountains along the Iranian border.*
+
+### DK-101 · Right of Individual Petition (Jan 1987)
+
+**U:** Turkey courts Europe: Legitimacy +1. Europe -1.
+
+**S:** Petitions reach Strasbourg: Europe +1. If 2 or more State Harm markers are on the map, Legitimacy -1.
+
+*In January 1987 Turkey let individuals petition the European Commission of Human Rights. A decade later Kurdish villagers used that right to win landmark cases against the state.*
 
 ## A.3 Campaign C3: 1990–1992
 
@@ -380,7 +388,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** The State conducts a free Sweep and a free Assault in the KDP Zone through Cross-Border (access and Disputed Harm rules apply).
 
-**S:** Criticism of the operation: Legitimacy -1. Move up to 3 Guerrillas from the KDP Zone to the PUK Zone, Underground.
+**S:** Criticism of the operation: Legitimacy -1. Move up to 3 Guerrillas from the KDP Zone to the PUK Zone, Hakkari or Şırnak (PKK chooses), Underground.
 
 *In August 1991 Turkish aircraft and troops hit PKK camps across the Iraqi border after an attack on a border post. It was the first large operation into the post-war vacuum.*
 
@@ -452,7 +460,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Place the Closure Case marker now if none is on the track. Legal Space to Prosecuted.
 
-**S:** The case draws donors abroad: PKK Resources +1.
+**S:** The case draws donors abroad: PKK Resources +2.
 
 *In July 1992 the chief prosecutor asked the Constitutional Court to close HEP for separatism. The case set a pattern repeated against each successor party.*
 
@@ -466,9 +474,9 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 ### DK-053 · Unattributed Killings in the Southeast (1992)
 
-**U:** Apply 07, section 10.1: remove 1 Office or 1 Guerrilla, in that priority, from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there.
+**U:** Remove 1 Office or 1 Guerrilla (State choice) from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there.
 
-**S:** Apply 07, section 10.1 as unshaded. Then Legitimacy -1 (calls for an inquiry).
+**S:** Apply the unshaded effect, with the PKK making the choice. Then Legitimacy -2.
 
 *In the early 1990s hundreds of Kurdish activists, journalists and suspected PKK supporters were shot by 'unknown perpetrators'. Kurdish Hizbullah carried out many killings; state links were alleged.*
 
@@ -477,6 +485,22 @@ Current package text is reproduced below for reading beside the rules. Original 
 **Propaganda:** Conduct a Propaganda round (6.0). No player Event choice.
 
 *1990-1992: serhildan, legal Kurdish politics and the post-Gulf War vacuum transform the conflict.*
+
+### DK-102 · Euphrates Waters Halted (Jan 1990)
+
+**U:** Water leverage: the State conducts a free Diplomacy targeting Syria with +1.
+
+**S:** Damascus retaliates: Syria posture one step toward Host. PKK Resources +1.
+
+*In January 1990 Turkey stopped the Euphrates for a month to fill the Atatürk Dam. Syria protested, and Turkish officials linked water to Syria's support for the PKK.*
+
+### DK-108 · German Arms Deliveries Halted (1992)
+
+**U:** Deliveries resume: State Resources +2.
+
+**S:** Arms halt: State Resources -2. Europe +1.
+
+*In 1992 reports that German-supplied armor was used against Kurds led Bonn to halt deliveries, and the defence minister resigned. Deliveries later resumed.*
 
 ## A.4 Campaign C4: 1993–1995
 
@@ -508,7 +532,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Place a PKK Harm marker in Bingöl-Tunceli. Ceasefire to None; place the PKK Restraint Broken marker. Europe -1.
 
-**S:** Block only: place a PKK Harm marker in Bingöl-Tunceli. Ceasefire to None. No other effect.
+**S:** Remove up to 3 Troops in Bingöl-Tunceli. Ceasefire to None.
 
 *On 24 May 1993 PKK fighters stopped a bus on the Bingöl-Elazığ road and killed 33 unarmed conscripts. The killings ended the ceasefire.*
 
@@ -760,7 +784,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** With KDP help: the State conducts a free Sweep and a free Assault in the KDP Zone through Cross-Border. If KDP is Hostile, ignore the Mountain modifier and move KDP one step toward Aligned with Turkey.
 
-**S:** Fighters shift to the PUK Zone: move up to 4 Guerrillas from the KDP Zone to the PUK Zone, Underground. State Resources -2.
+**S:** Fighters shift away from the operation: move up to 4 Guerrillas from the KDP Zone to the PUK Zone, Hakkari or Şırnak (PKK chooses), Underground. State Resources -2.
 
 *In May 1997 Turkish forces launched Operation Hammer in northern Iraq, fighting alongside the KDP. The PKK shifted toward PUK-held areas.*
 

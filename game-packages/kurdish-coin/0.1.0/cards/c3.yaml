@@ -173,12 +173,16 @@
       - {type: freeAction, action: state.sweep, constraints: {spaces: [kdp-zone], sa: state.cross-border}}
       - {type: freeAction, action: state.assault, constraints: {spaces: [kdp-zone], sa: state.cross-border, noLift: true}}
   shaded:
-    text: "Criticism of the operation: Legitimacy -1. Move up to 3 Guerrillas from the KDP Zone to the PUK Zone, Underground."
+    text: "Criticism of the operation: Legitimacy -1. Move up to 3 Guerrillas from the KDP Zone to the PUK Zone, Hakkari or Şırnak (PKK chooses), Underground."
     owner: pkk
     tier: T1
     effects:
       - {type: adjustTrack, track: legitimacy, delta: -1}
-      - {type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 3}, from: kdp-zone, to: puk-zone}
+      - type: choice
+        options:
+          - {label: PUK Zone, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 3}, from: kdp-zone, to: puk-zone}]}
+          - {label: Hakkari, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 3}, from: kdp-zone, to: hakkari}]}
+          - {label: Şırnak, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 3}, from: kdp-zone, to: sirnak}]}
   encoding: {status: encoded, encodedBy: "P3b-07c", reviewedAgainstText: true, note: "One Cross-Border lift, with the Sweep; the Assault's Cross-Border moves no Troops (noLift, DEC-68)"}
   eventConfidence: Moderate
   deckEligible: true
@@ -419,11 +423,11 @@
           - {type: setFlag, flag: closureCase, value: true}
           - {type: setTrack, track: legalSpace, value: prosecuted}
   shaded:
-    text: "The case draws donors abroad: PKK Resources +1."
+    text: "The case draws donors abroad: PKK Resources +2."
     owner: pkk
     tier: T0
     effects:
-      - {type: adjustTrack, track: resources.pkk, delta: 1}
+      - {type: adjustTrack, track: resources.pkk, delta: 2}
   encoding: {status: encoded, encodedBy: "P3b-07a", reviewedAgainstText: true, note: "As the HEP Founded filing; with a case already filed (DEC-68) or Legal Space Banned (DEC-72) nothing happens"}
   eventConfidence: High
   deckEligible: true
@@ -458,19 +462,19 @@
   flavor: "In the early 1990s hundreds of Kurdish activists, journalists and suspected PKK supporters were shot by 'unknown perpetrators'. Kurdish Hizbullah carried out many killings; state links were alleged."
   type: event
   unshaded:
-    text: "Apply 07, section 10.1: remove 1 Office or 1 Guerrilla, in that priority, from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there."
+    text: "Remove 1 Office or 1 Guerrilla (State choice) from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there."
     owner: state
     tier: T3
     effects:
       - {type: procedure, id: hizbullah.unattributed}
   shaded:
-    text: "Apply 07, section 10.1 as unshaded. Then Legitimacy -1 (calls for an inquiry)."
+    text: "Apply the unshaded effect, with the PKK making the choice. Then Legitimacy -2."
     owner: pkk
     tier: T3
     effects:
       - {type: procedure, id: hizbullah.unattributed}
-      - {type: adjustTrack, track: legitimacy, delta: -1}
-  encoding: {status: encoded, encodedBy: "P3b-07b", reviewedAgainstText: true, note: "Non-player procedure; open to both factions (05 s5 item 1 exception, DEC-68). Underground Guerrilla first; no target: nothing"}
+      - {type: adjustTrack, track: legitimacy, delta: -2}
+  encoding: {status: encoded, encodedBy: "P3b-07b", reviewedAgainstText: true, note: "Open to both factions (05 s5 item 1 exception, DEC-68). Target space: highest-Pop with an Office or a Guerrilla. With both there, the executing faction chooses which one goes (designer 2026-12-19, DEC-114); the Underground Guerrilla goes first; no target: nothing"}
   eventConfidence: Moderate
   deckEligible: true
   sources: [E-0087, S-0073]
@@ -487,3 +491,51 @@
     tier: T0
   encoding: {status: encoded, reviewedAgainstText: true}
   sources: []
+
+- id: DK-102
+  campaign: C3
+  title: "Euphrates Waters Halted (Jan 1990)"
+  date: "1990-01"
+  flavor: "In January 1990 Turkey stopped the Euphrates for a month to fill the Atatürk Dam. Syria protested, and Turkish officials linked water to Syria's support for the PKK."
+  type: event
+  unshaded:
+    text: "Water leverage: the State conducts a free Diplomacy targeting Syria with +1."
+    owner: state
+    tier: T0
+    effects:
+      - {type: freeAction, action: state.diplomacy, constraints: {spaces: [syria-bekaa], bonus: 1}}
+  shaded:
+    text: "Damascus retaliates: Syria posture one step toward Host. PKK Resources +1."
+    owner: pkk
+    tier: T0
+    effects:
+      - {type: stepOrdinal, track: posture.syria, direction: previous, steps: 1}
+      - {type: adjustTrack, track: resources.pkk, delta: 1}
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Designer-approved new card (DEC-113). Unshaded as DK-009 unshaded"}
+  eventConfidence: Moderate
+  deckEligible: true
+  sources: [R-NATION-WATER, R-OLSON]
+
+- id: DK-108
+  campaign: C3
+  title: "German Arms Deliveries Halted (1992)"
+  date: "1992-03"
+  flavor: "In 1992 reports that German-supplied armor was used against Kurds led Bonn to halt deliveries, and the defence minister resigned. Deliveries later resumed."
+  type: event
+  unshaded:
+    text: "Deliveries resume: State Resources +2."
+    owner: state
+    tier: T0
+    effects:
+      - {type: adjustTrack, track: resources.state, delta: 2}
+  shaded:
+    text: "Arms halt: State Resources -2. Europe +1."
+    owner: pkk
+    tier: T0
+    effects:
+      - {type: adjustTrack, track: resources.state, delta: -2}
+      - {type: adjustTrack, track: europe, delta: 1}
+  encoding: {status: encoded, encodedBy: claude, reviewedAgainstText: true, note: "Designer-approved new card (DEC-113). The shaded side raises Europe (DEC-109 count 13 to 15)"}
+  eventConfidence: Moderate
+  deckEligible: true
+  sources: [R-PACKAGE]

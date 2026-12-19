@@ -528,7 +528,7 @@ Use the Harm attribution printed on the card. Disputed Harm remains Disputed unl
 
 ## 5.6 Kurdish Hizbullah and Covert Violence
 
-Event cards, not players, represent Kurdish Hizbullah and unattributed killings. No player owns or orders them, and card titles stay neutral. When the card DK-053 runs its procedure: if any of Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland holds an Office, remove one Office from the highest-Pop such space. Otherwise remove one Guerrilla, Underground first, from the highest-Pop such space that holds a Guerrilla. Break ties in this order: Mardin, Diyarbakır City, Diyarbakır hinterland, Şırnak. The executing faction does not choose the target. Place a Disputed Harm marker there. The Event does nothing if there is no target.
+Event cards, not players, represent Kurdish Hizbullah and unattributed killings. No player owns or orders them, and card titles stay neutral. When the card DK-053 runs, find the highest-Pop space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland that holds an Office or a Guerrilla. Break ties in this order: Mardin, Diyarbakır City, Diyarbakır hinterland, Şırnak. The executing faction does not choose the space. If the space holds both an Office and a Guerrilla, the executing faction chooses which one to remove. Otherwise remove the one it holds. Remove an Underground Guerrilla first. Place a Disputed Harm marker there. The Event does nothing if there is no such space (DEC-114).
 
 Cards that reveal Covert markers reveal them as 4.2.5 describes. A card that says "reveal up to two" lets the executor stop after one.
 

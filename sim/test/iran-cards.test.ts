@@ -72,13 +72,22 @@ describe("DK-110 Tehran Refuses Hot Pursuit", () => {
   });
 
   it("shaded: up to 2 Guerrillas from Hakkari or Van hinterland to Iran, Underground, even at Hostile (IR-32, IR-35)", () => {
-    const s = event(iran(pkk, "hostile"), "DK-110", "shaded", [["hakkari"], 2]);
+    const s = event(iran(pkk, "hostile"), "DK-110", "shaded", [0, ["hakkari"], 2]);
     expect([pieces(s, "iran", "guerrilla"), pieces(s, "hakkari", "guerrilla"), posture(s)]).toEqual([{ underground: 2, active: 0 }, { underground: 0, active: 0 }, "hostile"]);
-    expect(codes(iran(pkk, "restricted"), "DK-110", "shaded", [["sirnak"], 1])).toEqual(["badAnswer"]);
+    expect(codes(iran(pkk, "restricted"), "DK-110", "shaded", [0, ["sirnak"], 1])).toEqual(["badAnswer"]);
+  });
+
+  it("shaded: up to 2 Guerrillas from Iran to Hakkari or Van hinterland, Underground, even at Hostile (designer 2026-12-19)", () => {
+    for (const space of ["hakkari", "van-rural"]) {
+      const start = setPieces(setPieces(iran(pkk, "hostile", 1, 0, 2), space, "guerrilla", 0), space, "guerrilla", 0, "active");
+      const s = event(start, "DK-110", "shaded", [1, [space], 2]);
+      expect([pieces(s, "iran", "guerrilla"), pieces(s, space, "guerrilla"), posture(s)]).toEqual([{ underground: 1, active: 0 }, { underground: 2, active: 0 }, "hostile"]);
+    }
+    expect(codes(iran(pkk, "restricted", 2), "DK-110", "shaded", [1, ["agri-igdir"], 1])).toEqual(["badAnswer"]);
   });
 
   it("shaded: never above 4 Guerrillas in Iran (IR-32)", () => {
-    const s = event(iran(pkk, "restricted", 3), "DK-110", "shaded", [["hakkari"], 2]);
+    const s = event(iran(pkk, "restricted", 3), "DK-110", "shaded", [0, ["hakkari"], 2]);
     expect([pieces(s, "iran", "guerrilla"), pieces(s, "hakkari", "guerrilla")]).toEqual([{ underground: 4, active: 0 }, { underground: 1, active: 0 }]);
   });
 });

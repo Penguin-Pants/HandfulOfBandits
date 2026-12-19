@@ -10,22 +10,31 @@ import { ban, localWins, officeLines, successor } from "./propaganda/legal-polit
 import { onMap, revealRandomCovert } from "./propaganda/legitimacy.ts";
 
 /**
- * Unattributed killings (07 s10.1 item 2; DK-053, DEC-68). No faction chooses: remove 1 Office from the
- * highest-Pop listed space with one, else 1 Guerrilla (Underground first) from the highest-Pop listed
- * space with one. Ties go in the `hizbullah.spaces` order. Place a Disputed Harm marker there.
+ * Unattributed killings (07 s10.1 item 2; DK-053, DEC-68, DEC-114). The target is the highest-Pop listed
+ * space with an Office or a Guerrilla; ties go in the `hizbullah.spaces` order. No Office-first priority.
+ * With both there, the executing faction chooses which one to remove (`UnattributedKind`).
  */
-function unattributedKillings(ctx: Exec): void {
-  const ref = "07 s10.1 item 2";
+export type UnattributedKind = "office" | "guerrilla";
+
+export function unattributedTarget(ctx: Exec): { readonly space: string; readonly kinds: readonly UnattributedKind[] } | undefined {
   const order = param(ctx.ruleset, "hizbullah.spaces", "list").map(String);
   const pop = (id: string): number => space(ctx.ruleset, id)?.pop ?? 0;
-  const highest = (ok: (id: string) => boolean): string | undefined => order.filter(ok).reduce<string | undefined>((best, id) => (best === undefined || pop(id) > pop(best) ? id : best), undefined);
-  const office = highest((id) => markers(ctx.state, id, MARKER.office) > 0);
-  const target = office ?? highest((id) => count(ctx.state, id, PIECE.guerrilla) > 0);
-  if (target === undefined) {
+  const kindsAt = (id: string): UnattributedKind[] => [...(markers(ctx.state, id, MARKER.office) > 0 ? (["office"] as const) : []), ...(count(ctx.state, id, PIECE.guerrilla) > 0 ? (["guerrilla"] as const) : [])];
+  const best = order.filter((id) => kindsAt(id).length > 0).reduce<string | undefined>((top, id) => (top === undefined || pop(id) > pop(top) ? id : top), undefined);
+  return best === undefined ? undefined : { space: best, kinds: kindsAt(best) };
+}
+
+/** Remove the chosen kind from the target and place a Disputed Harm marker there. `kind` defaults to the only kind present. */
+export function unattributedKillings(ctx: Exec, kind?: UnattributedKind): void {
+  const ref = "07 s10.1 item 2";
+  const found = unattributedTarget(ctx);
+  if (found === undefined) {
     ctx.log("EffectSkipped", { effect: "procedure", procedure: "hizbullah.unattributed", reason: "noTarget" }, ref);
     return;
   }
-  if (office !== undefined) ctx.apply({ type: "removeMarker", marker: MARKER.office, space: target, side: SINGLE_FACE, ruleRef: ref, assumptionRef: null });
+  const target = found.space;
+  const removed = kind ?? found.kinds[0];
+  if (removed === "office") ctx.apply({ type: "removeMarker", marker: MARKER.office, space: target, side: SINGLE_FACE, ruleRef: ref, assumptionRef: null });
   else {
     const face = count(ctx.state, target, PIECE.guerrilla, FACE.underground) > 0 ? FACE.underground : FACE.active;
     ctx.apply({ type: "removePieces", piece: PIECE.guerrilla, state: face, count: 1, space: target, to: "available", ruleRef: ref, assumptionRef: null });
@@ -70,7 +79,7 @@ export const procedures: Readonly<Record<string, (ctx: Exec) => void>> = {
   "legal.officeLines": officeLines,
   "legal.localWins": localWins,
   "covert.revealRandom": (ctx) => { revealRandomCovert(ctx, "Covert reveal", "07 s10.2 item 2"); },
-  "hizbullah.unattributed": unattributedKillings,
+  "hizbullah.unattributed": (ctx) => { unattributedKillings(ctx); },
   "ceasefire.declare": declareCeasefire,
   "ceasefire.accept": acceptCeasefire,
   "ceasefire.end": (ctx) => { endCeasefire(ctx, CARD_REF); },

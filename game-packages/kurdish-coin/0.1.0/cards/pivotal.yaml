@@ -89,7 +89,7 @@
     text: "Syria posture is Tolerant or Restricted, and Legitimacy is 5 or more"
     if: {type: all, of: [{type: trackIn, track: posture.syria, values: [tolerant, restricted]}, {type: trackAtLeast, track: legitimacy, value: 5}]}
   unshaded:
-    text: "Earliest C5. Precondition: Syria posture is Tolerant or Restricted and Legitimacy is 5 or more. Effect: Syria posture to Hostile. Leadership flips to Abroad. PKK pieces in Syria-Bekaa stay but earn nothing."
+    text: "Earliest C5. Condition: Syria is Tolerant or Restricted and Legitimacy is 5 or more. Move Syria to Hostile with the normal Hostile entry: Guerrillas in Syria-Bekaa Activate and the Leadership goes Abroad (8.1). PKK pieces there stay but earn no income."
     owner: state
     tier: T0
     effects:

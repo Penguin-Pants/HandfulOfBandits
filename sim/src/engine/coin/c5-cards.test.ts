@@ -442,12 +442,17 @@ describe("Operation Hammer (DK-082)", () => {
     expect([zone(aligned) > zone(run("hostile")), track(aligned, "posture.kdp")]).toEqual([true, "aligned"]);
   });
 
-  it("S: up to 4 Guerrillas from the KDP Zone to the PUK Zone, Underground; State Resources -2", () => {
+  it("S: up to 4 Guerrillas from the KDP Zone to the PUK Zone, Hakkari or Şırnak, Underground; State Resources -2 (DEC-110)", () => {
     const s = setPieces(setPieces(setPieces(board("pkk", "DK-082"), "kdp-zone", "guerrilla", 0), "kdp-zone", "guerrilla", 5, "active"), "puk-zone", "guerrilla", 0);
-    const { state } = play(s, event("pkk", "shaded", [4]));
+    const { state } = play(s, event("pkk", "shaded", [0, 4]));
     expect([pieces(state, "puk-zone", "guerrilla")["underground"], units(state, "kdp-zone", "guerrilla")]).toEqual([4, 1]);
     expect(track(state, "resources.state")).toBe(Number(track(s, "resources.state")) - 2);
-    expect(codes(s, event("pkk", "shaded", [5]))).toEqual(["badAnswer"]);
+    expect(codes(s, event("pkk", "shaded", [0, 5]))).toEqual(["badAnswer"]);
+    for (const [index, space] of [[1, "hakkari"], [2, "sirnak"]] as const) {
+      const moved = play(s, event("pkk", "shaded", [index, 4])).state;
+      expect(units(moved, space, "guerrilla") - units(s, space, "guerrilla")).toBe(4);
+      expect(units(moved, "kdp-zone", "guerrilla")).toBe(1);
+    }
   });
 });
 
