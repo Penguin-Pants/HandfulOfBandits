@@ -173,6 +173,6 @@ describe("Decision 14 (M-12): DK-005 stays in C1 and prints the evidence grade o
     const card = ruleset.cards["DK-005"];
     expect(card?.campaign).toBe("C1");
     const notes = (card?.always ?? []).flatMap((e) => (e.type === "note" ? [e.text] : []));
-    expect(notes).toEqual(["The date of the KDP break is disputed (1985, 1987 or 1988). October 1985 is a design assumption. Evidence: Low."]);
+    expect(notes).toEqual(["If KDP is Host, set it to Tolerant. The date of the KDP break is disputed (1985, 1987 or 1988). October 1985 is a design assumption. Evidence: Low."]);
   });
 });

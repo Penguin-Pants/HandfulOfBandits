@@ -1969,6 +1969,60 @@
         "docs/prototype/55-iran-proposal.md"
       ],
       "unresolved_questions": []
+    },
+    {
+      "id": "DK-101",
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c2.yaml",
+        "docs/audit/event-deck-audit/new-cards.yaml",
+        "docs/audit/event-deck-audit/references.yaml"
+      ],
+      "unresolved_questions": []
+    },
+    {
+      "id": "DK-102",
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c3.yaml",
+        "docs/audit/event-deck-audit/new-cards.yaml",
+        "docs/audit/event-deck-audit/references.yaml"
+      ],
+      "unresolved_questions": []
+    },
+    {
+      "id": "DK-108",
+      "image": {
+        "status": "placeholder",
+        "path": null,
+        "reason": "Subject, period and reuse permission have not been confirmed for an image.",
+        "source_page": null,
+        "creator": null,
+        "license": null,
+        "attribution": null
+      },
+      "source_references": [
+        "game-packages/kurdish-coin/0.1.0/cards/c3.yaml",
+        "docs/audit/event-deck-audit/new-cards.yaml",
+        "docs/audit/event-deck-audit/references.yaml"
+      ],
+      "unresolved_questions": []
     }
   ]
 }

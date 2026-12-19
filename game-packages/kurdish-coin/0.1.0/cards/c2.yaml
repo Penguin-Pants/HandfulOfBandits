@@ -862,7 +862,7 @@
     status: encoded
     encodedBy: codex
     reviewedAgainstText: true
-    note: "S: designer 2026-12-19 (DEC-111, DEC-112); departs from the block-only convention for harmers (08 s7.2, DD-15.4). One for one: with 1 Guard, 1 Guard is replaced by 1 Guerrilla; with none, nothing. A short Available supply uses the map take rule (DEC-107); stacking caps still apply"
+    note: "S: designer 2026-12-19 (DEC-112, DEC-114); departs from the block-only convention for harmers (08 s7.2, DD-15.4). One for one: with 1 Guard, 1 Guard is replaced by 1 Guerrilla; with none, nothing. A short Available supply uses the map take rule (DEC-107); stacking caps still apply"
   sources:
   - E-0307
   - S-0453
@@ -956,7 +956,7 @@
     status: encoded
     encodedBy: codex
     reviewedAgainstText: true
-    note: "Designer 2026-12-19 (DEC-111). Opposition space: domestic, Passive or Active Opposition (level -1 or -2). Neutral space: domestic, level 0. The executing faction picks the space. Normal shift rules: a blocking marker keeps the level. With no such space, only Legitimacy changes"
+    note: "Designer 2026-12-19 (DEC-114). Opposition space: domestic, Passive or Active Opposition (level -1 or -2). Neutral space: domestic, level 0. The executing faction picks the space. Normal shift rules: a blocking marker keeps the level. With no such space, only Legitimacy changes"
   sources:
   - E-0304
   - S-0453

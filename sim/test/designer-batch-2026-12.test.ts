@@ -1,4 +1,4 @@
-// Designer batch for PR 226 (2026-12-19; DEC-111 to DEC-114): DK-030 and DK-032 behavior.
+// Designer batch for PR 226 (2026-12-19; DEC-112 to DEC-114): DK-030 and DK-032 behavior.
 import { describe, expect, it } from "vitest";
 import { codes, pieces, play, ruleset, setLevel, setPieces, setMarkers, setTrack, turnOf, withCard } from "./board.ts";
 import type { GameState } from "../src/engine/core/types.ts";
