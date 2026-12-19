@@ -173,12 +173,16 @@
       - {type: freeAction, action: state.sweep, constraints: {spaces: [kdp-zone], sa: state.cross-border}}
       - {type: freeAction, action: state.assault, constraints: {spaces: [kdp-zone], sa: state.cross-border, noLift: true}}
   shaded:
-    text: "Criticism of the operation: Legitimacy -1. Move up to 3 Guerrillas from the KDP Zone to the PUK Zone, Underground."
+    text: "Criticism of the operation: Legitimacy -1. Move up to 3 Guerrillas from the KDP Zone to the PUK Zone, Hakkari or Şırnak (PKK chooses), Underground."
     owner: pkk
     tier: T1
     effects:
       - {type: adjustTrack, track: legitimacy, delta: -1}
-      - {type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 3}, from: kdp-zone, to: puk-zone}
+      - type: choice
+        options:
+          - {label: PUK Zone, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 3}, from: kdp-zone, to: puk-zone}]}
+          - {label: Hakkari, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 3}, from: kdp-zone, to: hakkari}]}
+          - {label: Şırnak, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 3}, from: kdp-zone, to: sirnak}]}
   encoding: {status: encoded, encodedBy: "P3b-07c", reviewedAgainstText: true, note: "One Cross-Border lift, with the Sweep; the Assault's Cross-Border moves no Troops (noLift, DEC-68)"}
   eventConfidence: Moderate
   deckEligible: true

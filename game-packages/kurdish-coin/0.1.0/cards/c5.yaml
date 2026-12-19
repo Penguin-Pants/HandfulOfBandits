@@ -421,11 +421,15 @@
           - {type: freeAction, action: state.sweep, constraints: {spaces: [kdp-zone], sa: state.cross-border}}
           - {type: freeAction, action: state.assault, constraints: {spaces: [kdp-zone], sa: state.cross-border, noLift: true}}
   shaded:
-    text: "Fighters shift to the PUK Zone: move up to 4 Guerrillas from the KDP Zone to the PUK Zone, Underground. State Resources -2."
+    text: "Fighters shift away from the operation: move up to 4 Guerrillas from the KDP Zone to the PUK Zone, Hakkari or Şırnak (PKK chooses), Underground. State Resources -2."
     owner: pkk
     tier: T1
     effects:
-      - {type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 4}, from: kdp-zone, to: puk-zone}
+      - type: choice
+        options:
+          - {label: PUK Zone, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 4}, from: kdp-zone, to: puk-zone}]}
+          - {label: Hakkari, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 4}, from: kdp-zone, to: hakkari}]}
+          - {label: Şırnak, effects: [{type: movePieces, piece: guerrilla, toState: underground, count: {min: 0, max: 4}, from: kdp-zone, to: sirnak}]}
       - {type: adjustTrack, track: resources.state, delta: -2}
   encoding: {status: encoded, encodedBy: "P3b-07j", reviewedAgainstText: true, note: "U: as DK-047 unshaded, Hostile only; KDP posture read once, the step after the Assault (DEC-75 point 3). One lift, with the Sweep (noLift)"}
   eventConfidence: Moderate

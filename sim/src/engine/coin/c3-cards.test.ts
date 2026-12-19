@@ -260,6 +260,8 @@ describe("KHK 430 (DK-038)", () => {
   });
 });
 
+const units = (s: GameState, id: string, piece: string): number => Object.values(pieces(s, id, piece)).reduce((a, n) => a + n, 0);
+
 describe("Operation in Northern Iraq (DK-041)", () => {
   it("follows Northern Iraq Vacuum in the pile", () => {
     expect(card("DK-041")?.chainAfter).toEqual(["DK-040"]);
@@ -278,11 +280,16 @@ describe("Operation in Northern Iraq (DK-041)", () => {
     expect(codes(ready, event("state", "unshaded", [lift(2), zoneAssault([{ from: "sirnak", count: 2 }])]))).toEqual(["crossBorderNoLift"]);
   });
 
-  it("S: Legitimacy -1; up to 3 Guerrillas move to the PUK Zone, Underground", () => {
+  it("S: Legitimacy -1; up to 3 Guerrillas move to the PUK Zone, Hakkari or Şırnak, Underground (DEC-110)", () => {
     const ready = setPieces(board("pkk", "DK-041"), "kdp-zone", "guerrilla", 1, "active");
-    const { state } = play(ready, event("pkk", "shaded", [3]));
+    const { state } = play(ready, event("pkk", "shaded", [0, 3]));
     expect(pieces(state, "puk-zone", "guerrilla")).toEqual({ underground: 3, active: 0 });
     expect(track(state, "legitimacy")).toBe(4);
+    for (const [index, space] of [[1, "hakkari"], [2, "sirnak"]] as const) {
+      const moved = play(ready, event("pkk", "shaded", [index, 3])).state;
+      expect(units(moved, space, "guerrilla") - units(ready, space, "guerrilla")).toBe(3);
+      expect(units(moved, "kdp-zone", "guerrilla")).toBe(units(ready, "kdp-zone", "guerrilla") - 3);
+    }
   });
 });
 
