@@ -842,18 +842,27 @@
     tier: T2
     blockOnly: false
   shaded:
-    text: 'Block only: place a PKK Harm marker in Hakkari. No other effect.'
+    text: "Replace 2 Village Guards in Hakkari with 2 Active PKK Guerrillas."
     owner: pkk
-    effects:
-    - type: placeMarker
-      marker: pkkHarm
-      space: hakkari
     tier: T2
-    blockOnly: true
+    effects:
+      - type: conditional
+        if: {type: atSpace, space: hakkari, of: {type: spaceHas, pieces: [guards], min: 2}}
+        then:
+          - {type: removePieces, piece: guards, count: 2, space: hakkari, to: available}
+          - {type: placePieces, piece: guerrilla, count: 2, space: hakkari, state: active}
+        else:
+          - type: conditional
+            if: {type: atSpace, space: hakkari, of: {type: spaceHas, pieces: [guards]}}
+            then:
+              - {type: removePieces, piece: guards, count: 1, space: hakkari, to: available}
+              - {type: placePieces, piece: guerrilla, count: 1, space: hakkari, state: active}
+    blockOnly: false
   encoding:
     status: encoded
     encodedBy: codex
     reviewedAgainstText: true
+    note: "S: designer 2026-12-19 (DEC-111, DEC-112); departs from the block-only convention for harmers (08 s7.2, DD-15.4). One for one: with 1 Guard, 1 Guard is replaced by 1 Guerrilla; with none, nothing. A short Available supply uses the map take rule (DEC-107); stacking caps still apply"
   sources:
   - E-0307
   - S-0453
@@ -920,27 +929,34 @@
   type: event
   deckEligible: true
   unshaded:
-    text: 'Custody reform: Legitimacy +2.'
+    text: "Custody reform on paper: Legitimacy +1. Shift an opposition space one move towards neutral."
     owner: state
-    effects:
-    - type: adjustTrack
-      track: legitimacy
-      delta: 2
     tier: T0
-    blockOnly: false
+    effects:
+      - {type: adjustTrack, track: legitimacy, delta: 1}
+      - type: forEachSpace
+        where: {type: all, of: [{type: spaceKind, kind: domestic}, {type: spaceLevelIn, levels: [-1, -2]}]}
+        min: 1
+        max: 1
+        effects:
+          - {type: shiftLevel, space: selected, direction: neutral, steps: 1}
   shaded:
-    text: 'Lawyers barred again: Legitimacy -1.'
+    text: "Lawyers barred again: Legitimacy -1. Shift one neutral space towards opposition."
     owner: pkk
-    effects:
-    - type: adjustTrack
-      track: legitimacy
-      delta: -1
     tier: T0
-    blockOnly: false
+    effects:
+      - {type: adjustTrack, track: legitimacy, delta: -1}
+      - type: forEachSpace
+        where: {type: all, of: [{type: spaceKind, kind: domestic}, {type: spaceLevelIn, levels: [0]}]}
+        min: 1
+        max: 1
+        effects:
+          - {type: shiftLevel, space: selected, direction: opposition, steps: 1}
   encoding:
     status: encoded
     encodedBy: codex
     reviewedAgainstText: true
+    note: "Designer 2026-12-19 (DEC-111). Opposition space: domestic, Passive or Active Opposition (level -1 or -2). Neutral space: domestic, level 0. The executing faction picks the space. Normal shift rules: a blocking marker keeps the level. With no such space, only Legitimacy changes"
   sources:
   - E-0304
   - S-0453

@@ -43,9 +43,9 @@ const rows: readonly [string, "unshaded" | "shaded", readonly unknown[], object]
   ["DK-027","unshaded",["2 in sirnak, 2 in hakkari",plan(["sirnak"])],troops("sirnak",4)], ["DK-027","shaded",[plan(["hakkari"])],{...active("hakkari",2),...track("resources.state",10)}],
   ["DK-028","unshaded",[plan(["europe"])],track("europe",0)], ["DK-028","shaded",[plan(["europe"])],track("europe",3)],
   ["DK-029","unshaded",[["sanliurfa"]],level("sanliurfa",2)], ["DK-029","shaded",[],{...level("diyarbakir-city",-1),...track("europe",1)}],
-  ["DK-030","unshaded",[],{...marker("hakkari","pkkHarm",2),...track("europe",0)}], ["DK-030","shaded",[],marker("hakkari","pkkHarm",2)],
+  ["DK-030","unshaded",[],{...marker("hakkari","pkkHarm",2),...track("europe",0)}], ["DK-030","shaded",[],{spaces: {hakkari: {pieces: {guards: {default: 0}}}}}],
   ["DK-031","unshaded",[],{spaces: {hakkari: {pieces: {police: {default: 2},guards: {default: 3}}}}}], ["DK-031","shaded",[2,["hakkari"],["sirnak"]],{spaces: {hakkari: {pieces: {guards: {default: 1}}},sirnak: {pieces: {guards: {default: 1}}}}}],
-  ["DK-032","unshaded",[],track("legitimacy",12)], ["DK-032","shaded",[],{tracks: {legitimacy: 9,europe: 1}}],
+  ["DK-032","unshaded",[["sirnak"]],track("legitimacy",11)], ["DK-032","shaded",[["mardin"]],{tracks: {legitimacy: 9,europe: 1}}],
   ["DK-033","unshaded",["mardin"],marker("mardin","stateHarm")], ["DK-033","shaded",["hakkari"],{...level("hakkari",-2),...track("legitimacy",9)}],
   ["DK-034","unshaded",[plan(["sirnak"])],active("sirnak",1)], ["DK-034","shaded",[],{...level("sirnak",-2),...track("legitimacy",9)}],
 ];
