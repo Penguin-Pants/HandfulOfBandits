@@ -468,7 +468,7 @@
     effects:
       - {type: procedure, id: hizbullah.unattributed}
   shaded:
-    text: "Apply unshaded event text. Then Legitimacy -2."
+    text: "Apply the unshaded effect, with the PKK making the choice. Then Legitimacy -2."
     owner: pkk
     tier: T3
     effects:

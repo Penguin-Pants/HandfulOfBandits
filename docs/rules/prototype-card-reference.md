@@ -476,7 +476,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 **U:** Remove 1 Office or 1 Guerrilla (State choice) from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there.
 
-**S:** Apply unshaded event text. Then Legitimacy -2.
+**S:** Apply the unshaded effect, with the PKK making the choice. Then Legitimacy -2.
 
 *In the early 1990s hundreds of Kurdish activists, journalists and suspected PKK supporters were shot by 'unknown perpetrators'. Kurdish Hizbullah carried out many killings; state links were alleged.*
 
