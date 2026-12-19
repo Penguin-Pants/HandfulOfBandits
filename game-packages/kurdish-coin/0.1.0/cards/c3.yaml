@@ -462,7 +462,7 @@
   flavor: "In the early 1990s hundreds of Kurdish activists, journalists and suspected PKK supporters were shot by 'unknown perpetrators'. Kurdish Hizbullah carried out many killings; state links were alleged."
   type: event
   unshaded:
-    text: "Remove 1 Office or 1 Guerrilla from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there."
+    text: "Remove 1 Office or 1 Guerrilla (State choice) from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there."
     owner: state
     tier: T3
     effects:
@@ -474,7 +474,7 @@
     effects:
       - {type: procedure, id: hizbullah.unattributed}
       - {type: adjustTrack, track: legitimacy, delta: -2}
-  encoding: {status: encoded, encodedBy: "P3b-07b", reviewedAgainstText: true, note: "Non-player procedure; open to both factions (05 s5 item 1 exception, DEC-68). Underground Guerrilla first; no target: nothing"}
+  encoding: {status: encoded, encodedBy: "P3b-07b", reviewedAgainstText: true, note: "Open to both factions (05 s5 item 1 exception, DEC-68). Target space: highest-Pop with an Office or a Guerrilla. With both there, the executing faction chooses which one goes (designer 2026-12-19, DEC-114); the Underground Guerrilla goes first; no target: nothing"}
   eventConfidence: Moderate
   deckEligible: true
   sources: [E-0087, S-0073]

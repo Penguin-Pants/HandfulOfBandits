@@ -474,7 +474,7 @@ Current package text is reproduced below for reading beside the rules. Original 
 
 ### DK-053 · Unattributed Killings in the Southeast (1992)
 
-**U:** Remove 1 Office or 1 Guerrilla from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there.
+**U:** Remove 1 Office or 1 Guerrilla (State choice) from the highest-Pop eligible space among Şırnak, Mardin, Diyarbakır City and Diyarbakır hinterland. Place a Disputed Harm marker there.
 
 **S:** Apply unshaded event text. Then Legitimacy -2.
 

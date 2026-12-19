@@ -1,5 +1,5 @@
 # TEST VARIANT (doc 39), not the game rules: +1 Police in Siirt and Bitlis only. Thresholds stay 49/32.
-base: 6ac21e14bdc23a713cf8656ca10d50b39bfa0dd04799b0dfbc2b7669620fb977
+base: 7937a538df7793f79c2c353d849cd2867582585167c5626b6a758fb6efea0380
 scenario: full-campaign
 spaces:
   siirt: {level: -1, pieces: {police: 2, guerrilla: 1}}

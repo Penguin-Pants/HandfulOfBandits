@@ -208,21 +208,47 @@ describe("Journalists and Press Staff Killed (DK-049)", () => {
 });
 
 describe("Unattributed Killings in the Southeast (DK-053)", () => {
-  it("removes an Office first, from the highest-Pop space, ties in the 07 s10.1 order", () => {
-    const tied = setMarkers(setMarkers(board("state", "DK-053"), "sirnak", "office", 1), "diyarbakir-city", "office", 1);
+  // Designer 2026-12-19 (DEC-114): the highest-Pop eligible space is found first (an Office or a Guerrilla).
+  // The executing faction then chooses an Office or a Guerrilla there when it has both. No Office-first priority.
+  const clean = (side: "state" | "pkk") => ["sirnak", "mardin", "diyarbakir-city", "diyarbakir-rural"].reduce((s, id) => setMarkers(setPieces(s, id, "guerrilla", 0), id, "office", 0), board(side, "DK-053"));
+
+  it("removes an Office from the highest-Pop space, ties in the 07 s10.1 order, with no question", () => {
+    const tied = setMarkers(setMarkers(clean("state"), "sirnak", "office", 1), "diyarbakir-city", "office", 1);
     const state = play(tied, event("state", "unshaded")).state;
     expect([marker(state, "diyarbakir-city", "office"), marker(state, "sirnak", "office")]).toEqual([0, 1]);
     expect(marker(state, "diyarbakir-city", "disputedHarm")).toBe(1);
-    expect(pieces(state, "mardin", "guerrilla")).toEqual(pieces(tied, "mardin", "guerrilla"));
     const higher = setMarkers(tied, "mardin", "office", 1);
     expect(marker(play(higher, event("state", "unshaded")).state, "mardin", "office")).toBe(0);
   });
 
-  it("with no Office, removes an Underground Guerrilla first from the highest-Pop space", () => {
-    const mixed = setPieces(board("state", "DK-053"), "mardin", "guerrilla", 1, "active");
+  it("removes an Underground Guerrilla first when the highest-Pop space has a Guerrilla and no Office", () => {
+    const mixed = setPieces(setPieces(clean("state"), "mardin", "guerrilla", 1), "mardin", "guerrilla", 1, "active");
     const state = play(mixed, event("state", "unshaded")).state;
     expect(pieces(state, "mardin", "guerrilla")).toEqual({ underground: 0, active: 1 });
     expect(marker(state, "mardin", "disputedHarm")).toBe(1);
+  });
+
+  it("an Office in a lower-Pop space does not outrank a Guerrilla in the highest-Pop space (no Office-first priority)", () => {
+    const s = setMarkers(setPieces(clean("state"), "mardin", "guerrilla", 1), "sirnak", "office", 1);
+    const state = play(s, event("state", "unshaded")).state;
+    expect([pieces(state, "mardin", "guerrilla")["underground"], marker(state, "sirnak", "office"), marker(state, "mardin", "disputedHarm")]).toEqual([0, 1, 1]);
+  });
+
+  it("with an Office and a Guerrilla in the chosen space, the executing faction chooses which one goes", () => {
+    const both = setMarkers(setPieces(clean("state"), "mardin", "guerrilla", 2), "mardin", "office", 1);
+    const office = play(both, event("state", "unshaded", ["Office"])).state;
+    expect([marker(office, "mardin", "office"), pieces(office, "mardin", "guerrilla")["underground"]]).toEqual([0, 2]);
+    const guerrilla = play(both, event("state", "unshaded", ["Guerrilla"])).state;
+    expect([marker(guerrilla, "mardin", "office"), pieces(guerrilla, "mardin", "guerrilla")["underground"], marker(guerrilla, "mardin", "disputedHarm")]).toEqual([1, 1, 1]);
+    expect(codes(both, event("state", "unshaded"))).toEqual(["needsAnswer"]);
+    expect(codes(both, event("state", "unshaded", ["Sheriff"]))).toEqual(["badAnswer"]);
+  });
+
+  it("S: the same choice, then Legitimacy -2 (the PKK executes and answers)", () => {
+    const both = setMarkers(setPieces(clean("pkk"), "mardin", "guerrilla", 2), "mardin", "office", 1);
+    const state = play(both, event("pkk", "shaded", ["Guerrilla"])).state;
+    expect([marker(state, "mardin", "office"), pieces(state, "mardin", "guerrilla")["underground"]]).toEqual([1, 1]);
+    expect(track(state, "legitimacy")).toBe((track(both, "legitimacy") as number) - 2);
   });
 
   it("with no target, no marker; S still gives Legitimacy -2 and no Europe (DEC-68, P-04)", () => {
