@@ -6,11 +6,16 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { AnyCommand, GameState, JsonValue, Ruleset } from "../src/engine/core/types.ts";
 import { codes, engine, inCampaign, op, play, ruleset, setLevel, setPieces, setTrack, turnOf, withCard } from "./board.ts";
+import { refusalFaults } from "./refusals.ts";
 
 const state0 = turnOf("state");
 const pkk0 = turnOf("pkk");
 const withLaw = (s: GameState): GameState => ({ ...s, flags: { ...s.flags, law3175: true }, pools: { ...s.pools, guards: { available: 16, outOfPlay: 0 } } });
-const codesIn = (r: Ruleset, s: GameState, command: AnyCommand): string[] => engine.validate(r, s, command).violations.map((v) => v.code);
+const codesIn = (r: Ruleset, s: GameState, command: AnyCommand): string[] => {
+  const { violations } = engine.validate(r, s, command);
+  expect(violations.flatMap(refusalFaults)).toEqual([]);
+  return violations.map((v) => v.code);
+};
 const propaganda = (s: GameState, phase: string): GameState => ({ ...s, turn: { ...s.turn, phase: "propaganda", step: ruleset.sequence.propagandaPhases.indexOf(phase), propagandaRound: 1 } });
 const choice = (phase: string, c: JsonValue): AnyCommand => ({ type: "PropagandaChoice", phase, choice: c });
 
@@ -194,7 +199,7 @@ const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true 
 const CODE = String.raw`"([a-z][a-zA-Z0-9]+)"`;
 // The forms that create a Violation: v("code", msg), fail(...), violation(...), at(location, "code", msg) and { code: "code" }.
 const FORMS = [
-  new RegExp(String.raw`\b(?:v|fail|violation|at)\(\s*(?:[^,()"]*(?:\([^()]*\))?[^,()"]*,\s*)?` + CODE + String.raw`\s*,\s*[\x60"]`, "gs"),
+  new RegExp(String.raw`\b(?:v|fail|violation|at)\(\s*(?:[^,()"]*(?:\([^()]*\))?[^,()"]*,\s*)?` + CODE + String.raw`\s*,`, "gs"),
   new RegExp(String.raw`\bcode:\s*` + CODE, "g"),
 ];
 

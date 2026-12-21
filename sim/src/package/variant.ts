@@ -64,13 +64,13 @@ function applyVariant(base: Loaded, name: string, data: unknown): RawPackage {
   const v: Overlay = parsed.value;
   const issues: PackageIssue[] = [];
   if (v.base !== base.hash) {
-    issues.push({ level: "warning", code: "V-VARIANT", file, path: "base", id: name, message: `Made on package ${v.base.slice(0, 12)}, but this package is ${base.hash.slice(0, 12)}. Check the changes, then set base to the new hash.` });
+    issues.push({ level: "warning", code: "V-VARIANT", file, path: "base", id: name, message: "This variant was made for another version of the game data. Check the changes, then save it again in the setup editor." });
   }
   const entry = Object.entries(base.data.scenarios).find(([, s]) => s.id === v.scenario);
   for (const pieceId of Object.keys(v.pieces ?? {})) {
-    if (!base.data.pieces.some((p) => p.id === pieceId)) issues.push({ level: "error", code: "V-REF", file, path: `pieces.${pieceId}`, id: pieceId, message: `Unknown piece "${pieceId}".` });
+    if (!base.data.pieces.some((p) => p.id === pieceId)) issues.push({ level: "error", code: "V-REF", file, path: `pieces.${pieceId}`, id: pieceId, message: `Unknown piece "${pieceId}". Correct the name or remove it.` });
   }
-  if (entry === undefined) issues.push({ level: "error", code: "V-REF", file, path: "scenario", id: v.scenario, message: `Unknown scenario "${v.scenario}".` });
+  if (entry === undefined) issues.push({ level: "error", code: "V-REF", file, path: "scenario", id: v.scenario, message: `Unknown scenario "${v.scenario}". Correct the name.` });
   if (entry === undefined || issues.some((i) => i.level === "error")) return { files: {}, issues };
   const [path, scenario] = entry;
   type Scenario = PackageData["scenarios"][string];

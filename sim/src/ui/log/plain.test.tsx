@@ -5,7 +5,7 @@ import { turnOf } from "../../../test/board.ts";
 import { kurdish } from "../../../test/kurdish-package.ts";
 import { causeOf } from "../../server/cause.ts";
 import { boardView } from "../../server/view.ts";
-import type { HistoryEntry, HistoryItem, ValidationResult } from "../api.ts";
+import { ApiError, type HistoryEntry, type HistoryItem, type ValidationResult } from "../api.ts";
 import { Tip } from "../common/Tip.tsx";
 import { LogLines } from "./LogLines.tsx";
 import { actionTitle, plainLines, previewLine } from "./plain.ts";
@@ -154,7 +154,7 @@ describe("Rule text in a log line (P4-08)", () => {
   });
 
   it("shows the failure when the lookup fails and offers no button without a lookup", async () => {
-    render(<LogLines item={item} view={view} playerOnly onRule={() => Promise.reject(new Error("offline"))} />);
+    render(<LogLines item={item} view={view} playerOnly onRule={() => Promise.reject(new ApiError(0, "offline", null))} />);
     fireEvent.click(screen.getByRole("button", { name: "Rule text for 06 s3.2" }));
     await waitFor(() => { expect(screen.getByRole("alert").textContent).toContain("offline"); });
     cleanup();

@@ -4,6 +4,7 @@ import { logEntry } from "../../core/log.ts";
 import { own } from "../../core/state.ts";
 import type { FactionId, GameState, LogEntry, Ruleset, Violation } from "../../core/types.ts";
 import { PHASE } from "../phases.ts";
+import { boxName, cite, factionName, listed } from "../say.ts";
 
 export const CT_PLAYERS = 2;
 export const BOX = { event: "event", limitedOp: "limitedOp", opOnly: "opOnly", opSa: "opSa", pass: "pass" } as const;
@@ -42,14 +43,29 @@ export function responderBoxes(ruleset: Ruleset, first: string): string[] {
   return ruleset.sequence.boxes.filter((box) => box === BOX.pass || touching.has(box));
 }
 
+const PHASE_REASON: Readonly<Record<string, string>> = {
+  [PHASE.setup]: "The first card is not revealed yet.",
+  [PHASE.propaganda]: "A Propaganda round is in progress.",
+  [PHASE.ended]: "The game is complete.",
+  pivotal: "A Pivotal Event window is open.",
+  decision: "A saved Operation needs new locations.",
+};
+
+/** "The State chose Op Only.": why the boxes of the Second Eligible are limited. */
+export function firstChoice(state: GameState): string {
+  const first = state.initiative.firstEligible;
+  const box = first === null ? null : own(state.initiative.boxes, first) ?? null;
+  return first === null || box === null ? "" : `${factionName(first, true)} chose ${boxName(box)}. `;
+}
+
 /** Sequence layer of validation (05 s4.1 item 1): phase, eligibility, box. */
 export function sequenceViolations(ruleset: Ruleset, state: GameState, faction: unknown, box: string): Violation[] {
   const violation = (code: string, message: string): Violation[] => [{ code, message, ruleRef, location: null }];
-  if (state.turn.phase !== PHASE.card) return violation("notCardPlay", `No card is in play (phase "${state.turn.phase}").`);
+  if (state.turn.phase !== PHASE.card) return violation("notCardPlay", `${PHASE_REASON[state.turn.phase] ?? "No Event card is open."} ${cite("2.3")}: a faction chooses an action only on a revealed Event card. ${state.turn.phase === PHASE.ended ? "Start a new game to continue." : "Complete the current step first."}`);
   const active = activeFaction(state);
-  if (active === null || faction !== active) return violation("notEligible", `It is ${active ?? "no faction"}'s turn to act, not ${String(faction)}'s.`);
+  if (active === null || faction !== active) return violation("notEligible", `${active === null ? "Both factions acted on this card." : `${factionName(active, true)} acts now, not ${factionName(String(faction))}.`} ${cite("2.3")}: First Eligible chooses first, then Second Eligible, one time each per card. ${active === null ? "Advance to the next card." : "Wait for the other faction."}`);
   if (!legalBoxes(ruleset, state, active).includes(box)) {
-    return violation("boxNotAllowed", `The ${box} box is not open now. Open boxes: ${legalBoxes(ruleset, state, active).join(", ")} (05 s2.3).`);
+    return violation("boxNotAllowed", `${firstChoice(state)}${factionName(active, true)} cannot choose ${boxName(box)} now. ${cite("2.3")}: Second Eligible may then choose only ${listed(legalBoxes(ruleset, state, active).map(boxName), "or")}. Choose one of those boxes.`);
   }
   return [];
 }

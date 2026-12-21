@@ -7,6 +7,7 @@ import type { GameState, JsonObject, LogEntry, PieceSource, Ruleset, Violation }
 import { at } from "./action.ts";
 import { count } from "./common.ts";
 import { PIECE } from "./ids.ts";
+import { amount, APP_FAULT, cite, placeName, thing } from "../say.ts";
 import { asCount, asObject, asString } from "./plan.ts";
 
 const ruleRef = "DEC-107";
@@ -73,14 +74,16 @@ export function mapSupply(ruleset: Ruleset, state: GameState, piece: string, tar
 export function takeViolations(ruleset: Ruleset, state: GameState, loc: string, choices: JsonObject | undefined, placed: readonly string[]): Violation[] {
   const takes = readTakes(choices);
   const v = (code: string, message: string): Violation => at(loc, code, message, ruleRef);
-  if (takes === null) return [v("takeMalformed", "Each take names a piece, a space and a count of 1 or more.")];
+  if (takes === null) return [v("takeMalformed", `The app sent an incomplete choice of pieces to take from the map. ${APP_FAULT}`)];
   const out: Violation[] = [];
+  const name = placeName(ruleset, loc);
   for (const t of takes) {
-    if (!takeable(t.piece)) out.push(v("takeGuards", "Village Guards cannot be taken from the map (DEC-107)."));
-    else if (!placed.includes(t.piece)) out.push(v("takePiece", `This option places no ${t.piece}.`));
-    else if (t.space === loc) out.push(v("takeSameSpace", "Take the piece from another space (DEC-107)."));
-    else if (!ruleset.spaces.some((s) => s.id === t.space)) out.push(v("takeWhere", `Unknown space ${t.space}.`));
-    else if (count(state, t.space, t.piece, t.state) < t.count) out.push(v("takeAbsent", `${t.space} holds fewer than ${String(t.count)} ${t.piece}.`));
+    const from = placeName(ruleset, t.space);
+    if (!takeable(t.piece)) out.push(v("takeGuards", `The plan takes Village Guards from ${from}. ${cite("1.4.2")}: a faction may take a piece from the map, but never Village Guards. Remove that choice.`));
+    else if (!placed.includes(t.piece)) out.push(v("takePiece", `The plan takes a ${thing(t.piece)} from ${from}. The option in ${name} does not place one. ${cite("1.4.2")}: take only the type of piece that the action places. Remove that choice.`));
+    else if (t.space === loc) out.push(v("takeSameSpace", `The plan takes a ${thing(t.piece)} from ${from} and places it there again. ${cite("1.4.2")}: the piece must come from another space. Choose another source.`));
+    else if (!ruleset.spaces.some((s) => s.id === t.space)) out.push(v("takeWhere", `The app sent a source that is not on the map. ${APP_FAULT}`));
+    else if (count(state, t.space, t.piece, t.state) < t.count) out.push(v("takeAbsent", `The plan takes ${amount(t.count, t.piece)} from ${from}, which has ${String(count(state, t.space, t.piece, t.state))}. ${cite("1.4.2")}: the source must hold the pieces. Take fewer or choose another source.`));
   }
   return out;
 }
@@ -93,7 +96,7 @@ export function takeProjectionViolations(part: { readonly locations: readonly st
   const drafted = part.locations.reduce((sum, loc) => sum + (readTakes(part.perLocation[loc]) ?? []).reduce((s, t) => s + t.count, 0), 0);
   if (drafted === 0) return [];
   const taken = entries.reduce((sum, e) => sum + (e.kind === "EffectApplied" && e.data["taken"] === true && typeof e.data["count"] === "number" ? e.data["count"] : 0), 0);
-  return taken === drafted ? [] : [at(null, "takeUnused", "Take pieces from the map only when none is Available, and only from a space that still holds them (DEC-107).", ruleRef)];
+  return taken === drafted ? [] : [at(null, "takeUnused", `The plan takes more pieces from the map than it can use. ${cite("1.4.2")}: take a piece from the map only when none of its type is Available. The source must still hold it at that point. Remove the extra pieces.`, ruleRef)];
 }
 
 /**

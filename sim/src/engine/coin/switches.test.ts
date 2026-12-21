@@ -65,7 +65,7 @@ describe("P3c-01 structural switches (10 s6.2)", () => {
   it("refuses the gated actions without throwing on a package stored before the switch rows (PR 62 review)", () => {
     const old = { ...ruleset, parameters: Object.fromEntries(Object.entries(ruleset.parameters).filter(([id]) => !id.startsWith("switch."))) };
     const legacy = (s: GameState) => engine.validate(old, s, { type: "DeclareCeasefire", faction: "pkk" }).violations.map((v) => v.message);
-    expect(legacy(turnOf("pkk"))).toEqual(["Declare Ceasefire is not available in this package."]);
+    expect(legacy(turnOf("pkk"))).toEqual(["The Campaign is C1. Rule 8.6 (Ceasefire): Declare Ceasefire is not available in this version of the game data. Choose another action."]);
     const covert = op("state", "opSa", { op: "state.sweep", locations: ["sirnak"], sa: { action: "state.covert-action", locations: ["hakkari"], perLocation: {}, timing: "before" } });
     expect(() => engine.validate(old, turnOf("state"), covert)).not.toThrow();
     expect(codes(turnOf("state"), covert)).toContain("covertCampaign");

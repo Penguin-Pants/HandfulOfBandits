@@ -4,6 +4,7 @@ import type { CommandHandler } from "../core/types.ts";
 import { PHASE } from "./phases.ts";
 import { advancePropaganda, propagandaViolations } from "./propaganda/pipeline.ts";
 import { revealNext } from "./turn.ts";
+import { cite } from "./say.ts";
 
 const ruleRef = "05 s3";
 
@@ -12,7 +13,7 @@ export const advanceHandler: CommandHandler = {
   check(ruleset, state) {
     if (state.turn.phase === PHASE.setup) return [];
     if (state.turn.phase === PHASE.propaganda) return propagandaViolations(ruleset, state, null);
-    return [{ code: "nothingToAdvance", message: `Nothing to advance in phase "${state.turn.phase}". Choose an action.`, ruleRef, location: null }];
+    return [{ code: "nothingToAdvance", message: `The game waits for a choice, so it cannot advance. ${cite("2.3")}: each faction chooses an action or Pass before the next card. Complete the open choice.`, ruleRef, location: null }];
   },
   execute(ctx) {
     if (ctx.state.turn.phase === PHASE.propaganda) advancePropaganda(ctx);

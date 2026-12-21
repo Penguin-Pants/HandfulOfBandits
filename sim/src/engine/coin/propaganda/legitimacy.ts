@@ -12,6 +12,7 @@ import { EMERGENCY, FACTION, MARKER, TRACK } from "../ops/ids.ts";
 import { asString } from "../ops/plan.ts";
 import { violation, type PropagandaPhase } from "./phase.ts";
 import { SWITCH } from "../switches.ts";
+import { cite, emergencyName, era, listed } from "../say.ts";
 
 const ruleRef = "05 s6.4";
 
@@ -56,7 +57,7 @@ export const legitimacyPhase: PropagandaPhase = {
     if (step === undefined || step === null) return [];
     const moves = emergencyMoves(ruleset, state);
     const to = asString(step);
-    return to !== null && moves.includes(to) ? [] : [violation("emergencyStep", `Emergency Rule may move to: ${moves.join(", ") || "none"} (07 s8.2).`, "07 s8.2")];
+    return to !== null && moves.includes(to) ? [] : [violation("emergencyStep", `${era(state)} It cannot move to ${to === null ? "that step" : emergencyName(to)} now. ${cite("8.2")}: the State may make one move at Propaganda. OHAL Extended Powers opens from C3. Permitted now: ${listed(moves.map(emergencyName), "or") || "no move"}. Choose a permitted step or keep the current one.`, "07 s8.2")];
   },
   run(ctx, choice) {
     const { ruleset } = ctx;

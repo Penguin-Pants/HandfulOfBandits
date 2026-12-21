@@ -6,12 +6,13 @@
 // many to remove on a hit, 0 to the maximum (default the maximum).
 import type { Exec } from "../../../core/exec.ts";
 import { param } from "../../../core/params.ts";
-import type { Violation } from "../../../core/types.ts";
+import type { GameState, Ruleset, Violation } from "../../../core/types.ts";
 import { at, type ActionHandler } from "../action.ts";
 import { count, pay, space } from "../common.ts";
-import { guerrillas, statePieces } from "../common-pkk.ts";
+import { ambushGuerrilla, guerrillas, statePieces } from "../common-pkk.ts";
 import { FACE, FACTION, PIECE } from "../ids.ts";
 import { asCount } from "../plan.ts";
+import { amount, cite, entered, listed, placeName } from "../../say.ts";
 import { draftsTakes, readTakes, sourcesFor, takeRun, takeViolations } from "../take.ts";
 
 const ruleRef = "06 s4.3";
@@ -39,6 +40,13 @@ function removal(ruleset: Parameters<typeof param>[0], value: unknown): number |
   return n === null || n > max ? null : n;
 }
 
+/** Refusal: the space lacks a Guerrilla or a State piece on `board`. */
+function notHere(ruleset: Ruleset, board: GameState, loc: string): Violation {
+  const own = guerrillas(board, loc);
+  const enemy = statePieces(ruleset, board, loc);
+  return at(loc, "attackWhere", `${placeName(ruleset, loc)} has ${amount(own, PIECE.guerrilla)} and ${enemy === 0 ? "no" : String(enemy)} State ${enemy === 1 ? "piece" : "pieces"} when this Attack resolves. ${cite("3.3.3")}: an Attack needs at least one of each in the space. Choose another space.`, ruleRef);
+}
+
 export const attack: ActionHandler = {
   id: "pkk.attack",
   faction: FACTION.pkk,
@@ -50,10 +58,10 @@ export const attack: ActionHandler = {
     const allowed = options.constraints["spaces"];
     for (const loc of part.locations) {
       if (space(ruleset, loc) === undefined || guerrillas(state, loc) === 0 || statePieces(ruleset, state, loc) === 0) {
-        out.push(at(loc, "attackWhere", "Attack needs Guerrillas and State pieces in the space.", ruleRef));
+        out.push(notHere(ruleset, state, loc));
       }
-      if (removal(ruleset, part.perLocation[loc]?.["remove"]) === null) out.push(at(loc, "badRemove", `Remove 0 to ${String(param(ruleset, "attack.maxRemoval", "number"))} State pieces.`, ruleRef));
-      if (Array.isArray(allowed) && !allowed.includes(loc)) out.push(at(loc, "eventConstraint", `The event allows Attack only in ${allowed.join(", ")}.`, "05 s5"));
+      if (removal(ruleset, part.perLocation[loc]?.["remove"]) === null) out.push(at(loc, "badRemove", `You planned to remove ${entered(asCount(part.perLocation[loc]?.["remove"]))} State pieces in ${placeName(ruleset, loc)}. ${cite("3.3.3")}: a successful Attack removes up to ${String(param(ruleset, "attack.maxRemoval", "number"))}. Enter 0 to ${String(param(ruleset, "attack.maxRemoval", "number"))}.`, ruleRef));
+      if (Array.isArray(allowed) && !allowed.includes(loc)) out.push(at(loc, "eventConstraint", `${placeName(ruleset, loc)} is not a permitted space for this free Attack. ${cite("5.1")}: a free action keeps the location limits of its card. Attack in ${listed(allowed.map((id) => placeName(ruleset, String(id))), "or")}.`, "05 s5"));
       // DEC-107: the bonus Guerrilla may come from the map when none is Available. It is used only on the bonus roll.
       out.push(...takeViolations(ruleset, state, loc, part.perLocation[loc], [PIECE.guerrilla]));
     }
@@ -62,8 +70,8 @@ export const attack: ActionHandler = {
     // Attrition is random and is not projected: a take it empties logs EffectSkipped "absent".
     if (out.length === 0 && draftsTakes(part)) {
       const recheck = (board: typeof state, loc: string): Violation[] => [
-        ...(guerrillas(board, loc) === 0 || statePieces(ruleset, board, loc) === 0 ? [at(loc, "attackWhere", "Attack needs Guerrillas and State pieces in the space.", ruleRef)] : []),
-        ...(options.sa === AMBUSH && options.saLocations.includes(loc) && count(board, loc, PIECE.guerrilla, FACE.underground) === 0 ? [at(loc, "ambushGuerrilla", "Ambush needs an Underground Guerrilla (use timing before).", "06 s5.1")] : []),
+        ...(guerrillas(board, loc) === 0 || statePieces(ruleset, board, loc) === 0 ? [notHere(ruleset, board, loc)] : []),
+        ...(options.sa === AMBUSH && options.saLocations.includes(loc) && count(board, loc, PIECE.guerrilla, FACE.underground) === 0 ? [ambushGuerrilla(ruleset, board, loc)] : []),
       ];
       // Execution activates every Guerrilla in the space before the roll, so the projection does too:
       // an Underground take from an earlier Attack space then fails here, not in play (Codex review on #218).

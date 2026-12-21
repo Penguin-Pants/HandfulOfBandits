@@ -3,7 +3,7 @@
 // each edit; its issues show in the row they belong to. Totals are live: on map + Available + Out
 // of Play = total, with Available derived. Save writes variants/<name>.yaml; Home then starts it.
 import { useEffect, useRef, useState } from "react";
-import { ApiError, type Api, type PackageSummary, type SetupBase, type SetupChange, type VariantCheck } from "../api.ts";
+import { ApiError, errorText, type Api, type PackageSummary, type SetupBase, type SetupChange, type VariantCheck } from "../api.ts";
 import type { PackageIssue } from "../../package/validate.ts";
 import { words } from "../common/names.ts";
 
@@ -119,7 +119,7 @@ function Issues({ list }: { readonly list: readonly PackageIssue[] }) {
     <ul className="issues">
       {list.map((i) => (
         <li key={`${i.code}${i.path}${i.message}`} className={i.level === "error" ? "bad" : "warn"}>
-          {i.level === "error" ? "❌" : "⚠️"} {i.code}: {i.message}
+          {i.level === "error" ? "❌" : "⚠️"} {i.message}
         </li>
       ))}
     </ul>
@@ -148,7 +148,7 @@ export function Setup({ api, pkg, scenarioId, onBack }: SetupProps) {
       if (ticket !== latest.current) return;
       setCheck(r);
       if (r.setup !== null) setSetup(r.setup);
-    }).catch((e: unknown) => { setMessage({ text: e instanceof Error ? e.message : String(e), bad: true }); });
+    }).catch((e: unknown) => { setMessage({ text: `The app could not check the setup. ${errorText(e)}`, bad: true }); });
   }, [api, pkg.dir, overlay]);
 
   /** Load an overlay from the server: an import or a saved variant. */
@@ -157,12 +157,12 @@ export function Setup({ api, pkg, scenarioId, onBack }: SetupProps) {
     request.then((r) => {
       // A file that fails the schema never enters the editor: its values may not be counts at all.
       if (r.yaml === null) {
-        setMessage({ text: `The file does not match the variant schema: ${r.issues.filter((i) => i.level === "error").map((i) => `${i.path}: ${i.message}`).join("; ")}`, bad: true });
+        setMessage({ text: `The file is not a valid variant. ${r.issues.filter((i) => i.level === "error").map((i) => `${i.path === "" ? "Whole file" : `Field ${i.path}`}: ${i.message}`).join(" ")} Correct the file, then import it again.`, bad: true });
         return;
       }
       setOverlay(record(r.overlay));
       if (loadedName !== null) setName(loadedName);
-    }).catch((e: unknown) => { setMessage({ text: e instanceof Error ? e.message : String(e), bad: true }); });
+    }).catch((e: unknown) => { setMessage({ text: `The variant did not load. ${errorText(e)}`, bad: true }); });
   };
 
   const save = (replace: boolean): void => {
@@ -172,11 +172,11 @@ export function Setup({ api, pkg, scenarioId, onBack }: SetupProps) {
       setMessage({ text: `Saved variant ${r.name} (hash ${(r.hash ?? "").slice(0, 12)}). Pick it on Home to start a session.`, bad: false });
     }).catch((e: unknown) => {
       if (e instanceof ApiError && e.status === 409) setExists(true);
-      setMessage({ text: e instanceof Error ? e.message : String(e), bad: true });
+      setMessage({ text: `The variant was not saved. ${errorText(e)}`, bad: true });
     });
   };
 
-  if (setup === null) return <div className="screen coin-theme"><p>Loading setup…</p>{message !== null && <p className="bad">{message.text}</p>}</div>;
+  if (setup === null) return <div className="screen coin-theme"><p>Loading setup…</p>{message !== null && <p className="bad">{message.text}</p>}{message !== null && <button type="button" onClick={onBack}>Back to Home</button>}</div>;
   const issues = check?.issues ?? [];
   const pieceIds = setup.pieces.map((p) => p.id);
   const at = (row: string): PackageIssue[] => issues.filter((i) => rowOf(i, pieceIds) === row);

@@ -6,6 +6,7 @@ import { PHASE } from "../src/engine/coin/phases.ts";
 import type { AnyCommand, GameState, LogEntry } from "../src/engine/core/types.ts";
 import { switchesAt } from "../src/engine/coin/switches.ts";
 import { kurdish } from "./kurdish-package.ts";
+import { refusalFaults } from "./refusals.ts";
 
 export const ruleset = kurdish.ruleset;
 export const engine = createEngine(coinHandlers);
@@ -63,9 +64,12 @@ export function play(state: GameState, command: AnyCommand): { state: GameState;
   return { state: result.transition.state, entries: result.transition.logEntries };
 }
 
-/** Violation codes of a command. */
+/** Violation codes of a command. Every refusal a test reads this way also passes the wording check (test/refusals.ts). */
 export function codes(state: GameState, command: AnyCommand): string[] {
-  return engine.validate(ruleset, state, command).violations.map((v) => v.code);
+  const { violations } = engine.validate(ruleset, state, command);
+  const faults = violations.flatMap(refusalFaults);
+  if (faults.length > 0) throw new Error(faults.join("\n"));
+  return violations.map((v) => v.code);
 }
 
 export function op(faction: string, box: string, plan: Record<string, unknown>): AnyCommand {

@@ -68,7 +68,7 @@ describe("branch from a past action (P4-04)", () => {
     const first = service.undo(sessionId, head.actionId, head.stateHash);
     const second = service.undo(sessionId, first.head, first.state.stateHash);
     expect(second.head).toBe(a3);
-    expect(() => service.undo(sessionId, a3, a3Hash)).toThrow(/Nothing to undo/);
+    expect(() => service.undo(sessionId, a3, a3Hash)).toThrow(/no action to undo/);
     expect(rows(main)).toBe(mainBefore);
   });
 
@@ -86,12 +86,12 @@ describe("branch from a past action (P4-04)", () => {
 
   it("refuses a stale head, an unknown action, another session's action and a read-only session", () => {
     const { head } = service.session(sessionId);
-    expect(() => service.branch(sessionId, a2, a5)).toThrow(/moved on/);
+    expect(() => service.branch(sessionId, a2, a5)).toThrow(/changed in another tab/);
     // A branch at the head keeps the head ID, so a stale tab would write to it (PR #67 review).
-    expect(() => service.branch(sessionId, head.actionId, head.actionId, head.stateHash)).toThrow(/current head/);
-    expect(() => service.branch(sessionId, "nope", head.actionId, head.stateHash)).toThrow(/Unknown action/);
+    expect(() => service.branch(sessionId, head.actionId, head.actionId, head.stateHash)).toThrow(/already at this action/);
+    expect(() => service.branch(sessionId, "nope", head.actionId, head.stateHash)).toThrow(/not in this game/);
     const other = service.createSession({ dir: kurdishDir, scenarioId: "full-campaign", seed: 1, name: "other" });
-    expect(() => service.branch(sessionId, other.head.actionId, head.actionId, head.stateHash)).toThrow(/Unknown action/);
+    expect(() => service.branch(sessionId, other.head.actionId, head.actionId, head.stateHash)).toThrow(/not in this game/);
     db.prepare("UPDATE sessions SET status = 'readOnly' WHERE session_id = ?").run(other.sessionId);
     expect(() => service.branch(other.sessionId, other.head.actionId, other.head.actionId)).toThrow(/read-only/);
   });

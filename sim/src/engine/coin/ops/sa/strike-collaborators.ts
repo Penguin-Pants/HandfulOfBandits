@@ -8,6 +8,7 @@ import { at, type ActionHandler, type ActionPart } from "../action.ts";
 import { activate, count, pay } from "../common.ts";
 import { FACE, FACTION, FLAG, MARKER, PIECE, TRACK } from "../ids.ts";
 import { asCount } from "../plan.ts";
+import { amount, cite, enterAtMost, entered, lacks, placeName } from "../../say.ts";
 
 const ruleRef = "06 s5.3";
 
@@ -23,20 +24,22 @@ export const strikeCollaborators: ActionHandler = {
   accompanies: ["pkk.rally", "pkk.march", "pkk.coerce"],
   check(ruleset, state, part) {
     const out: Violation[] = [];
-    if (state.flags[FLAG.law3175] !== true) out.push(at(null, "strikeLaw", "Strike Collaborators needs the Law 3175 event (06 s5.3).", ruleRef));
+    if (state.flags[FLAG.law3175] !== true) out.push(at(null, "strikeLaw", `Law 3175 is not in force. ${cite("4.3.3")}: Strike Collaborators is available only after that Event card. Choose another Special Activity.`, ruleRef));
     const maxSpaces = param(ruleset, "strike.maxSpaces", "number");
-    if (part.locations.length > maxSpaces) out.push(at(null, "strikeSpaces", `Select at most ${String(maxSpaces)} spaces.`, ruleRef));
+    if (part.locations.length > maxSpaces) out.push(at(null, "strikeSpaces", `You selected ${String(part.locations.length)} Strike Collaborators spaces. ${cite("4.3.3")}: select up to ${String(maxSpaces)}. Remove a space.`, ruleRef));
     let total = 0;
     for (const loc of part.locations) {
       const n = guards(part, loc);
-      if (count(state, loc, PIECE.guerrilla, FACE.underground) === 0 || count(state, loc, PIECE.guards) === 0) {
-        out.push(at(loc, "strikeWhere", "Strike Collaborators needs an Underground Guerrilla and a Village Guard.", ruleRef));
+      const noStriker = count(state, loc, PIECE.guerrilla, FACE.underground) === 0;
+      const here = count(state, loc, PIECE.guards);
+      if (noStriker || here === 0) {
+        out.push(at(loc, "strikeWhere", `${lacks(ruleset, loc, [noStriker && "no Underground Guerrillas", here === 0 && "no Village Guards"])} ${cite("4.3.3")}: each space needs at least 1 Underground Guerrilla and 1 Village Guard. Choose another space.`, ruleRef));
       }
-      if (n === null || n > count(state, loc, PIECE.guards)) out.push(at(loc, "strikeGuards", "Not that many Guards here.", ruleRef));
+      if (n === null || n > here) out.push(at(loc, "strikeGuards", `You planned to remove ${entered(n)} Village Guards from ${placeName(ruleset, loc)}. It has ${amount(here, PIECE.guards)}. ${cite("4.3.3")}: this action removes only Guards in the space. ${enterAtMost(here)}.`, ruleRef));
       total += n ?? 0;
     }
     const max = param(ruleset, "strike.maxGuards", "number");
-    if (total > max) out.push(at(null, "strikeGuards", `Remove at most ${String(max)} Guards in total.`, ruleRef));
+    if (total > max) out.push(at(null, "strikeGuards", `The plan removes ${amount(total, PIECE.guards)}. ${cite("4.3.3")}: remove up to ${String(max)} in total over all selected spaces. Remove fewer Guards.`, ruleRef));
     return out;
   },
   cost: (ruleset, _state, part, options) => options.free ? 0 : part.locations.length * param(ruleset, "strike.costPerSpace", "number"),

@@ -14,8 +14,9 @@ import { canAgitate } from "../engine/coin/ops/pkk/agitation.ts";
 import { rallyOptions } from "../engine/coin/ops/pkk/rally-options.ts";
 import type { CommandValidation } from "./api-types.ts";
 import { coinHandlers } from "../engine/coin/handlers.ts";
-import { activeFaction, legalBoxes, responderBoxes } from "../engine/coin/sequence/ct.ts";
-import { legalOps } from "../engine/coin/stop-rules.ts";
+import { activeFaction, legalBoxes, responderBoxes, sequenceViolations } from "../engine/coin/sequence/ct.ts";
+import { actionName, boxName, cite, factionName } from "../engine/coin/say.ts";
+import { legalOps, whyNoLocation } from "../engine/coin/stop-rules.ts";
 import { canonicalJson } from "../engine/core/canonical.ts";
 import type { ResolutionStep } from "../engine/core/exec.ts";
 import type { AnyCommand, GameState, JsonObject, JsonValue, Ruleset, ValidationResult } from "../engine/core/types.ts";
@@ -52,10 +53,10 @@ import { lacksSwitches } from "../engine/coin/switches.ts";
 
 export const APP_VERSION = "0.1.0";
 
-/** A request the service refuses; the HTTP layer maps `status`. */
 /** A stored log entry with what caused it and the title of the card it names (plain log, R1). */
 export type HistoryEntry = LogEntryRow & { readonly cause: Cause | null; readonly cardTitle: string | null };
 
+/** A request the service refuses; the HTTP layer maps `status`. A screen shows `message`, never `detail`. */
 export class ServiceError extends Error {
   readonly status: number;
   readonly detail: unknown;
@@ -64,6 +65,20 @@ export class ServiceError extends Error {
     this.status = status;
     this.detail = detail;
   }
+}
+
+/** For a failure with no better words. The cause goes to the server console and to `detail`. */
+export const UNEXPECTED = "The server had an unexpected problem. Reload the page and try again. If the message returns, report it with a note.";
+export const NO_GAME = "This saved game does not exist. Return to Home and select another game.";
+export const BAD_DATA = "The game data has errors, so the app cannot use it. Open the package check on Home to see them.";
+const READ_ONLY = "This saved game is read-only, because the rules in the app changed after it was played. You can look at it, but you cannot change it. Start a new game to play.";
+const NO_ACTION = "That action is not in this game. Reload the page and select an action again.";
+const unreadable = (name: string): string => `The app cannot read the variant "${name}". Its file is missing or damaged. Choose another variant or save it again.`;
+const NO_RUN = "This experiment run or game is not available. Reload the list and select another one.";
+
+/** A request that the app built wrong. `detail` names the field for the feedback report; the text does not. */
+export function badRequest(detail: string): ServiceError {
+  return new ServiceError(400, "The app sent an incomplete request. Reload the page and try again. If the message returns, report it with a note.", detail);
 }
 
 export interface PackageSummary {
@@ -220,11 +235,11 @@ export class SessionService {
 
   /** One run: its latest report and its games. */
   experiment(id: string): ExperimentDetail {
-    if (this.runs === null) throw new ServiceError(404, "This server has no experiment runs.");
+    if (this.runs === null) throw new ServiceError(404, NO_RUN);
     try {
       return this.runs.detail(id);
     } catch (e) {
-      if (e instanceof RangeError) throw new ServiceError(404, e.message);
+      if (e instanceof RangeError) throw new ServiceError(404, NO_RUN, e.message);
       throw e;
     }
   }
@@ -236,22 +251,22 @@ export class SessionService {
    * whose replay differs from its recorded hash, and `divergedAt` names that command.
    */
   openExperimentGame(id: string, gameId: string, decisions: number | null): { sessionId: string; applied: number; total: number; divergedAt: number | null } {
-    if (this.runs === null) throw new ServiceError(404, "This server has no experiment runs.");
+    if (this.runs === null) throw new ServiceError(404, NO_RUN);
     let game: ExperimentGame;
     try {
       game = this.runs.game(id, gameId);
     } catch (e) {
-      if (e instanceof RangeError) throw new ServiceError(404, e.message);
+      if (e instanceof RangeError) throw new ServiceError(404, NO_RUN, e.message);
       throw e;
     }
     const total = game.steps.length;
-    if (decisions !== null && (!Number.isSafeInteger(decisions) || decisions < 0 || decisions > total)) throw new ServiceError(400, `decisions must be 0 to ${String(total)}.`);
+    if (decisions !== null && (!Number.isSafeInteger(decisions) || decisions < 0 || decisions > total)) throw new ServiceError(400, `The decision number is not valid. Enter a number from 0 to ${String(total)}.`);
     const loaded = loadPackage({ files: game.packageFiles, issues: [] });
-    if (!loaded.ok) throw new ServiceError(422, "The captured package has errors.", loaded.issues);
+    if (!loaded.ok) throw new ServiceError(422, "The game data of this experiment has errors, so the game cannot open. Select another experiment.", loaded.issues);
     const wanted = game.steps.slice(0, decisions ?? total);
     const ruleset = withSessionOptions(loaded.ruleset, game.scenario, game.options);
     const diff = replaySteps(this.engine, ruleset, game.scenario, game.seed, game.startHash, wanted.map((x, i) => ({ id: String(i + 1), commands: [x.command], hashAfter: x.hash })));
-    if (diff?.id === "start") throw new ServiceError(409, `Game ${gameId} starts from another position on this engine; it cannot be opened.`);
+    if (diff?.id === "start") throw new ServiceError(409, "This game cannot open. The rules in the app changed after it was played, so its starting position is now different. Run the experiment again.");
     const divergedAt = diff === null ? null : Number(diff.id);
     const { sessionId } = this.startSession(loaded, { scenarioId: game.scenario, seed: game.seed, name: `${id} ${gameId}`, options: game.options });
     const valid = divergedAt === null ? wanted : wanted.slice(0, divergedAt - 1);
@@ -296,11 +311,11 @@ export class SessionService {
     const base = loadPackage(readPackageDir(input.dir));
     if (input.variant === undefined || !base.ok) return this.startSession(base, input);
     const read = readVariant(input.dir, input.variant);
-    if ("issues" in read) throw new ServiceError(404, `Variant "${input.variant}" cannot be read.`, read.issues);
+    if ("issues" in read) throw new ServiceError(404, unreadable(input.variant), read.issues);
     const loaded = resolveVariant(base, input.variant, read.data);
-    if (!loaded.ok) throw new ServiceError(422, `Variant "${input.variant}" has errors.`, loaded.issues);
+    if (!loaded.ok) throw new ServiceError(422, `The variant "${input.variant}" has errors. Open it in the setup editor and correct them.`, loaded.issues);
     const changes = Object.values(loaded.data.scenarios)[0]?.id;
-    if (changes !== input.scenarioId) throw new ServiceError(400, `Variant "${input.variant}" changes scenario "${String(changes)}", not "${input.scenarioId}".`);
+    if (changes !== input.scenarioId) throw new ServiceError(400, `The variant "${input.variant}" is for another scenario. Select its scenario, or select another variant.`);
     return this.startSession(loaded, input);
   }
 
@@ -310,18 +325,18 @@ export class SessionService {
    */
   checkVariant(input: { dir: string; name?: string; overlay?: unknown; text?: string }): VariantCheck {
     const sources = [input.name, input.overlay, input.text].filter((x) => x !== undefined).length;
-    if (sources !== 1) throw new ServiceError(400, "Give exactly one of name, overlay and text.");
+    if (sources !== 1) throw badRequest("Give exactly one of name, overlay and text.");
     const base = loadPackage(readPackageDir(input.dir));
-    if (!base.ok) throw new ServiceError(422, "The package has errors.", base.issues);
+    if (!base.ok) throw new ServiceError(422, BAD_DATA, base.issues);
     const name = input.name ?? "draft";
     if (input.text !== undefined) {
       const parsed = parseYaml(input.text);
-      if ("message" in parsed) throw new ServiceError(400, parsed.message);
+      if ("message" in parsed) throw new ServiceError(400, `The file is not valid YAML.${parsed.line === null ? "" : ` The first error is at line ${String(parsed.line)}.`} Correct the file, then import it again.`, parsed.message);
       return checkVariant(base, name, parsed.data);
     }
     if (input.name !== undefined) {
       const read = readVariant(input.dir, input.name);
-      if ("issues" in read) throw new ServiceError(404, `Variant "${input.name}" cannot be read.`, read.issues);
+      if ("issues" in read) throw new ServiceError(404, unreadable(input.name), read.issues);
       return checkVariant(base, name, read.data);
     }
     return checkVariant(base, name, input.overlay);
@@ -332,39 +347,39 @@ export class SessionService {
    * `base` becomes the package hash. Refuses errors, and an existing name unless `replace`.
    */
   saveVariant(input: { dir: string; name: string; overlay: unknown; replace: boolean }): VariantSummary {
-    if (!VARIANT_NAME.test(input.name)) throw new ServiceError(400, "A variant name uses lowercase letters, digits and '-' (at most 64).");
+    if (!VARIANT_NAME.test(input.name)) throw new ServiceError(400, "The variant name is not valid. Start with a lowercase letter or digit. Use at most 64 lowercase letters, digits and hyphens.");
     const dir = resolve(input.dir);
     const inside = relative(realpathSync(this.packagesRoot), existsSync(dir) ? realpathSync(dir) : dir);
-    if (inside === "" || inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside)) throw new ServiceError(403, "Variants are saved only in package folders under the packages root.");
+    if (inside === "" || inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside)) throw new ServiceError(403, "The app cannot save a variant in that folder. Select a game package on Home, then save again.");
     const base = loadPackage(readPackageDir(dir));
-    if (!base.ok) throw new ServiceError(422, "The package has errors.", base.issues);
+    if (!base.ok) throw new ServiceError(422, BAD_DATA, base.issues);
     const overlay = typeof input.overlay === "object" && input.overlay !== null && !Array.isArray(input.overlay) ? { ...input.overlay, base: base.hash } : input.overlay;
     const parsed = parsePackageFile("variant", overlay);
-    if (!parsed.ok) throw new ServiceError(422, `Variant "${input.name}" does not match the variant schema.`, parsed.issues);
+    if (!parsed.ok) throw new ServiceError(422, `The setup of "${input.name}" is not complete or not valid. Correct the errors in the list, then save again.`, parsed.issues);
     const result = resolveVariant(base, input.name, parsed.value);
-    if (!result.ok) throw new ServiceError(422, `Variant "${input.name}" has errors.`, result.issues);
-    if (!writeVariant(dir, input.name, editorYaml(input.name, parsed.value), input.replace)) throw new ServiceError(409, `Variant "${input.name}" exists. Replace it or choose another name.`);
+    if (!result.ok) throw new ServiceError(422, `The variant "${input.name}" has errors. Correct the errors in the list, then save again.`, result.issues);
+    if (!writeVariant(dir, input.name, editorYaml(input.name, parsed.value), input.replace)) throw new ServiceError(409, `A variant with the name "${input.name}" exists. Replace it or choose another name.`);
     return variantSummary(input.name, result);
   }
 
   private startSession(loaded: LoadResult, input: { scenarioId: string; seed: number; name: string; options?: Readonly<Record<string, string | number>>; seats?: Readonly<Record<string, unknown>> }): { sessionId: string; head: Head } {
-    if (!loaded.ok) throw new ServiceError(422, "The package has errors.", loaded.issues);
+    if (!loaded.ok) throw new ServiceError(422, BAD_DATA, loaded.issues);
     const scenario = loaded.ruleset.scenarios[input.scenarioId];
-    if (scenario === undefined) throw new ServiceError(404, `Unknown scenario "${input.scenarioId}".`);
-    if (scenario.blockedBy.length > 0) throw new ServiceError(422, `Scenario "${input.scenarioId}" cannot start.`, scenario.blockedBy);
-    if (!Number.isSafeInteger(input.seed) || input.seed < 0) throw new ServiceError(400, "The seed must be a safe integer of 0 or more.");
+    if (scenario === undefined) throw new ServiceError(404, "This scenario is not in the game data. Select another scenario.", input.scenarioId);
+    if (scenario.blockedBy.length > 0) throw new ServiceError(422, "This scenario is not ready to play. Select another scenario.", scenario.blockedBy);
+    if (!Number.isSafeInteger(input.seed) || input.seed < 0) throw new ServiceError(400, "The seed must be a whole number of 0 or more. Enter another seed.");
     const declared = loaded.data.manifest.options ?? {};
     for (const [key, value] of Object.entries(input.options ?? {})) {
       // A Home screen pick arrives as text, so compare as text.
-      if (!(declared[key]?.values.map(String).includes(String(value)) ?? false)) throw new ServiceError(400, `Option "${key}" cannot be "${String(value)}".`);
+      if (!(declared[key]?.values.map(String).includes(String(value)) ?? false)) throw new ServiceError(400, "A game option has a value that this game does not permit. Select the option again.", { [key]: value });
     }
     let seats: Readonly<Record<string, string>> = {};
     if (input.seats !== undefined && Object.keys(input.seats).length > 0) {
-      if (this.bots === null) throw new ServiceError(400, "This server has no bot players.");
+      if (this.bots === null) throw new ServiceError(400, "This server has no bot players. Select a human player for each side.");
       try {
         seats = this.bots.check(input.seats);
       } catch (e) {
-        throw new ServiceError(400, e instanceof Error ? e.message : String(e));
+        throw new ServiceError(400, "The selected bot cannot play that side. Select another player for the side.", e instanceof Error ? e.message : String(e));
       }
     }
     backupStore(this.db);
@@ -404,7 +419,7 @@ export class SessionService {
 
   deleteGame(sessionId: string): boolean {
     const result = deleteSavedSession(this.db, sessionId);
-    if (result === "referenced") throw new ServiceError(409, "A regression case uses this game. The save is required to replay that case.");
+    if (result === "referenced") throw new ServiceError(409, "The app cannot delete this game. A regression case needs it for a replay. Keep the game.");
     this.checked.delete(sessionId);
     this.partials.delete(sessionId);
     return result === "deleted";
@@ -412,7 +427,7 @@ export class SessionService {
 
   session(sessionId: string): { session: SessionRow; head: Head; ruleset: Ruleset; data: PackageData } {
     const row = getSession(this.db, sessionId);
-    if (row === null) throw new ServiceError(404, `Unknown session "${sessionId}".`);
+    if (row === null) throw new ServiceError(404, NO_GAME, sessionId);
     const rules = this.rules(row.package_hash);
     const ruleset = withSessionOptions(rules.ruleset, row.scenario_id, JSON.parse(row.options) as Record<string, string | number>);
     const { data } = rules;
@@ -467,8 +482,8 @@ export class SessionService {
     const shown = this.partials.get(sessionId);
     if (shown?.at !== `${session.current_branch_id}:${head.actionId}:${head.stateHash}`) {
       const bot = this.bots.toAct(this.engine, ruleset, head.state, seats);
-      if (bot !== null) throw new ServiceError(409, `The ${bot} bot acts now.`);
-      if (this.bots.extendsState(this.engine, ruleset, head.state, seats)) throw new ServiceError(409, "The PKK bot adds its part: send the State part as a bot step.");
+      if (bot !== null) throw new ServiceError(409, `${factionName(bot, true)} bot acts now. Wait for its action, then choose yours.`);
+      if (this.bots.extendsState(this.engine, ruleset, head.state, seats)) throw new ServiceError(409, "The PKK bot must add its part to this step. Reload the page, then submit the State part again.");
       return this.commitCommand(sessionId, command, headActionId, headStateHash);
     }
     // The bot State part is kept as chosen: only the human PKK answers are taken from the command.
@@ -476,7 +491,7 @@ export class SessionService {
     try {
       joined = this.bots.join(shown.phase, shown.statePart, command);
     } catch (e) {
-      if (e instanceof RangeError) throw new ServiceError(409, e.message);
+      if (e instanceof RangeError) throw new ServiceError(409, "The State bot already chose its part of this step. Add only the PKK part, or continue without one.", e.message);
       throw e;
     }
     const result = this.commitCommand(sessionId, joined, headActionId, headStateHash, reviewBranchId !== undefined && Object.keys(seats).length === 1 ? "state" : null);
@@ -488,11 +503,11 @@ export class SessionService {
   /** Apply a command and commit it as one action (no seat check). */
   private commitCommand(sessionId: string, command: AnyCommand, headActionId: string, headStateHash?: string, reviewFaction: string | null = null): CommandResult {
     const { session, head, ruleset, data } = this.session(sessionId);
-    if (session.status === "readOnly") throw new ServiceError(409, "The session is read-only: rules code changed since it was played.");
+    if (session.status === "readOnly") throw new ServiceError(409, READ_ONLY);
     this.checkHead(head, headActionId, headStateHash);
     const captured: ResolutionStep[] = [];
     const result = this.engine.apply(ruleset, head.state, command, reviewFaction === null ? undefined : step => { captured.push(step); });
-    if (!result.ok) throw new ServiceError(422, "The command is not legal.", result.validation);
+    if (!result.ok) throw new ServiceError(422, result.validation.violations.map((v) => v.message).join(" "), result.validation);
     const t = result.transition;
     const turn = head.state.turn;
     const faction = typeof command["faction"] === "string" ? command["faction"] : null;
@@ -548,17 +563,18 @@ export class SessionService {
    */
   botStep(sessionId: string, headActionId: string, headStateHash: string | undefined, partial: JsonObject | null, reviewBranchId?: string): { actionId: string | null; partial: JsonObject | null; options: readonly JsonObject[] | null; records: readonly unknown[]; review?: BotReview } {
     const { session, head, ruleset } = this.session(sessionId);
-    if (session.status === "readOnly") throw new ServiceError(409, "The session is read-only.");
+    if (session.status === "readOnly") throw new ServiceError(409, READ_ONLY);
     this.checkReviewBranch(session, reviewBranchId);
     this.checkHead(head, headActionId, headStateHash);
     const seats = seatsOf(session);
-    if (this.bots === null || Object.keys(seats).length === 0) throw new ServiceError(409, "The session has no bot seat.");
+    if (this.bots === null || Object.keys(seats).length === 0) throw new ServiceError(409, "No bot plays in this game. Reload the page, then choose the action yourself.");
     let step;
     try {
       step = this.bots.step(this.engine, ruleset, head.state, seats, partial);
     } catch (e) {
-      if (e instanceof RangeError) throw new ServiceError(409, e.message);
-      throw new ServiceError(500, `The bot failed: ${e instanceof Error ? e.message : String(e)}`);
+      if (e instanceof RangeError) throw new ServiceError(409, "The bot has no decision to make now. Reload the page to see the current position.", e.message);
+      console.error("The bot failed", e);
+      throw new ServiceError(500, "The bot could not choose an action, and the game did not change. Select Retry. If the message returns, report it with a note.", e instanceof Error ? e.message : String(e));
     }
     if (step.command === null) {
       const phase = ruleset.sequence.propagandaPhases[head.state.turn.step] ?? "";
@@ -591,7 +607,7 @@ export class SessionService {
     const boxes = ruleset.sequence.boxes.map((box) => ({
       box,
       allowed: open.includes(box),
-      reason: open.includes(box) ? null : `Not open after the First Eligible's choice (05 s2.3).`,
+      reason: open.includes(box) ? null : resume === undefined ? (sequenceViolations(ruleset, state, faction, box)[0]?.message ?? null) : `${actionName(resume.op)} already uses the ${boxName(resume.box)} box and is not complete. ${cite("2.3")}: a faction chooses one box per card. Complete this Operation first.`,
       otherMay: first && other !== null ? responderBoxes(ruleset, box) : null,
       nextFirst: first ? (ruleset.sequence.swapAfter.includes(box) ? other : faction) : null,
     }));
@@ -602,8 +618,7 @@ export class SessionService {
         const handler = actionHandlers[form.id];
         const where = ops.filter((p) => p.op === form.id).map((p) => p.locations[0] ?? "");
         if (handler?.kind === "sa") return { ...form, kind: "sa", ok: true, reason: null, locations: [] };
-        const probe = this.engine.validate(ruleset, state, { type: "ChooseOperation", faction, box: open.find((b) => b !== "event" && b !== "pass") ?? "limitedOp", plan: { op: form.id, locations: [ruleset.spaces[0]?.id ?? ""], perLocation: {}, sa: null, subActions: [] } });
-        return { ...form, kind: "op", ok: where.length > 0, reason: where.length > 0 ? null : (probe.violations[0]?.message ?? "No legal location."), locations: [...new Set(where)] };
+        return { ...form, kind: "op", ok: where.length > 0, reason: where.length > 0 ? null : whyNoLocation(ruleset, state, faction, form.id), locations: [...new Set(where)] };
       });
     // Every form, for an Event's free action of either faction (05 s5 item 4).
     return { faction, phase: state.turn.phase, first, other, placed: state.initiative.boxes, boxes, actions, forms: formsFor(ruleset, state) } as unknown as JsonValue;
@@ -623,7 +638,7 @@ export class SessionService {
 
   state(hash: string): { state: GameState; derived: unknown } {
     const stored = loadState(this.db, hash);
-    if (stored === null) throw new ServiceError(404, `Unknown state "${hash}".`);
+    if (stored === null) throw new ServiceError(404, "This game position is not saved. Reload the page and select another action.", hash);
     return { state: JSON.parse(stored.content) as GameState, derived: JSON.parse(stored.derived) as unknown };
   }
 
@@ -655,12 +670,12 @@ export class SessionService {
   /** Save a note with its auto context (07 s4). Never changes game state (T-ANN-04). */
   annotate(sessionId: string, input: { anchor: Anchor; actionId: string | null; text: string; categoryIds: readonly string[]; focus: UiFocus; proposed?: AnyCommand }): string {
     const { session, head, ruleset, data } = this.session(sessionId);
-    if (input.text.trim() === "") throw new ServiceError(400, "A note needs text.");
+    if (input.text.trim() === "") throw new ServiceError(400, "The note has no text. Enter the text, then save the note.");
     const view = (state: GameState, stateHash: string) => ({ state, stateHash, derived: derive(ruleset, state) });
     let action = null;
     if (input.actionId !== null) {
       const row = branchHistory(this.db, session.current_branch_id).find((a) => a.action_id === input.actionId);
-      if (row === undefined) throw new ServiceError(404, `Unknown action "${input.actionId}".`);
+      if (row === undefined) throw new ServiceError(404, NO_ACTION, input.actionId);
       const before = row.state_hash_before === null ? null : this.state(row.state_hash_before);
       const after = this.state(row.state_hash_after);
       const [cmd] = listCommands(this.db, row.action_id);
@@ -694,13 +709,13 @@ export class SessionService {
   /** Undo the head action (06 s6). `headActionId` guards against a stale tab. */
   undo(sessionId: string, headActionId: string, headStateHash?: string): UndoResult & { readonly state: Head } {
     const { session, head } = this.session(sessionId);
-    if (session.status === "readOnly") throw new ServiceError(409, "The session is read-only.");
+    if (session.status === "readOnly") throw new ServiceError(409, READ_ONLY);
     this.checkHead(head, headActionId, headStateHash);
     try {
       const result = undoLast(this.db, sessionId, session.current_branch_id);
       return { ...result, state: this.head(sessionId) };
     } catch (e) {
-      if (e instanceof RangeError) throw new ServiceError(409, e.message);
+      if (e instanceof RangeError) throw new ServiceError(409, "There is no action to undo.", e.message);
       throw e;
     }
   }
@@ -708,15 +723,15 @@ export class SessionService {
   /** Branch from a past action (11 P4-04): play goes on from that action's state. `headActionId` guards against a stale tab. */
   branch(sessionId: string, actionId: string, headActionId: string, headStateHash?: string): { branchId: string; head: Head } {
     const { session, head } = this.session(sessionId);
-    if (session.status === "readOnly") throw new ServiceError(409, "The session is read-only.");
+    if (session.status === "readOnly") throw new ServiceError(409, READ_ONLY);
     this.checkHead(head, headActionId, headStateHash);
     const action = getAction(this.db, actionId);
-    if (action?.session_id !== sessionId) throw new ServiceError(404, `Unknown action "${actionId}".`);
+    if (action?.session_id !== sessionId) throw new ServiceError(404, NO_ACTION, actionId);
     const { ended, pending } = this.state(action.state_hash_after).state;
     // A pending action, or one undone while pending, would continue its Operation on the earlier branch.
-    if (pending?.resume?.kind === "operation") throw new ServiceError(409, "An action with an open Operation cannot start a branch.");
+    if (pending?.resume?.kind === "operation") throw new ServiceError(409, "This action is not complete, because its Operation still needs new locations. Select another action to branch from.");
     // The head is not a past action. A branch there keeps the head ID, so a stale tab's next command would join it.
-    if (actionId === head.actionId) throw new ServiceError(409, "The current head cannot start a branch; play on instead.");
+    if (actionId === head.actionId) throw new ServiceError(409, "The game is already at this action. Continue to play, or select an earlier action to branch from.");
     const branchId = createBranch(this.db, { sessionId, actionId, result: ended === null ? null : JSON.stringify(ended) });
     return { branchId, head: this.head(sessionId) };
   }
@@ -726,7 +741,7 @@ export class SessionService {
     try {
       return setAnnotationStatus(this.db, annotationIds, status);
     } catch (e) {
-      if (e instanceof RangeError) throw new ServiceError(404, e.message);
+      if (e instanceof RangeError) throw new ServiceError(404, "A selected note no longer exists. Reload the page and select the notes again.", e.message);
       throw e;
     }
   }
@@ -741,20 +756,20 @@ export class SessionService {
 
   private checkHead(head: Head, actionId: string, stateHash: string | undefined): void {
     const versionRequired = head.state.pending?.resume?.kind === "operation" || listCommands(this.db, head.actionId).length > 1;
-    if (actionId !== head.actionId || (stateHash !== undefined && stateHash !== head.stateHash) || (versionRequired && stateHash === undefined)) throw new ServiceError(409, "The session moved on. Reload before acting.", {head: head.actionId, stateHash: head.stateHash});
+    if (actionId !== head.actionId || (stateHash !== undefined && stateHash !== head.stateHash) || (versionRequired && stateHash === undefined)) throw new ServiceError(409, "This game changed in another tab or window. Reload the page before you act.", {head: head.actionId, stateHash: head.stateHash});
   }
 
   private checkReviewBranch(session: SessionRow, branchId: string | undefined): void {
-    if (branchId !== undefined && branchId !== session.current_branch_id) throw new ServiceError(409, "The session branch changed. Reload before acting.");
+    if (branchId !== undefined && branchId !== session.current_branch_id) throw new ServiceError(409, "This game changed to another branch in another tab or window. Reload the page before you act.");
   }
 
   private rules(hash: string): { ruleset: Ruleset; data: PackageData } {
     const cached = this.rulesets.get(hash);
     if (cached !== undefined) return cached;
     const content = loadPackageContent(this.db, hash);
-    if (content === null) throw new ServiceError(500, `Package ${hash} is not stored.`);
+    if (content === null) throw new ServiceError(500, "The game data of this saved game is missing, so the game cannot open. Return to Home and select another game.", hash);
     const loaded = loadPackage({ files: JSON.parse(content) as Record<string, unknown>, issues: [] });
-    if (!loaded.ok) throw new ServiceError(500, "The stored package no longer loads.", loaded.issues);
+    if (!loaded.ok) throw new ServiceError(500, "This version of the app cannot read the game data of this saved game. Return to Home and select another game.", loaded.issues);
     const entry = { ruleset: loaded.ruleset, data: loaded.data };
     this.rulesets.set(hash, entry);
     return entry;
@@ -763,7 +778,8 @@ export class SessionService {
   private head(sessionId: string): Head {
     const row = getSession(this.db, sessionId);
     const actionId = row?.head_action_id ?? null;
-    if (row === null || actionId === null) throw new ServiceError(404, `Session "${sessionId}" has no head.`);
+    if (row === null) throw new ServiceError(404, NO_GAME, sessionId);
+    if (actionId === null) throw new ServiceError(500, "This saved game has no saved position, so it cannot open. Return to Home and select another game.", sessionId);
     const action = this.db.prepare("SELECT state_hash_after FROM actions WHERE action_id = ?").get(actionId) as { state_hash_after: string };
     const { state } = this.state(action.state_hash_after);
     const rules = this.rules(row.package_hash);

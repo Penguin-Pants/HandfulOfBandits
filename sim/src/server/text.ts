@@ -5,6 +5,11 @@ function v(value: unknown): string {
   return typeof value === "string" || typeof value === "number" || typeof value === "boolean" ? String(value) : JSON.stringify(value);
 }
 
+/** A Decision prompt without its design references. The stored prompt is part of the state hash, so it keeps them. */
+export function promptText(prompt: string): string {
+  return prompt.replace(/\s*\((?:DEC|PA|DD)-\d+\)/g, "");
+}
+
 export function entryText(e: LogEntry): string {
   const d = e.data;
   const pa = e.assumptionRef === null ? "" : ` Prototype assumption ${e.assumptionRef}.`;

@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { CategoryRow, NoteInput } from "../api.ts";
+import { ApiError, type CategoryRow, type NoteInput } from "../api.ts";
 import { turnOf } from "../../../test/board.ts";
 import { kurdish } from "../../../test/kurdish-package.ts";
 import { boardView } from "../../server/view.ts";
@@ -187,12 +187,12 @@ describe("Report to Claude (feedback prompt Phase 3)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy" }));
     await waitFor(() => { expect(screen.queryByText("Copied.")).not.toBeNull(); });
     fireEvent.click(screen.getByRole("button", { name: "Copy" }));
-    await waitFor(() => { expect(screen.queryByText("Copy failed. Select the text and copy it.")).not.toBeNull(); });
+    await waitFor(() => { expect(screen.queryByText("The browser did not permit the copy. Select the text and copy it.")).not.toBeNull(); });
   });
 
   it("retries a failed report as a report when Enter is pressed (Codex review)", async () => {
     const onSave = vi.fn(() => Promise.resolve("N1"));
-    const onReport = vi.fn().mockRejectedValueOnce(new Error("server down")).mockResolvedValueOnce({ annotationId: "N7", prompt: "# Feedback from play" });
+    const onReport = vi.fn().mockRejectedValueOnce(new ApiError(0, "server down", null)).mockResolvedValueOnce({ annotationId: "N7", prompt: "# Feedback from play" });
     render(<NoteBar categories={categories} anchor={() => ({ anchor: "state", actionId: null })} focus={focus} onSave={onSave} onReport={onReport} />);
     fireEvent.keyDown(window, { key: "n" });
     const box = screen.getByLabelText("Note text");

@@ -10,8 +10,9 @@ import { at, type ActionHandler, type ActionOptions, type ActionPart } from "../
 import { controlOf, count, isTerrain, pay, space } from "../common.ts";
 import { FACTION, FLAG, PIECE, TERRAIN } from "../ids.ts";
 import { asCount, asString } from "../plan.ts";
-import { draftsTakes, readTakes, sourcesFor, takenTotal, takeRun, takeViolations } from "../take.ts";
-import { civicCost, civicExecute, civicViolations, readCivic, type CivicSpend } from "./civic-action.ts";
+import { draftsTakes, readTakes, sourcesFor, takeable, takenTotal, takeRun, takeViolations } from "../take.ts";
+import { badCivicSpend, civicCost, civicExecute, civicViolations, readCivic, type CivicSpend } from "./civic-action.ts";
+import { amount, APP_FAULT, cite, lacks, noControl, placeName, terrainName } from "../../say.ts";
 
 const ruleRef = "06 s2.1";
 const CIVIC = "civicAction";
@@ -44,13 +45,14 @@ function civic(options: ActionOptions): { space: string; spend: CivicSpend | nul
 function trainSpaceViolations(ruleset: Ruleset, state: GameState, part: ActionPart, loc: string, add: (piece: string, n: number) => void = () => undefined): Violation[] {
   const out: Violation[] = [];
   const v = (code: string, message: string): void => { out.push(at(loc, code, message, ruleRef)); };
+  const name = placeName(ruleset, loc);
   if (space(ruleset, loc)?.kind !== "domestic") {
-    v("trainDomestic", "Train selects domestic spaces.");
+    v("trainDomestic", `The State cannot Train in ${name}. ${cite("3.2.1")}: Train selects domestic spaces only. Choose another space.`);
     return out;
   }
   const choice = read(part, loc);
   if (choice === null) {
-    v("trainOption", "Choose option place (troops, police), guards (count) or base.");
+    v("trainOption", `The Train choice for ${name} is not complete. ${cite("3.2.1")}: choose one option for each space. Recruit Troops and Police, recruit Village Guards or build a State Base. Select an option and enter whole numbers.`);
     return out;
   }
   const mountainOrPlain = isTerrain(ruleset, loc, TERRAIN.mountain, TERRAIN.plain);
@@ -58,22 +60,25 @@ function trainSpaceViolations(ruleset: Ruleset, state: GameState, part: ActionPa
   if (choice.option === "place") {
     const n = choice.troops + choice.police;
     const max = param(ruleset, "train.maxPlace", "number");
-    if (!isTerrain(ruleset, loc, TERRAIN.city) && count(state, loc, PIECE.stateBase) === 0) v("trainPlaceWhere", "Place needs a City or a State Base.");
-    if (n < 1 || n > max) v("trainPlaceCount", `Place 1 to ${String(max)} Troops and Police.`);
+    if (!isTerrain(ruleset, loc, TERRAIN.city) && count(state, loc, PIECE.stateBase) === 0) v("trainPlaceWhere", `${name} is ${terrainName(ruleset, loc)} with no State Base. ${cite("3.2.1")}: recruit Troops and Police only in a City or a space with a State Base. Choose another option or space.`);
+    if (n < 1 || n > max) v("trainPlaceCount", `You planned ${String(n)} Troops and Police in ${name}. ${cite("3.2.1")}: place 1 to ${String(max)} in each space, in any mix. Change the numbers.`);
     add(PIECE.troops, choice.troops);
     add(PIECE.police, choice.police);
   } else if (choice.option === "guards") {
     const max = param(ruleset, "train.maxGuards", "number");
-    if (state.flags[FLAG.law3175] !== true) v("trainGuardsLaw", "Village Guards need the Law 3175 event (06 s2.1 item 2).");
-    if (!mountainOrPlain || !controlled || (count(state, loc, PIECE.police) === 0 && !hasModifier(state, MOD.tribalAllies))) v("trainGuardsWhere", "Guards need a Mountain or Plain space with State Control and Police.");
-    if (choice.count < 1 || choice.count > max) v("trainGuardsCount", `Place 1 to ${String(max)} Village Guards.`);
-    if (choice.count > stackingRoom(ruleset, state, loc, PIECE.guards)) v("trainGuardsStacking", "Guard stacking limit (03 s5 item 4).");
+    if (state.flags[FLAG.law3175] !== true) v("trainGuardsLaw", `Law 3175 is not in force, so ${name} cannot recruit Village Guards. ${cite("3.2.1")}: recruit Guards only after that Event card. Choose another option.`);
+    const noPolice = count(state, loc, PIECE.police) === 0 && !hasModifier(state, MOD.tribalAllies);
+    if (!mountainOrPlain || !controlled || noPolice) v("trainGuardsWhere", `${mountainOrPlain ? lacks(ruleset, loc, [!controlled && noControl(ruleset, state, loc, FACTION.state), noPolice && "no Police"]) : `${name} is a City.`} ${cite("3.2.1")}: recruit Guards in a State-Controlled Mountain or Plain with Police. Tribal Allies removes only the Police condition. Choose another option or space.`);
+    if (choice.count < 1 || choice.count > max) v("trainGuardsCount", `You planned ${String(choice.count)} Village Guards in ${name}. ${cite("3.2.1")}: place 1 to ${String(max)} in each space. Change the number.`);
+    const room = stackingRoom(ruleset, state, loc, PIECE.guards);
+    const here = count(state, loc, PIECE.guards);
+    if (choice.count > room) v("trainGuardsStacking", `The plan adds ${amount(choice.count, PIECE.guards)} to ${name}, which has ${String(here)}. ${cite("1.4.3")}: this space can hold at most ${String(here + room)}. ${room === 0 ? "Choose another space" : `Place ${String(room)} or less`}.`);
     add(PIECE.guards, choice.count);
   } else {
     const police = param(ruleset, "train.baseFromPolice", "number");
-    if (!mountainOrPlain || !controlled) v("trainBaseWhere", "A Base needs a Mountain or Plain space with State Control.");
-    if (count(state, loc, PIECE.police) < police) v("trainBasePolice", `A Base replaces ${String(police)} Police.`);
-    if (count(state, loc, PIECE.stateBase) >= param(ruleset, "train.baseLimit", "number")) v("trainBaseLimit", "The space has too many State Bases.");
+    if (!mountainOrPlain || !controlled) v("trainBaseWhere", `${mountainOrPlain ? lacks(ruleset, loc, [noControl(ruleset, state, loc, FACTION.state)]) : `${name} is a City.`} ${cite("3.2.1")}: build a State Base only in a State-Controlled Mountain or Plain. Choose another option or space.`);
+    if (count(state, loc, PIECE.police) < police) v("trainBasePolice", `${name} has ${amount(count(state, loc, PIECE.police), PIECE.police)}. ${cite("3.2.1")}: a new State Base replaces ${String(police)} Police in the same space. Choose another option or space.`);
+    if (count(state, loc, PIECE.stateBase) >= param(ruleset, "train.baseLimit", "number")) v("trainBaseLimit", `${name} has ${amount(count(state, loc, PIECE.stateBase), PIECE.stateBase)}. ${cite("1.4.3")}: a domestic space holds at most ${String(param(ruleset, "train.baseLimit", "number"))} State Bases. Choose another option or space.`);
     add(PIECE.stateBase, 1);
   }
   // DEC-107: pieces this option places may come from the map when none is Available.
@@ -96,10 +101,12 @@ export const train: ActionHandler = {
     for (const loc of part.locations) out.push(...trainSpaceViolations(ruleset, state, part, loc, add));
     for (const [piece, n] of need) {
       const available = state.pools[piece]?.available ?? 0;
-      if (n > available + takenTotal(part, piece)) out.push(at(null, "trainSupply", `${String(n)} ${piece} needed, ${String(available)} Available.`, ruleRef));
+      const taken = takenTotal(part, piece);
+      if (n > available + taken) out.push(at(null, "trainSupply", `The plan places ${amount(n, piece)}. Available has ${amount(available, piece)}${taken === 0 ? "" : ` and the plan takes ${String(taken)} from the map`}. ${cite("1.4.2")}: Train places only pieces that are Available. ${takeable(piece) ? "When none is Available, take one from another space. " : ""}Place fewer pieces.`, ruleRef));
     }
     const civics = civic(options);
-    if (civics.length > 1 || options.subActions.length > civics.length) out.push(at(null, "trainSubAction", "Train allows one Civic Action in one space.", ruleRef));
+    if (options.subActions.length > civics.length) out.push(at(null, "trainSubAction", `The app added an action that Train does not have. ${APP_FAULT}`, ruleRef));
+    else if (civics.length > 1) out.push(at(null, "trainSubAction", `The plan has Civic Action in ${String(civics.length)} spaces. ${cite("3.2.1")}: Train permits Civic Action in one selected space. Keep one.`, ruleRef));
     // Civic Action runs after the placements, so check it on that board. A plan whose spaces
     // already fail is not simulated: its primitives could meet an unknown space.
     let placed = createExec(ruleset, state, true);
@@ -112,8 +119,8 @@ export const train: ActionHandler = {
       placeAll(placed, part, { ...options, free: true });
     }
     for (const c of civics) {
-      if (!part.locations.includes(c.space)) out.push(at(c.space, "civicNotSelected", "Civic Action must be in a Train space.", ruleRef));
-      if (c.spend === null) out.push(at(c.space, "civicBadSpend", "Civic Action spend is not well formed.", "07 s1.3"));
+      if (!part.locations.includes(c.space)) out.push(at(c.space, "civicNotSelected", `${placeName(ruleset, c.space)} is not a space of this Train. ${cite("3.2.1")}: Train permits Civic Action only in a space that it selects. Add the space to the Train or choose another one.`, ruleRef));
+      if (c.spend === null) out.push(at(c.space, "civicBadSpend", badCivicSpend(ruleset, c.space), "07 s1.3"));
       else out.push(...civicViolations(ruleset, placed.state, c.space, c.spend, false));
     }
     return out;

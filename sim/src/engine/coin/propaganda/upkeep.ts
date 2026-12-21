@@ -7,6 +7,7 @@ import { count, pay, resources } from "../ops/common.ts";
 import { FACTION, PIECE } from "../ops/ids.ts";
 import { asCount, asObject } from "../ops/plan.ts";
 import { violation, type PropagandaPhase } from "./phase.ts";
+import { amount, cite, enterAtMost, placeName, price } from "../say.ts";
 
 const ruleRef = "05 s6.3";
 
@@ -35,18 +36,21 @@ export const upkeepPhase: PropagandaPhase = {
   ruleRef,
   check(ruleset, state, choice) {
     const remove = removals(choice);
-    if (remove === null) return [violation("badChoice", "removeGuards must map spaces to counts.", ruleRef)];
+    if (remove === null) return [violation("badChoice", `A number of Guards to remove is not valid. ${cite("6.3")}: the State removes whole Village Guards from spaces of its choice. Enter 0 or more in each space.`, ruleRef)];
     const out: Violation[] = [];
     let removed = 0;
     for (const [space, n] of remove) {
-      if (n > count(state, space, PIECE.guards)) out.push(violation("upkeepGuards", `Not that many Guards in ${space}.`, ruleRef, space));
+      const here = count(state, space, PIECE.guards);
+      if (n > here) out.push(violation("upkeepGuards", `You planned to remove ${amount(n, PIECE.guards)} from ${placeName(ruleset, space)}, which has ${String(here)}. ${cite("6.3")}: the State removes Guards that are on the map. ${enterAtMost(here)}.`, ruleRef, space));
       removed += n;
     }
-    const owed = due(ruleset, guards(ruleset, state)) > resources(ruleset, state, FACTION.state);
-    if (removed > 0 && !owed) out.push(violation("upkeepPaid", "The State can pay upkeep in full, so it must pay and keep its Guards.", ruleRef));
-    const left = guards(ruleset, state) - removed;
-    if (due(ruleset, left) > resources(ruleset, state, FACTION.state)) {
-      out.push({ ...violation("needsAnswer", `The State cannot pay upkeep for ${String(left)} Guards. Remove Guards until it can.`, ruleRef), question: { kind: "spaces", prompt: "Remove Guards (removeGuards: {space: count})", options: ruleset.spaces.filter((s) => count(state, s.id, PIECE.guards) > 0).map((s) => s.id), min: 0, max: left } });
+    const all = guards(ruleset, state);
+    const have = resources(ruleset, state, FACTION.state);
+    const owed = due(ruleset, all) > have;
+    if (removed > 0 && !owed) out.push(violation("upkeepPaid", `Upkeep for ${amount(all, PIECE.guards)} costs ${price(due(ruleset, all))}, and the State has ${String(have)}. ${cite("6.3")}: a State that can pay in full must pay and keep its Guards. Remove no Guards.`, ruleRef));
+    const left = all - removed;
+    if (due(ruleset, left) > have) {
+      out.push({ ...violation("needsAnswer", `Upkeep for ${amount(left, PIECE.guards)} costs ${price(due(ruleset, left))}, and the State has ${String(have)}. ${cite("6.3")}: pay 1 Resource per 2 Guards on the map, rounded up. If the State cannot pay, it removes Guards until it can. Remove more Guards.`, ruleRef), question: { kind: "spaces", prompt: "Choose the Village Guards to remove", options: ruleset.spaces.filter((s) => count(state, s.id, PIECE.guards) > 0).map((s) => s.id), min: 0, max: left } });
     }
     return out;
   },

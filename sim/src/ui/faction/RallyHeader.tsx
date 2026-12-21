@@ -2,6 +2,7 @@
 // and plan-wide errors, above the space rows. The numbers come from the server (R21 c to f).
 import type { ReactNode } from "react";
 import type { RallyOptionsResult, RallyStrip } from "../api.ts";
+import { RuleLinks } from "../common/RuleLinks.tsx";
 
 export interface RallyHeaderProps {
   readonly options: RallyOptionsResult;
@@ -45,7 +46,7 @@ export function RallyHeader({ options, op, sa }: RallyHeaderProps) {
       </p>
       {options.planWide.map((v, i) => (
         <p key={i} className="bad">
-          {v.message} {v.ruleRef === null ? "" : `(${v.ruleRef})`}
+          <RuleLinks text={v.message} />
         </p>
       ))}
     </>

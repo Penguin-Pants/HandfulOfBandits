@@ -2,18 +2,21 @@
 // by research 12 s4 logging sheet item. No charts (07 s7). Checked sessions limit the table and the
 // CSV download; none checked means every session.
 import { useEffect, useState } from "react";
-import { metricsQuery, type Api, type MetricsCell, type MetricsTable, type SessionRow } from "../api.ts";
+import { errorText, metricsQuery, type Api, type MetricsCell, type MetricsTable, type SessionRow } from "../api.ts";
 
 export function Metrics({ api }: { readonly api: Api }) {
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [checked, setChecked] = useState<readonly string[]>([]);
   const [table, setTable] = useState<MetricsTable>({ columns: [], rows: [] });
   const key = checked.join(",");
-  useEffect(() => { void api.sessions().then(setSessions); }, [api]);
+  const [error, setError] = useState<string | null>(null);
+  const failed = (e: unknown): void => { setError(`The metrics did not load. ${errorText(e)}`); };
+  useEffect(() => { api.sessions().then(setSessions, failed); }, [api]);
   useEffect(() => {
     // A response for a superseded selection must not replace the current table.
     let current = true;
-    void api.metrics(key === "" ? [] : key.split(",")).then((next) => { if (current) setTable(next); });
+    setError(null);
+    api.metrics(key === "" ? [] : key.split(",")).then((next) => { if (current) setTable(next); }, (e: unknown) => { if (current) failed(e); });
     return () => { current = false; };
   }, [api, key]);
   const names = new Map(sessions.map((s) => [s.session_id, s.name]));
@@ -30,6 +33,7 @@ export function Metrics({ api }: { readonly api: Api }) {
   return (
     <div className="screen metrics coin-theme" aria-label="Metrics review">
       <h1 className="coin-title">Metrics review</h1>
+      {error !== null && <p className="bad" role="alert">{error}</p>}
       <p className="muted">One row per Propaganda round. Columns follow the research 12 s4 logging sheet items 6 to 12, 14 and 15. Item 13 (decision changed by Legal Space or Offices) needs the Propaganda prompt, which is not built.</p>
       <div className="row" aria-label="Sessions">
         {sessions.map((s) => (

@@ -10,7 +10,7 @@ import { mockApi } from "../../../test/ui/mock-api.ts";
 import { menu, menuChecked } from "../../../test/ui/menu.ts";
 import { boardView } from "../../server/view.ts";
 import type { GameState } from "../../engine/core/types.ts";
-import type { BotRecord, BotReviewStep, Head, HistoryItem, LegalChoices, SessionRow } from "../api.ts";
+import { ApiError, type BotRecord, type BotReviewStep, type Head, type HistoryItem, type LegalChoices, type SessionRow } from "../api.ts";
 import { Home } from "../home/Home.tsx";
 import { BotWhy, commandText } from "../history/BotWhy.tsx";
 import { BOT_SPEED_LABELS, BOT_SPEED_SETTING, botMoves, savedBotSpeed, type BotSpeedChoice } from "./bot-speed.ts";
@@ -428,7 +428,7 @@ describe("Bot pacing and last bot moves (Phase 3)", () => {
   });
 
   it("AC1.7: a bot step error shows its text and starts no new wait until Retry", async () => {
-    const { session, legal, botStep } = steps(new Error("Bot failed: no legal play"));
+    const { session, legal, botStep } = steps(new ApiError(500, "Bot failed: no legal play", null));
     render(<Play api={mockApi({ session, legal, botStep })} sessionId="S" />);
     await botActs();
     expect(await screen.findByText("Bot failed: no legal play")).toBeTruthy();
@@ -446,7 +446,7 @@ describe("Bot pacing and last bot moves (Phase 3)", () => {
     const heads = [cardHead("A1"), cardHead("A0")];
     const session = vi.fn(() => Promise.resolve({ session: row({ state: "S-ADAPT@5" }), head: heads[n.at] as Head, botToAct: "state" }));
     const legal = () => Promise.resolve<LegalChoices>({ faction: "state", phase: "card", first: true, boxes: [], actions: [] });
-    const botStep = vi.fn(() => (n.at === 0 ? Promise.reject(new Error("Bot failed")) : new Promise<never>(() => undefined)));
+    const botStep = vi.fn(() => (n.at === 0 ? Promise.reject(new ApiError(500, "Bot failed", null)) : new Promise<never>(() => undefined)));
     const history = vi.fn(() => Promise.resolve([item("A1", [])]));
     const undo = vi.fn(() => { n.at = 1; return Promise.resolve({ undone: "A1", head: "x", undoneAfterRandom: false, state: heads[1] } as never); });
     vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -668,7 +668,7 @@ describe("Step by step bot review", () => {
     const botStep = vi.fn(() => {
       current = after;
       return failure === "lost commit reply"
-        ? Promise.reject(new Error("Connection lost"))
+        ? Promise.reject(new ApiError(0, "Connection lost", null))
         : Promise.resolve({ actionId: after.actionId, partial: null, records: [record], options: null });
     });
     const recordItem = item(after.actionId, [record]);

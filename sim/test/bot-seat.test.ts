@@ -100,7 +100,7 @@ describe("bot seat: session set-up", () => {
     [{ state: "S-CTRL-concentration@1" }, "cannot take a seat"],
     [{ europe: "S-ADAPT@4" }, "Unknown seat faction"],
   ])("refuses seats %j", (seats, message) => {
-    expect(() => start(seats)).toThrow(message);
+    expect(() => start(seats)).toThrow(expect.objectContaining({ status: 400, message: "The selected bot cannot play that side. Select another player for the side.", detail: expect.stringContaining(message) as unknown }));
   });
 
   it("refuses a seat when the server has no bots", () => {
@@ -114,7 +114,7 @@ describe("bot seat: session set-up", () => {
     expect(service.botToAct(sessionId)).toBeNull();
     expect(() => service.botStep(sessionId, head.actionId, head.stateHash, null)).toThrow(ServiceError);
     const moved = service.submit(sessionId, { type: "Advance" }, head.actionId, head.stateHash);
-    expect(() => service.botStep(sessionId, head.actionId, head.stateHash, null)).toThrow("moved on");
+    expect(() => service.botStep(sessionId, head.actionId, head.stateHash, null)).toThrow("changed in another tab");
     expect(moved.head.state.turn.phase).toBe("card");
   });
 
@@ -132,7 +132,7 @@ describe("bot seat: session set-up", () => {
     // The PKK is First Eligible on card 1 (sequence.yaml firstEligibleAtStart).
     const card = service.submit(sessionId, { type: "Advance" }, head.actionId, head.stateHash).head;
     expect(service.botToAct(sessionId)).toBe("pkk");
-    expect(() => service.submit(sessionId, { type: "Pass", faction: "pkk" }, card.actionId, card.stateHash)).toThrow("The pkk bot acts now.");
+    expect(() => service.submit(sessionId, { type: "Pass", faction: "pkk" }, card.actionId, card.stateHash)).toThrow("The PKK bot acts now. Wait for its action, then choose yours.");
   });
 });
 
@@ -256,7 +256,7 @@ describe("bot seat: joint phases (PR 128 review)", () => {
 
   it("keeps the bot State part of Redeploy when the human PKK sends Advance, and refuses another command", () => {
     const { sessionId, head, partial } = toPartial("redeploy", 21);
-    expect(() => service.submit(sessionId, { type: "Pass", faction: "pkk" }, head.actionId, head.stateHash)).toThrow("Add the PKK part of redeploy");
+    expect(() => service.submit(sessionId, { type: "Pass", faction: "pkk" }, head.actionId, head.stateHash)).toThrow("Add only the PKK part");
     const branchId = service.session(sessionId).session.current_branch_id;
     const done = service.submit(sessionId, { type: "Advance" }, head.actionId, head.stateHash, branchId);
     expect(done.review).toMatchObject({ branchId, stateHash: done.head.stateHash, steps: [{ name: "redeploy", faction: "state" }] });
@@ -313,7 +313,7 @@ describe("bot seat: joint phases (PR 128 review)", () => {
       if (point.kind === "redeployState" || point.kind === "legalPoliticsState") {
         expect(service.botExtends(sessionId)).toBe(true);
         // A human State command sent straight to submit would skip the PKK bot.
-        expect(() => service.submit(sessionId, { type: "Advance" }, head.actionId, head.stateHash)).toThrow("The PKK bot adds its part");
+        expect(() => service.submit(sessionId, { type: "Advance" }, head.actionId, head.stateHash)).toThrow("The PKK bot must add its part");
         joint++;
         const own = human(ruleset, head.state, point.kind, "state", rng);
         service.botStep(sessionId, head.actionId, head.stateHash, (own["choice"] ?? {}) as JsonObject);

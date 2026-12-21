@@ -3,11 +3,12 @@
 // second time in the game. Rule 4 is flagged at game end (victory.ts).
 import type { Exec } from "../core/exec.ts";
 import { param } from "../core/params.ts";
-import type { AnyCommand, FactionId, GameState, JsonObject, Ruleset } from "../core/types.ts";
+import type { AnyCommand, FactionId, GameState, JsonObject, Ruleset, Violation } from "../core/types.ts";
 import { derive } from "./derive.ts";
 import { chooseOperationHandler } from "./ops/choose-operation.ts";
 import { neighbors } from "../core/terms.ts";
 import { actionHandlers } from "./ops/registry.ts";
+import { actionName, cite, factionName } from "./say.ts";
 import { BOX, legalBoxes } from "./sequence/ct.ts";
 
 const ruleRef = "12 s9";
@@ -49,21 +50,37 @@ export function hasNonPassChoice(ruleset: Ruleset, state: GameState, faction: Fa
 
 /** One-location Operations that are legal now, from default probe plans, in registry and space order. */
 export function legalOps(ruleset: Ruleset, state: GameState, faction: FactionId, limit = 1): AnyCommand[] {
-  const boxes = legalBoxes(ruleset, state, faction);
-  const box = [BOX.limitedOp, BOX.opOnly, BOX.opSa].find((b) => boxes.includes(b));
   const found: AnyCommand[] = [];
-  if (box === undefined) return found;
   for (const handler of Object.values(actionHandlers)) {
     if (handler.kind !== "op" || handler.faction !== faction) continue;
-    for (const space of ruleset.spaces) {
-      for (const choice of probes(ruleset, handler.id, space.id)) {
-        const command: AnyCommand = { type: "ChooseOperation", faction, box, plan: { op: handler.id, locations: [space.id], perLocation: { [space.id]: choice }, sa: null, subActions: [] } };
-        if (chooseOperationHandler.check(ruleset, state, command).length === 0) found.push(command);
-        if (found.length >= limit) return found;
-      }
+    for (const command of oneLocationPlans(ruleset, state, faction, handler.id)) {
+      if (chooseOperationHandler.check(ruleset, state, command).length === 0) found.push(command);
+      if (found.length >= limit) return found;
     }
   }
   return found;
+}
+
+/** The default probe plans of one Operation in the first open Operation box. */
+function* oneLocationPlans(ruleset: Ruleset, state: GameState, faction: FactionId, op: string): Generator<AnyCommand> {
+  const boxes = legalBoxes(ruleset, state, faction);
+  const box = [BOX.limitedOp, BOX.opOnly, BOX.opSa].find((b) => boxes.includes(b));
+  if (box === undefined) return;
+  for (const space of ruleset.spaces) {
+    for (const choice of probes(ruleset, op, space.id)) yield { type: "ChooseOperation", faction, box, plan: { op, locations: [space.id], perLocation: { [space.id]: choice }, sa: null, subActions: [] } };
+  }
+}
+
+/** Why `op` has no legal location: the refusal of the probe plan with the fewest faults, as an example. */
+export function whyNoLocation(ruleset: Ruleset, state: GameState, faction: FactionId, op: string): string {
+  let nearest: readonly Violation[] | null = null;
+  for (const command of oneLocationPlans(ruleset, state, faction, op)) {
+    const faults = chooseOperationHandler.check(ruleset, state, command);
+    if (nearest === null || faults.length < nearest.length) nearest = faults;
+  }
+  const first = nearest?.[0];
+  if (first === undefined) return `No Operation box is open to ${factionName(faction)}. ${cite("2.3")}: an Operation needs one of those boxes.`;
+  return first.location === null ? first.message : `No location is legal for ${actionName(op)} alone now. For example: ${first.message}`;
 }
 
 /** Rule 6 proxy: count Pass-only cards per faction (history), flag the second 3-card streak. */

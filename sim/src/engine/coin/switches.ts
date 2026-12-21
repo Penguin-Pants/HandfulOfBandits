@@ -51,7 +51,7 @@ export function enterCampaign(ctx: Exec, campaign: string | null): void {
  * A package with no such row (stored before P3c-01, DEC-79) never opens the gate. */
 export function availableFrom(ruleset: Ruleset, flag: string): string {
   const found = order(ruleset).find((c) => row(ruleset, "on", c).includes(flag));
-  return found === undefined ? "not available in this package" : `available from Campaign ${found}`;
+  return found === undefined ? "not available in this version of the game data" : `available from Campaign ${found}`;
 }
 
 /** A package with Campaigns but no switch rows predates P3c-01: its switch gates never open. */

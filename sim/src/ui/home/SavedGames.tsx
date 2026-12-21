@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Api, PackageSummary, SessionRow } from "../api.ts";
+import { errorText, type Api, type PackageSummary, type SessionRow } from "../api.ts";
 
 const statusNames: Readonly<Record<SessionRow["status"], string>> = {
   active: "In progress", ended: "Complete", abandoned: "Abandoned", readOnly: "Read-only",
@@ -64,7 +64,7 @@ export function SavedGames({ api, sessions, packages, onOpen, onDeleted }: Props
       dialog.current?.close();
       if (kind === "save") listHeading.current?.focus();
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
     } finally {
       active.current = false;
       setBusy(false);

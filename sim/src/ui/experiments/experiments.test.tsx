@@ -46,7 +46,7 @@ describe("Experiments", () => {
     render(<Experiments api={mockApi({ experiments: () => Promise.resolve([summary]), experiment: () => Promise.resolve(detail), openExperimentGame })} onOpen={onOpen} />);
     fireEvent.click(await screen.findByRole("button", { name: "Open run-a" }));
     fireEvent.click((await screen.findAllByRole("button", { name: "Open at decision" }))[0] as HTMLElement);
-    expect((await screen.findByRole("status")).textContent).toContain("decision 5 differently");
+    expect((await screen.findByRole("status")).textContent).toContain("decision 5 now has a different result. The game opens after decision 4.");
     expect(onOpen).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Go to session" }));
     expect(onOpen).toHaveBeenCalledWith("S7");

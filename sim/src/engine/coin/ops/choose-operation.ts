@@ -12,6 +12,7 @@ import { flagHarmful, notePassOnly } from "../stop-rules.ts";
 import { actionHandlers } from "./registry.ts";
 import { rallyPlacement } from "./pkk/rally.ts";
 import { takeSources } from "./take.ts";
+import { actionName, APP_FAULT, boxName, cannotPayMessage, cite, factionName, listed, placeName, ruleOf, withoutAdvice } from "../say.ts";
 
 /** Validation view for the unexecuted Op. The real cylinder stays placed. */
 export function operationState(state: GameState): GameState {
@@ -54,6 +55,17 @@ export function readSubActions(value: unknown): SubAction[] | null {
   return out;
 }
 
+/** "Rally, March, Attack or Coerce": the Operations or Special Activities of a faction. */
+function choices(faction: string, kind: "op" | "sa"): string {
+  return listed(Object.values(actionHandlers).filter((h) => h.faction === faction && h.kind === kind).map((h) => actionName(h.id)), "or");
+}
+
+/** Refusal of a location list with a repeat. */
+function repeated(ruleset: Ruleset, locations: readonly string[], action: string): string {
+  const twice = locations.find((loc, i) => locations.indexOf(loc) !== i) ?? "";
+  return `The ${actionName(action)} plan has ${placeName(ruleset, twice)} two times. ${cite("3.1")}: an action selects each location once. Remove one of them.`;
+}
+
 /** State after `run`, stopped before its first die roll (05 s4 preview rule). */
 function simulate(ruleset: Ruleset, state: GameState, run: (ctx: Exec) => void): GameState {
   const ctx = createExec(ruleset, state, true);
@@ -73,28 +85,28 @@ function parse(ruleset: Ruleset, state: GameState, command: AnyCommand, onChecke
   const fail = (code: string, message: string): { violations: Violation[]; plan: null } => ({ violations: [at(null, code, message, ruleRef)], plan: null });
   const faction = String(command["faction"]);
   const box = String(command["box"]);
-  if (!OP_BOXES.includes(box)) return fail("notAnOpBox", `Box "${box}" is not an Operation box. Use ${OP_BOXES.join(", ")}.`);
+  if (!OP_BOXES.includes(box)) return fail("notAnOpBox", `An Operation cannot use the ${boxName(box)} box. ${cite("2.3")}: Operations use ${listed(OP_BOXES.map(boxName), "or")}. Choose one of those boxes.`);
   const resume = state.pending?.resume;
   const waiting = state.pending;
   state = operationState(state);
   if (resume !== undefined) {
     const raw = asObject(command["plan"]);
-    if (command["faction"] !== waiting?.faction || box !== resume.box || raw?.["op"] !== resume.op || (raw["sa"] !== null && raw["sa"] !== undefined)) return fail("resumeOperation", "Choose new locations for the saved Operation, without another Special Activity (DEC-54; DEC-56).");
+    if (command["faction"] !== waiting?.faction || box !== resume.box || raw?.["op"] !== resume.op || (raw["sa"] !== null && raw["sa"] !== undefined)) return fail("resumeOperation", `The saved ${actionName(resume.op)} still needs new locations. ${cite("4.3.4")}: when Host Pressure makes the planned locations illegal, choose new ones for the same Operation. No second Special Activity is permitted. Select ${actionName(resume.op)} locations only.`);
   }
   const sequence = sequenceViolations(ruleset, state, command["faction"], box);
   if (sequence.length > 0) return { violations: sequence, plan: null };
   const raw = asObject(command["plan"]);
   const opPart = raw === null ? null : readPart(raw);
   const subs = readSubActions(raw?.["subActions"]);
-  if (raw === null || opPart === null || subs === null) return fail("badPlan", "The plan is not well formed (05 s3.1).");
+  if (raw === null || opPart === null || subs === null) return fail("badPlan", `The app sent an incomplete plan. ${APP_FAULT}`);
   const opId = asString(raw["op"]) ?? "";
   const op = actionHandlers[opId];
-  if (op?.kind !== "op" || op.faction !== faction) return fail("unknownOp", `"${opId}" is not an Operation of ${faction}.`);
+  if (op?.kind !== "op" || op.faction !== faction) return fail("unknownOp", `${actionHandlers[opId] === undefined ? "No Operation is selected" : `${factionName(faction, true)} cannot use ${actionName(opId)} as its Operation`}. ${cite(faction === "pkk" ? "3.3" : "3.2")}: ${factionName(faction)} may choose ${choices(faction, "op")}. Select one.`);
   const limited = box === BOX.limitedOp;
   const violations: Violation[] = [];
-  if (new Set(opPart.locations).size !== opPart.locations.length) violations.push(at(null, "duplicateLocation", "Select each location once.", ruleRef));
-  if (opPart.locations.length === 0) violations.push(at(null, "noLocation", "Select at least one location.", ruleRef));
-  if (limited && opPart.locations.length > 1) violations.push(at(null, "limitedOneLocation", "A Limited Op selects one location (05 s3.1).", "05 s3.1"));
+  if (new Set(opPart.locations).size !== opPart.locations.length) violations.push(at(null, "duplicateLocation", repeated(ruleset, opPart.locations, op.id), ruleRef));
+  if (opPart.locations.length === 0) violations.push(at(null, "noLocation", `The ${actionName(op.id)} has no location. ${cite("3.1")}: choose the Operation and its locations. Select at least one location.`, ruleRef));
+  if (limited && opPart.locations.length > 1) violations.push(at(null, "limitedOneLocation", `You selected ${String(opPart.locations.length)} locations in the Limited Op box. ${cite("2.6")}: a Limited Op selects one location. Remove the others, or choose Op Only or Op + SA if one is open.`, "05 s3.1"));
   const rawSa = raw["sa"] === undefined || raw["sa"] === null ? null : asObject(raw["sa"]);
   let sa: ParsedPlan["sa"] = null;
   if (rawSa !== null) {
@@ -102,17 +114,17 @@ function parse(ruleset: Ruleset, state: GameState, command: AnyCommand, onChecke
     const saId = asString(rawSa["action"]) ?? "";
     const handler = actionHandlers[saId];
     const timing = rawSa["timing"] === "before" ? "before" : rawSa["timing"] === "after" ? "after" : null;
-    if (box !== BOX.opSa) violations.push(at(null, "saNotAllowed", `A Special Activity needs the Op + SA box, not ${box} (06 s1 item 2).`, "06 s1"));
-    if (saPart === null || timing === null) return fail("badPlan", "The Special Activity part is not well formed (timing before or after, DEC-16).");
-    if (new Set(saPart.locations).size !== saPart.locations.length) violations.push(at(null, "duplicateLocation", "Select each Special Activity location once.", ruleRef));
-    if (handler?.kind !== "sa" || handler.faction !== faction) return fail("unknownSa", `"${saId}" is not a Special Activity of ${faction}.`);
+    if (box !== BOX.opSa) violations.push(at(null, "saNotAllowed", `The plan has a Special Activity in the ${boxName(box)} box. ${cite("4.1")}: a Special Activity needs the Op + SA box. Choose Op + SA if it is open, or remove the Special Activity.`, "06 s1"));
+    if (saPart === null || timing === null) return fail("badPlan", `The app sent an incomplete Special Activity. ${APP_FAULT}`);
+    if (new Set(saPart.locations).size !== saPart.locations.length) violations.push(at(null, "duplicateLocation", repeated(ruleset, saPart.locations, saId), ruleRef));
+    if (handler?.kind !== "sa" || handler.faction !== faction) return fail("unknownSa", `${handler === undefined ? "No Special Activity is selected" : `${factionName(faction, true)} cannot use ${actionName(saId)} as its Special Activity`}. ${cite(faction === "pkk" ? "4.3" : "4.2")}: ${factionName(faction)} may choose ${choices(faction, "sa")}. Select one.`);
     if (handler.accompanies !== "any" && !handler.accompanies.includes(op.id)) {
-      violations.push(at(null, "saNotWithOp", `${handler.id} cannot accompany ${op.id}. It accompanies ${handler.accompanies.join(", ")}.`, handler.ruleRef));
+      violations.push(at(null, "saNotWithOp", `${actionName(handler.id)} cannot accompany ${actionName(op.id)}. ${ruleOf(handler.id)}: it accompanies only ${listed(handler.accompanies.map(actionName), "or")}. Choose another Special Activity or Operation.`, handler.ruleRef));
     }
-    if (handler.timing !== undefined && handler.timing !== timing) violations.push(at(null, "saTiming", `${handler.id} must run ${handler.timing} the Operation.`, handler.ruleRef));
+    if (handler.timing !== undefined && handler.timing !== timing) violations.push(at(null, "saTiming", `The plan has ${actionName(handler.id)} ${timing} the Operation. ${cite("2.7")}: ${actionName(handler.id)} resolves ${handler.timing} the Operation. Change the timing.`, handler.ruleRef));
     sa = { handler, part: saPart, timing };
   } else if (raw["sa"] !== undefined && raw["sa"] !== null) {
-    return fail("badPlan", "The Special Activity part is not well formed.");
+    return fail("badPlan", `The app sent an incomplete Special Activity. ${APP_FAULT}`);
   }
   const options: ActionOptions = { faction, limited, free: false, constraints: {}, op: null, sa: sa?.handler.id ?? null, opLocations: [], saLocations: sa?.part.locations ?? [], subActions: subs };
   const saOptions: ActionOptions | null = sa === null ? null : { ...options, op: op.id, sa: null, opLocations: opPart.locations, saLocations: [], subActions: [] };
@@ -126,7 +138,7 @@ function parse(ruleset: Ruleset, state: GameState, command: AnyCommand, onChecke
     if (skipCost) return true;
     const cost = handler.cost(ruleset, on, p, o);
     const have = resources(ruleset, on, faction);
-    if (cost > have) violations.push(at(null, "cannotPay", `${handler.id} costs ${String(cost)} Resources; ${faction} has ${String(have)} then (06 s1 item 4).`, "06 s1"));
+    if (cost > have) violations.push(at(null, "cannotPay", cannotPayMessage(faction, `This ${actionName(handler.id)}`, cost, have, "Plan fewer locations or choose another action."), "06 s1"));
     return cost <= have;
   };
   // A ceasefire breach applies before the action (07 s7.2), so the parts meet the board after it.
@@ -194,7 +206,7 @@ function noEffectViolations(ruleset: Ruleset, state: GameState, command: AnyComm
   const ctx = createExec(ruleset, state);
   executePlan(ctx, command, plan);
   if (rolled(ctx.entries) || ctx.state.pending?.resume !== undefined) return [];
-  return inactiveLocations(plan.part.locations, ctx.entries).map((loc) => at(loc, NO_EFFECT, noEffectMessage(loc), "rules 3.1"));
+  return inactiveLocations(plan.part.locations, ctx.entries).map((loc) => at(loc, NO_EFFECT, noEffectMessage(ruleset, state, plan.op.id, loc), "rules 3.1"));
 }
 
 /** The Op and SA of a parsed plan, for the ceasefire table (07 s7.2). */
@@ -239,7 +251,7 @@ function executePlan(ctx: Exec, command: AnyCommand, plan: ParsedPlan): void {
     if (found.length > 0) {
       ctx.review(sa.handler.id, () => {
         ctx.log("EffectSkipped", { effect: "specialActivity", action: sa.handler.id, reason: found.map((v) => v.code).join(",") }, sa.handler.ruleRef);
-      }, { notice: found.map(v => v.message).join(" ") });
+      }, { notice: `${actionName(sa.handler.id)} did not happen. ${found.map((v) => withoutAdvice(v.message)).join(" ")}` });
       return;
     }
     ctx.review(sa.handler.id, () => {

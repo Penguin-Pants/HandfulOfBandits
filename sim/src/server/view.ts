@@ -13,6 +13,7 @@ import { MARKER } from "../engine/coin/ops/ids.ts";
 import { param } from "../engine/core/params.ts";
 import type { GameState, Ruleset } from "../engine/core/types.ts";
 import type { PackageData } from "../package/validate.ts";
+import { promptText } from "./text.ts";
 
 export interface PieceView {
   readonly piece: string;
@@ -199,7 +200,7 @@ export function boardView(ruleset: Ruleset, data: PackageData, state: GameState)
     links: data.map.links.map((l) => ({ a: l.a, b: l.b, kind: l.kind })),
     factions: data.factions.map((f) => ({ id: f.id, name: f.name, color: factions.get(f.id)?.color ?? f.color })),
     status: {
-      pending: state.pending,
+      pending: state.pending === null ? null : { ...state.pending, prompt: promptText(state.pending.prompt) },
       campaign: state.turn.campaign,
       phase: state.turn.phase,
       cardIndex: state.turn.cardIndex,

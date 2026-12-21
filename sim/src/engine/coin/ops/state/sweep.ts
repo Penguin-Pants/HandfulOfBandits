@@ -9,6 +9,7 @@ import { hasModifier } from "../../../core/modifiers.ts";
 import { MOD } from "../../modifiers.ts";
 import { EMERGENCY, FACTION, PIECE, TAG, TRACK } from "../ids.ts";
 import { asMoves } from "../plan.ts";
+import { amount, APP_FAULT, cite, placeName } from "../../say.ts";
 
 const ruleRef = "06 s2.3";
 
@@ -27,23 +28,24 @@ export const sweep: ActionHandler = {
     const out: Violation[] = [];
     const leaving = new Map<string, number>();
     for (const loc of part.locations) {
+      const name = placeName(ruleset, loc);
       const border = options.sa === "state.cross-border" && options.saLocations.includes(loc) && ["kdp-zone", "puk-zone"].includes(loc);
       if ((!border && space(ruleset, loc)?.kind !== "domestic") || hasTag(ruleset, loc, TAG.noLandLinks)) {
-        out.push(at(loc, "sweepWhere", "Sweep selects domestic spaces other than Western Cities.", ruleRef));
+        out.push(at(loc, "sweepWhere", `The State cannot Sweep in ${name}. ${cite("3.2.3")}: Sweep selects domestic spaces other than Western Cities. KDP Zone and PUK Zone also need Cross-Border. Choose another space.`, ruleRef));
         continue;
       }
       const list = asMoves(part.perLocation[loc]?.["moves"]);
       if (list === null) {
-        out.push(at(loc, "badMoves", "Moves must be [{from, count}].", ruleRef));
+        out.push(at(loc, "badMoves", `The app sent an incomplete Troop move into ${name}. ${APP_FAULT}`, ruleRef));
         continue;
       }
-      if (border && list.length > 0) out.push(at(loc, "crossBorderMoves", "Use only the Cross-Border lift for zone entry.", ruleRef));
+      if (border && list.length > 0) out.push(at(loc, "crossBorderMoves", `The Sweep moves Troops into ${name}. ${cite("4.2.2")}: only the Cross-Border move brings Troops into the zone. Enter the move under Cross-Border.`, ruleRef));
       for (const m of list) {
-        if (!adjacent(ruleset, m.from, loc)) out.push(at(loc, "sweepAdjacent", `Troops move one step only: ${m.from} is not adjacent.`, ruleRef));
+        if (!adjacent(ruleset, m.from, loc)) out.push(at(loc, "sweepAdjacent", `${placeName(ruleset, m.from)} is not adjacent to ${name}. ${cite("3.2.3")}: Troops move one step, from an adjacent space. Choose an adjacent origin.`, ruleRef));
         leaving.set(m.from, (leaving.get(m.from) ?? 0) + m.count);
       }
     }
-    for (const [from, n] of leaving) if (n > count(state, from, PIECE.troops)) out.push(at(from, "sweepTroops", `Only ${String(count(state, from, PIECE.troops))} Troops are here.`, ruleRef));
+    for (const [from, n] of leaving) if (n > count(state, from, PIECE.troops)) out.push(at(from, "sweepTroops", `The plan moves ${amount(n, PIECE.troops)} out of ${placeName(ruleset, from)}, which has ${String(count(state, from, PIECE.troops))}. ${cite("3.1")}: use only pieces that are there, and move each piece once. Move fewer Troops.`, ruleRef));
     return out;
   },
   cost: (ruleset, state, part, options) => (options.free ? 0 : part.locations.length * costPerSpace(ruleset, state)),

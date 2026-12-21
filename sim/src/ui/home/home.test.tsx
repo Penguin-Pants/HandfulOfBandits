@@ -13,9 +13,9 @@ describe("startBlockers", () => {
     expect(startBlockers(okPackage, "short", "7")).toEqual([]);
   });
   it("blocks a blocked scenario, a package with errors, a bad seed and no package", () => {
-    expect(startBlockers(okPackage, "full-campaign", "7")[0]).toMatch(/blocked/);
-    expect(startBlockers({ ...okPackage, ok: false, issues: [{ level: "error", code: "V-REF", file: "map.yaml", path: "", id: null, message: "x" }] }, "short", "7")[0]).toMatch(/1 errors/);
-    expect(startBlockers(okPackage, "short", "-1")).toEqual(["The seed must be a whole number of 0 or more."]);
+    expect(startBlockers(okPackage, "full-campaign", "7")[0]).toMatch(/not ready to play/);
+    expect(startBlockers({ ...okPackage, ok: false, issues: [{ level: "error", code: "V-REF", file: "map.yaml", path: "", id: null, message: "x" }] }, "short", "7")[0]).toMatch(/game data has errors/);
+    expect(startBlockers(okPackage, "short", "-1")).toEqual(["The seed must be a whole number of 0 or more. Enter another seed."]);
     expect(startBlockers(undefined, "short", "1")).toEqual(["Choose a package."]);
   });
 });
@@ -48,7 +48,7 @@ describe("Home", () => {
     await waitFor(() => { expect((start as HTMLButtonElement).disabled).toBe(false); });
     fireEvent.change(screen.getByLabelText("Scenario"), { target: { value: "full-campaign" } });
     expect((start as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText(/blocked: 1 errors/)).toBeTruthy();
+    expect(screen.getByText(/not ready to play/)).toBeTruthy();
     fireEvent.click(screen.getByText("Advanced options"));
     expect(screen.getByText(/1 prototype assumptions/)).toBeTruthy();
   });

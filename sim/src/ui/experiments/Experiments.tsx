@@ -2,7 +2,7 @@
 // games as a new session at a chosen decision (the number of recorded commands to replay). The
 // session opens on the Play screen; its History shows every replayed action.
 import { useEffect, useState } from "react";
-import type { Api, ExperimentDetail, ExperimentGameRow, ExperimentSummary } from "../api.ts";
+import { errorText, type Api, type ExperimentDetail, type ExperimentGameRow, type ExperimentSummary } from "../api.ts";
 
 function GameRow({ api, run, game, onOpen }: { readonly api: Api; readonly run: string; readonly game: ExperimentGameRow; readonly onOpen: (sessionId: string) => void }) {
   const [decision, setDecision] = useState(String(game.commands));
@@ -13,8 +13,8 @@ function GameRow({ api, run, game, onOpen }: { readonly api: Api; readonly run: 
     setNotice(null);
     api.openExperimentGame(run, game.gameId, n).then((r) => {
       if (r.divergedAt === null) onOpen(r.sessionId);
-      else setNotice({ text: `This engine plays decision ${String(r.divergedAt)} differently (rules code changed since the run). The session stops after decision ${String(r.applied)}.`, sessionId: r.sessionId });
-    }).catch((e: unknown) => { setNotice({ text: e instanceof Error ? e.message : String(e), sessionId: null }); });
+      else setNotice({ text: `The rules in the app changed after this run, so decision ${String(r.divergedAt)} now has a different result. The game opens after decision ${String(r.applied)}.`, sessionId: r.sessionId });
+    }).catch((e: unknown) => { setNotice({ text: errorText(e), sessionId: null }); });
   };
   return (
     <tr>
@@ -44,12 +44,15 @@ export function Experiments({ api, onOpen }: { readonly api: Api; readonly onOpe
   const [runs, setRuns] = useState<ExperimentSummary[]>([]);
   const [detail, setDetail] = useState<ExperimentDetail | null>(null);
   const [reviewOnly, setReviewOnly] = useState(false);
-  useEffect(() => { void api.experiments().then(setRuns); }, [api]);
+  const [error, setError] = useState<string | null>(null);
+  const failed = (what: string) => (e: unknown): void => { setError(`${what} did not load. ${errorText(e)}`); };
+  useEffect(() => { api.experiments().then(setRuns, failed("The experiment runs")); }, [api]);
   const games = detail === null ? [] : detail.games.filter((g) => !reviewOnly || g.review);
 
   return (
     <div className="screen experiments coin-theme" aria-label="Experiment reports">
       <h1 className="coin-title">Experiment reports</h1>
+      {error !== null && <p className="bad" role="alert">{error}</p>}
       {detail === null ? (
         <>
           <p className="muted">Runs under the experiment folder (HOB_EXPERIMENTS). Write a report with <code>sim experiment analyze &lt;run&gt;</code>.</p>
@@ -64,13 +67,13 @@ export function Experiments({ api, onOpen }: { readonly api: Api; readonly onOpe
                     <td>{r.state}</td>
                     <td>{r.scheduled}</td>
                     <td>{r.hasReport ? "yes" : "no"}</td>
-                    <td><button type="button" onClick={() => { void api.experiment(r.id).then(setDetail); }}>Open {r.id}</button></td>
+                    <td><button type="button" onClick={() => { setError(null); api.experiment(r.id).then(setDetail, failed("The experiment run")); }}>Open {r.id}</button></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {runs.length === 0 && <p className="muted">No experiment runs found.</p>}
+          {runs.length === 0 && error === null && <p className="muted">No experiment runs found.</p>}
         </>
       ) : (
         <>

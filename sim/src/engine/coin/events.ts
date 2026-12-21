@@ -19,6 +19,7 @@ import { actionHandlers } from "./ops/registry.ts";
 import { takeSources } from "./ops/take.ts";
 import { applyRestraint } from "./ceasefire.ts";
 import { inactiveLocations, NO_EFFECT, noEffectMessage, rolled } from "./ops/no-effect.ts";
+import { actionName, APP_FAULT, cannotPayMessage, cite, listed, placeName, terrainName, thing, things } from "./say.ts";
 
 /** Stops a check run at its first missing or bad answer. */
 export class AnswerNeeded extends Error {
@@ -59,7 +60,7 @@ function answer(run: EventRun, cursor: Cursor, question: Question): JsonValue {
 function countOf(run: EventRun, cursor: Cursor, spec: CountSpec, what: string, at = cursor.selected): number {
   if (typeof spec === "number") return spec;
   const value = answer(run, cursor, { kind: "count", prompt: `How many ${what}? (${String(spec.min)} to ${String(spec.max)})`, options: [], min: spec.min, max: spec.max, ...(at === null ? {} : { space: at }) });
-  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < spec.min || value > spec.max) ask(run, "badAnswer", `Answer ${String(spec.min)} to ${String(spec.max)} for ${what}.`);
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < spec.min || value > spec.max) ask(run, "badAnswer", `The number of ${what} is not valid. ${cite("5.1")}: this card permits ${String(spec.min)} to ${String(spec.max)}. Choose a number in that range.`);
   return value;
 }
 
@@ -76,10 +77,10 @@ function eventTakes(run: EventRun, cursor: Cursor, piece: string, n: number, tar
   for (let i = 0; i < short; i++) {
     const options = Object.keys(inventory).filter((id) => (inventory[id] ?? 0) > 0);
     if (options.length === 0) break;
-    const value = answer(run, cursor, { kind: "spaces", prompt: `No ${piece} is Available. Take one from the map for ${target} (${String(i + 1)} of ${String(short)}), or choose none`, options, min: 0, max: 1, space: target });
+    const value = answer(run, cursor, { kind: "spaces", prompt: `No ${thing(piece)} is Available. Take one from the map for ${placeName(ruleset, target)} (${String(i + 1)} of ${String(short)}), or choose none`, options, min: 0, max: 1, space: target });
     const picks = asList(value);
     const id = picks[0];
-    if (!Array.isArray(value) || picks.length > 1 || (id !== undefined && (typeof id !== "string" || !options.includes(id)))) ask(run, "badAnswer", "Choose one listed space, or none.");
+    if (!Array.isArray(value) || picks.length > 1 || (id !== undefined && (typeof id !== "string" || !options.includes(id)))) ask(run, "badAnswer", `That choice is not one listed space. ${cite("1.4.2")}: take one ${thing(piece)} at a time, from another space that holds one. Choose one listed space or none.`);
     if (typeof id !== "string") break;
     inventory[id] = (inventory[id] ?? 0) - 1;
     taken.set(id, (taken.get(id) ?? 0) + 1);
@@ -96,14 +97,14 @@ function core(run: EventRun, cursor: Cursor, e: CardEffect): Effect | null {
   const src = { ruleRef: run.ruleRef, assumptionRef: null };
   switch (e.type) {
     case "placePieces": {
-      const n = countOf(run, cursor, e.count, e.piece);
+      const n = countOf(run, cursor, e.count, things(e.piece));
       const target = space(cursor, e.space);
       return { ...src, type: e.type, piece: e.piece, count: n, space: target, state: e.state, takeFrom: eventTakes(run, cursor, e.piece, n, target) };
     }
     case "removePieces":
-      return { ...src, type: e.type, piece: e.piece, state: e.state, count: countOf(run, cursor, e.count, e.piece), space: space(cursor, e.space), to: e.to };
+      return { ...src, type: e.type, piece: e.piece, state: e.state, count: countOf(run, cursor, e.count, things(e.piece)), space: space(cursor, e.space), to: e.to };
     case "movePieces":
-      return { ...src, type: e.type, piece: e.piece, state: e.state, toState: e.toState, count: countOf(run, cursor, e.count, e.piece), from: space(cursor, e.from), to: space(cursor, e.to) };
+      return { ...src, type: e.type, piece: e.piece, state: e.state, toState: e.toState, count: countOf(run, cursor, e.count, things(e.piece)), from: space(cursor, e.from), to: space(cursor, e.to) };
     case "setPieceState":
       return { ...src, type: e.type, piece: e.piece, space: space(cursor, e.space), from: e.from, to: e.to, count: e.count };
     case "transferPool":
@@ -145,7 +146,7 @@ function moveWithFaces(run: EventRun, cursor: Cursor, effect: Extract<Effect, { 
     available -= have;
     const min = Math.max(0, left - available);
     const max = Math.min(left, have);
-    const n = min === max ? min : countOf(run, cursor, { min, max }, `${face} ${effect.piece} pieces to move`, effect.from);
+    const n = min === max ? min : countOf(run, cursor, { min, max }, `${face === FACE.active ? "Active" : "Underground"} ${things(effect.piece)} to move`, effect.from);
     if (n > 0) ctx.apply({ ...effect, state: face, count: n });
     left -= n;
   }
@@ -171,7 +172,7 @@ function runOne(run: EventRun, cursor: Cursor, e: CardEffect): void {
       const value = answer(run, cursor, { kind: "option", prompt: `Choose: ${labels.join(" or ")}`, options: labels, min: 1, max: 1 });
       const index = typeof value === "number" ? value : labels.indexOf(asString(value) ?? "");
       const picked = e.options[index];
-      if (picked === undefined) ask(run, "badAnswer", `Answer one of: ${labels.join(", ")}.`);
+      if (picked === undefined) ask(run, "badAnswer", `That option is not on the card. ${cite("5.1")}: this card permits ${listed(labels, "or")}. Choose one of them.`);
       ctx.log("ChoiceMade", { choice: picked.label, faction: run.faction }, run.ruleRef, "PA-01");
       runList(run, cursor, picked.effects);
       return;
@@ -191,7 +192,7 @@ function runOne(run: EventRun, cursor: Cursor, e: CardEffect): void {
         const value = answer(run, cursor, { kind: "spaces", prompt: `Pick ${String(min)} to ${String(max)} spaces`, options: open, min, max });
         picks = asList(value).map(String);
         if (!Array.isArray(value) || picks.length < min || picks.length > max || new Set(picks).size !== picks.length || !picks.every((p) => open.includes(p))) {
-          ask(run, "badAnswer", `Pick ${String(min)} to ${String(max)} different spaces from: ${open.join(", ") || "none"}.`);
+          ask(run, "badAnswer", `You selected ${String(picks.length)} spaces. ${cite("5.1")}: this card needs ${min === max ? String(min) : `${String(min)} to ${String(max)}`} different spaces. Permitted: ${listed(open.map((id) => placeName(ctx.ruleset, id))) || "none"}. Start the Event again and correct the selection.`);
         }
         ctx.log("ChoiceMade", { spaces: picks, faction: run.faction }, run.ruleRef, "PA-01");
       }
@@ -206,14 +207,14 @@ function runOne(run: EventRun, cursor: Cursor, e: CardEffect): void {
     case "forEachPiece": {
       const inventory = Object.fromEntries(ctx.ruleset.spaces.filter(s => matches(terms, s.id, e.where)).map(s => [s.id, count(ctx.state, s.id, e.piece, e.state)]));
       const max = Math.min(e.max, Object.values(inventory).reduce((a, n) => a + n, 0));
-      const n = countOf(run, cursor, {min: Math.min(e.min, max), max}, e.piece);
+      const n = countOf(run, cursor, {min: Math.min(e.min, max), max}, things(e.piece));
       const outer = cursor.selected;
       for (let i = 0; i < n; i++) {
         const options = Object.keys(inventory).filter(id => (inventory[id] ?? 0) > 0);
-        const value = answer(run, cursor, {kind: "spaces", prompt: `Choose one ${e.piece} (${String(i + 1)} of ${String(n)})`, options, min: 1, max: 1});
+        const value = answer(run, cursor, {kind: "spaces", prompt: `Choose one ${thing(e.piece)} (${String(i + 1)} of ${String(n)})`, options, min: 1, max: 1});
         const picks = asList(value);
         const id = picks[0];
-        if (!Array.isArray(value) || picks.length !== 1 || typeof id !== "string" || !options.includes(id)) ask(run, "badAnswer", "Choose one listed piece location.");
+        if (!Array.isArray(value) || picks.length !== 1 || typeof id !== "string" || !options.includes(id)) ask(run, "badAnswer", `That choice is not one listed space. ${cite("5.1")}: this card takes one ${thing(e.piece)} at a time, from a space that it permits. Choose one listed space.`);
         inventory[id] = (inventory[id] ?? 0) - 1;
         cursor.selected = id;
         runList(run, cursor, e.effects);
@@ -238,9 +239,9 @@ function runOne(run: EventRun, cursor: Cursor, e: CardEffect): void {
         const found = unattributedTarget(ctx);
         if (found !== undefined && found.kinds.length > 1) {
           const labels = ["Office", "Guerrilla"];
-          const value = answer(run, cursor, { kind: "option", prompt: `Remove an Office or a Guerrilla in ${found.space}`, options: labels, min: 1, max: 1, space: found.space });
+          const value = answer(run, cursor, { kind: "option", prompt: `Remove an Office or a Guerrilla in ${placeName(ctx.ruleset, found.space)}`, options: labels, min: 1, max: 1, space: found.space });
           const index = typeof value === "number" ? value : labels.indexOf(asString(value) ?? "");
-          if (index !== 0 && index !== 1) ask(run, "badAnswer", `Answer one of: ${labels.join(", ")}.`);
+          if (index !== 0 && index !== 1) ask(run, "badAnswer", `That option is not on the card. ${cite("5.1")}: this card removes an Office or a Guerrilla. Choose one of them.`);
           unattributedKillings(ctx, index === 0 ? "office" : "guerrilla");
         } else unattributedKillings(ctx);
         return;
@@ -253,13 +254,28 @@ function runOne(run: EventRun, cursor: Cursor, e: CardEffect): void {
   }
 }
 
+const TERRAIN_WORDS: Readonly<Record<string, string>> = { mountain: "Mountain", plain: "Plain", city: "City" };
+
+/**
+ * Why a card's limits refuse `id` for its free action, or null. `activeGuerrillas` (DK-097): each
+ * location needs an Active Guerrilla, so a Base-only space is refused.
+ */
+function locationProblem(ctx: Exec, id: string, allowed: readonly string[], terrain: readonly string[], constraints: JsonObject): string | null {
+  const { ruleset, state } = ctx;
+  const name = placeName(ruleset, id);
+  if (allowed.length > 0 && !allowed.includes(id)) return `${name} is not a location that this card permits`;
+  if (terrain.length > 0 && !terrain.includes(ruleset.spaces.find((s) => s.id === id)?.terrain ?? "")) return `${name} is ${terrainName(ruleset, id)}`;
+  if (constraints["undergroundAndTroops"] === true && (count(state, id, PIECE.guerrilla, FACE.underground) === 0 || count(state, id, PIECE.troops) === 0)) return `${name} does not have both an Underground Guerrilla and Troops`;
+  return constraints["activeGuerrillas"] === true && count(state, id, PIECE.guerrilla, FACE.active) === 0 ? `${name} has no Active Guerrillas` : null;
+}
+
 /** A free Op or SA (05 s5 item 4): no Resources cost, no eligibility change. Answer: its plan, or null to skip. */
 function freeAction(run: EventRun, cursor: Cursor, action: string, constraints: JsonObject): void {
   const { ctx } = run;
   const handler = actionHandlers[action];
-  if (handler === undefined) ask(run, "unknownAction", `Unknown free action "${action}".`);
+  if (handler === undefined) ask(run, "unknownAction", `The card grants an action that the app does not have. ${APP_FAULT}`);
   const saId = asString(constraints["sa"]);
-  const value = answer(run, cursor, { kind: "plan", prompt: `Plan the free ${action} (or null to skip)`, options: [], min: 0, max: 1, action, ...(saId === null ? {} : { sa: saId }) });
+  const value = answer(run, cursor, { kind: "plan", prompt: `Plan the free ${actionName(action)}, or skip it.`, options: [], min: 0, max: 1, action, ...(saId === null ? {} : { sa: saId }) });
   if (value === null) {
     cursor.previous = [];
     ctx.log("EffectSkipped", { effect: "freeAction", action, reason: "declined" }, run.ruleRef);
@@ -267,19 +283,25 @@ function freeAction(run: EventRun, cursor: Cursor, action: string, constraints: 
   }
   const plan = asObject(value);
   const part = plan === null ? null : readPart(plan);
-  if (plan === null || part === null) ask(run, "badAnswer", `The free ${action} plan is not well formed.`);
+  if (plan === null || part === null) ask(run, "badAnswer", `The app sent an incomplete plan for the free ${actionName(action)}. ${APP_FAULT}`);
   const saPlan = asObject(plan["sa"]);
   const planned = saPlan === null ? null : readPart(saPlan);
   // `saOptional`: an SA with no locations is left out (Area Domination Village Clearance).
   const saPart = constraints["saOptional"] === true && (planned === null || planned.locations.length === 0) ? null : planned;
   for (const p of [part, saPart]) {
-    if (p !== null && new Set(p.locations).size !== p.locations.length) ask(run, "badAnswer", "Select each location of a free action once.");
+    const twice = p?.locations.find((loc, i) => p.locations.indexOf(loc) !== i);
+    if (twice !== undefined) ask(run, "badAnswer", `The free action has ${placeName(ctx.ruleset, twice)} two times. ${cite("3.1")}: an action selects each location once. Remove one of them.`);
   }
-  const allowed = constraints["withinPrevious"] === true ? [...cursor.previous] : asList(constraints["spaces"]);
-  if (constraints["withinPrevious"] === true && allowed.length === 0) ask(run, "eventConstraint", "The free action may only use the spaces of the action before it, and that action selected none.");
-  const terrain = asList(constraints["terrain"]);
-  // `activeGuerrillas` (DK-097): each location needs an Active Guerrilla, so a Base-only space is refused.
-  if (part.locations.length === 0 || (typeof constraints["maxLocations"] === "number" && part.locations.length > constraints["maxLocations"]) || part.locations.some(id => (allowed.length > 0 && !allowed.includes(id)) || (terrain.length > 0 && !terrain.includes(ctx.ruleset.spaces.find(s => s.id === id)?.terrain ?? "")) || (constraints["undergroundAndTroops"] === true && (count(ctx.state, id, PIECE.guerrilla, FACE.underground) === 0 || count(ctx.state, id, PIECE.troops) === 0)) || (constraints["activeGuerrillas"] === true && count(ctx.state, id, PIECE.guerrilla, FACE.active) === 0))) ask(run, "eventConstraint", "The free action does not meet the card’s location limits.");
+  const allowed = constraints["withinPrevious"] === true ? [...cursor.previous] : asList(constraints["spaces"]).map(String);
+  if (constraints["withinPrevious"] === true && allowed.length === 0) ask(run, "eventConstraint", `The free ${actionName(action)} has no permitted space. ${cite("5.1")}: this card lets it use only the spaces of the action before it, and that action selected none. Skip this action.`);
+  const terrain = asList(constraints["terrain"]).map(String);
+  const max = typeof constraints["maxLocations"] === "number" ? constraints["maxLocations"] : null;
+  const broken = part.locations.length === 0 ? "The free action has no location" : max !== null && part.locations.length > max ? `You selected ${String(part.locations.length)} locations`
+    : part.locations.map((id) => locationProblem(ctx, id, allowed, terrain, constraints)).find((p) => p !== null) ?? null;
+  if (broken !== null) {
+    const limits = [max === null ? "" : `at most ${String(max)} ${max === 1 ? "location" : "locations"}`, allowed.length === 0 ? "" : `only ${listed(allowed.map((id) => placeName(ctx.ruleset, id)), "or")}`, terrain.length === 0 ? "" : `only ${listed(terrain.map((t) => TERRAIN_WORDS[t] ?? "other"), "or")} spaces`].filter((l) => l !== "");
+    ask(run, "eventConstraint", `${broken}. ${cite("5.1")}: a free ${actionName(action)} keeps the location limits of its card. ${limits.length === 0 ? "" : `This card permits ${listed(limits)}. `}Correct the locations or skip the action.`);
+  }
   const options: ActionOptions = { faction: handler.faction, limited: false, free: true, constraints, op: null, sa: constraints["saOptional"] === true && saPart === null ? null : saId, opLocations: [], saLocations: saPart?.locations ?? [], subActions: [] };
   const sa = saId === null || (constraints["saOptional"] === true && saPart === null) ? undefined : actionHandlers[saId];
   // Free Event actions count for the ceasefire table (07 s7.2).
@@ -295,7 +317,7 @@ function freeAction(run: EventRun, cursor: Cursor, action: string, constraints: 
     if (found.length > 0) ask(run, found[0]?.code ?? "badAnswer", found.map((v) => v.message).join(" "));
     const cost = sa.cost(ctx.ruleset, ctx.state, saPart ?? { locations: [], perLocation: {} }, saOptions);
     const have = resources(ctx.ruleset, ctx.state, sa.faction);
-    if (cost > have) ask(run, "cannotPay", `${sa.id} costs ${String(cost)} Resources; ${sa.faction} has ${String(have)} (06 s1 item 4).`);
+    if (cost > have) ask(run, "cannotPay", cannotPayMessage(sa.faction, `This ${actionName(sa.id)}`, cost, have, "Remove the Special Activity."));
     sa.execute(ctx, saPart ?? { locations: [], perLocation: {} }, saOptions);
   };
   // `saTiming: after`: the SA meets the board after the action (Area Domination, doc 31 s3 item 2).
@@ -307,7 +329,7 @@ function freeAction(run: EventRun, cursor: Cursor, action: string, constraints: 
   handler.execute(ctx, part, options);
   if (after) runSa();
   const still = rolled(ctx.entries.slice(mark)) ? [] : inactiveLocations(part.locations, ctx.entries.slice(mark));
-  if (still[0] !== undefined) ask(run, NO_EFFECT, noEffectMessage(still[0]));
+  if (still[0] !== undefined) ask(run, NO_EFFECT, noEffectMessage(ctx.ruleset, ctx.state, action, still[0]));
   cursor.previous = part.locations;
 }
 

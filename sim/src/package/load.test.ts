@@ -62,6 +62,13 @@ describe("loadPackage on the valid fixture", () => {
     expect(bad.issues).toContainEqual(expect.objectContaining({ code: "V-SCHEMA", file: "assumptions.yaml", path: "0.status", id: "PA-01" }));
   });
 
+  it("says in plain words that a threshold is missing or that the piece counts do not match", () => {
+    const scenario = (raw.files as Record<string, { thresholds: Record<string, number>; available?: unknown }>)["scenarios/s0.yaml"];
+    const faction = Object.keys(scenario?.thresholds ?? {})[0] ?? "";
+    expect(loadPackage(changed("scenarios/s0.yaml", { [`thresholds/${faction}`]: DELETE })).issues.map((i) => i.message)).toContainEqual(expect.stringMatching(/^The victory threshold of \w+ is missing\. Enter a threshold\.$/));
+    expect(loadPackage(changed("scenarios/s0.yaml", { available: {} })).issues.map((i) => i.message)).toContainEqual(expect.stringMatching(/^The setup uses \d+ .+ \(\d+ on the map, 0 Available, \d+ Out of Play\), but the game has \d+\. Make the two numbers equal\.$/));
+  });
+
   it("compiles cards and links, and blocks only the scenario with a scenario-scoped error (DEC-51)", () => {
     if (!result.ok) throw new Error("fixture must load");
     expect(result.ruleset.cards["F-001"]).toMatchObject({ campaign: "C1", type: "event", encoded: true, unshaded: { owner: "state", blockOnly: false } });
@@ -89,9 +96,9 @@ describe("loadPackage on the valid fixture", () => {
     expect(result.ruleset.markers.find((m) => m.id === "stateHarm")?.sides).toEqual([]);
     expect(result.ruleset.tracks.find((t) => t.id === "posture")).toEqual({ id: "posture", kind: "ordinal", steps: ["host", "tolerant", "hostile"] });
     expect(result.ruleset.spaces).toEqual([
-      { id: "hills", hasSupportScale: true, kind: "domestic", terrain: "mountain", pop: 2, tags: [] },
-      { id: "town", hasSupportScale: true, kind: "domestic", terrain: "city", pop: 3, tags: [] },
-      { id: "camp", hasSupportScale: false, kind: "external", terrain: null, pop: 0, tags: [] },
+      { id: "hills", name: "Hills", hasSupportScale: true, kind: "domestic", terrain: "mountain", pop: 2, tags: [] },
+      { id: "town", name: "Town", hasSupportScale: true, kind: "domestic", terrain: "city", pop: 3, tags: [] },
+      { id: "camp", name: "Camp", hasSupportScale: false, kind: "external", terrain: null, pop: 0, tags: [] },
     ]);
     expect(result.ruleset.levelRange).toBe(2);
     expect(result.ruleset.factions.map((f) => f.resourcesTrack)).toEqual(["resources.state", "resources.pkk"]);

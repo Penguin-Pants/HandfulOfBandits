@@ -28,6 +28,21 @@ it("sends a failed botStep call with the feedback request", async () => {
   expect(await sentErrors(api)).toEqual([{ kind: "request", method: "POST", path: "/api/sessions/S1/bot-step", status: 409, message: "The session moved on." }]);
 });
 
+it("sends the cause of a refused request with the report, and shows only the plain text", async () => {
+  const { api, errorText } = await import("./api.ts");
+  fetchMock.mockResolvedValueOnce(reply(400, { error: "The app sent an incomplete request.", detail: "headActionId is required." }));
+  const e: unknown = await api.legal("S1").catch((x: unknown) => x);
+  expect(errorText(e)).toBe("The app sent an incomplete request.");
+  expect(await sentErrors(api)).toMatchObject([{ message: "The app sent an incomplete request. Cause: headActionId is required." }]);
+});
+
+it("hides the raw text of a fault in the app and records it", async () => {
+  const { api, errorText, mayHaveRun, ApiError } = await import("./api.ts");
+  expect(errorText(new TypeError("x.map is not a function"))).toMatch(/^The app had an unexpected problem\. Reload the page/);
+  expect(await sentErrors(api)).toEqual([{ kind: "error", message: "x.map is not a function" }]);
+  expect([new ApiError(409, "", null), new ApiError(500, "", null), new ApiError(0, "", null), new Error("")].map(mayHaveRun)).toEqual([false, true, true, true]);
+});
+
 it("keeps the last 10 errors and drops the oldest", async () => {
   const { api } = await import("./api.ts");
   for (let i = 0; i < 11; i++) {
@@ -52,10 +67,14 @@ it("records uncaught errors and unhandled rejections with the message only", asy
 it("records a network failure and a non-JSON error response (review F1)", async () => {
   const { api } = await import("./api.ts");
   fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
-  await expect(api.legal("S1")).rejects.toThrow("Failed to fetch");
+  await expect(api.legal("S1")).rejects.toThrow("The app cannot reach its server. Make sure that the server runs, then try again.");
   fetchMock.mockResolvedValueOnce(new Response("<html>proxy</html>", { status: 502, statusText: "Bad Gateway" }));
-  await expect(api.legal("S1")).rejects.toThrow();
-  expect(await sentErrors(api)).toEqual([
+  await expect(api.legal("S1")).rejects.toThrow("The server gave an answer that the app cannot read.");
+  fetchMock.mockResolvedValueOnce(new Response("<html>proxy</html>", { status: 200 }));
+  await expect(api.legal("S1")).rejects.toThrow("The server gave an answer that the app cannot read.");
+  const sent = await sentErrors(api);
+  expect(sent[2]).toMatchObject({ kind: "request", status: 0 });
+  expect(sent.slice(0, 2)).toEqual([
     { kind: "request", method: "GET", path: "/api/sessions/S1/legal", status: 0, message: "Failed to fetch" },
     { kind: "request", method: "GET", path: "/api/sessions/S1/legal", status: 502, message: "Bad Gateway" },
   ]);

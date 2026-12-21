@@ -80,7 +80,7 @@ Choices that depend on a die roll or hidden result are not in the plan. The engi
 
 | Field | Content |
 |---|---|
-| `violations[]` | `{ code, message, ruleRef, location }` |
+| `violations[]` | `{ code, message, ruleRef, location }`. `message` is the player text: the problem in this move, `Rule N.N.N (Title)` with the rule in plain words, then a way forward. `ruleRef` is the design reference for logs and feedback reports. No screen shows it with a refusal |
 | `warnings[]` | Provisional rule used, ceasefire breach that the action will cause |
 | `preview` | Cost per location, total cost, and deterministic effects (piece moves, shifts, activations) where no roll is needed |
 
@@ -95,7 +95,7 @@ Choices that depend on a die roll or hidden result are not in the plan. The engi
 
 ### 4.2 Explaining unavailable actions
 
-`legalChoices` returns every action for the active faction, including illegal ones. Each illegal action carries its violations. The UI shows the first violation per action and the full list on expand. Example: `Village Clearance: Emergency Rule is Martial Law. Needs OHAL or OHAL Extended Powers (06 s3.4 condition 1).`
+`legalChoices` returns every action for the active faction, including illegal ones. Each illegal action carries its violations. The UI shows the first violation per action and the full list on expand. Example: `Emergency Rule is Martial Law. The Campaign is C3. Rule 4.2.4 (Village Clearance): Village Clearance needs OHAL or OHAL Extended Powers. Choose another Special Activity.`
 
 ## 5. Resolution model
 

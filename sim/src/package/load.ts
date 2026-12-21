@@ -65,7 +65,7 @@ export function readPackageDir(dir: string): RawPackage {
   const paths = [...root.filter((name) => READ_ROOT.has(name)), ...listed.filter((path) => path.endsWith(".yaml"))];
   const unread = [...root.filter((name) => !READ_ROOT.has(name) && !QUIET_ROOT.has(name)), ...listed.filter((path) => !path.endsWith(".yaml"))];
   for (const path of unread.sort()) {
-    issues.push({ level: "warning", code: "V-SCHEMA", file: path, path: "", id: null, message: "Not read. The loader reads only the core files and scenarios/*.yaml (DEC-40)." });
+    issues.push({ level: "warning", code: "V-SCHEMA", file: path, path: "", id: null, message: "Not read. The loader reads only the core files and scenarios/*.yaml." });
   }
   for (const path of paths) {
     let text: string;
@@ -82,12 +82,12 @@ export function readPackageDir(dir: string): RawPackage {
   return { files, issues };
 }
 
-/** Parsed YAML, or a one-line message for its first error. */
-export function parseYaml(text: string): { readonly data: unknown } | { readonly message: string } {
+/** Parsed YAML, or a one-line message for its first error with its line number. */
+export function parseYaml(text: string): { readonly data: unknown } | { readonly message: string; readonly line: number | null } {
   const doc = parseDocument(text);
   const first = doc.errors[0];
   // First line only: the yaml message ends with a multi-line source excerpt.
-  return first === undefined ? { data: doc.toJS() } : { message: `YAML error: ${(first.message.split("\n")[0] ?? "").replace(/:$/, "")}.` };
+  return first === undefined ? { data: doc.toJS() } : { message: `YAML error: ${(first.message.split("\n")[0] ?? "").replace(/:$/, "")}.`, line: first.linePos?.[0].line ?? null };
 }
 
 /** Nearest `id` field on the way down a path, so a schema issue names its element. */
@@ -209,7 +209,7 @@ export function compileRuleset(data: PackageData, packageHash: string, issues: r
       startPool: p.startPool,
       countsForControl: p.countsForControl,
     })),
-    spaces: data.map.spaces.map((s) => ({ id: s.id, hasSupportScale: s.hasSupportScale, kind: s.kind, terrain: s.terrain ?? null, pop: s.pop, tags: s.tags ?? [] })),
+    spaces: data.map.spaces.map((s) => ({ id: s.id, name: s.name, hasSupportScale: s.hasSupportScale, kind: s.kind, terrain: s.terrain ?? null, pop: s.pop, tags: s.tags ?? [] })),
     tracks: data.tracks.map((t) => {
       if (t.kind === "ordinal") return { id: t.id, kind: t.kind, steps: t.steps };
       // V-PARAM guarantees an integer cost for every overflow.

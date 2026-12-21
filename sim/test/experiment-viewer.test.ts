@@ -81,7 +81,7 @@ describe("experiment report viewer (audit Plan 3 A5)", () => {
     const service = new SessionService(db, packages, null, changed);
     expect(service.openExperimentGame("view-run", gameId, 10)).toMatchObject({ applied: 4, divergedAt: 5 });
     const moved: ExperimentRuns = { ...reader, game: () => ({ ...real, startHash: "0".repeat(64) }) };
-    expect(() => new SessionService(db, packages, null, moved).openExperimentGame("view-run", gameId, 3)).toThrow(/starts from another position/);
+    expect(() => new SessionService(db, packages, null, moved).openExperimentGame("view-run", gameId, 3)).toThrow(/starting position is now different/);
   });
 
   it("lists the recorded games of a run with no results file, and opens one (PR #129 review)", async () => {

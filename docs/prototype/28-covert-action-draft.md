@@ -20,6 +20,8 @@ Status: **approved by the designer 2026-11-04 and built** (P3b-03, [11](11-build
 
 ### 2.2 Violation messages
 
+Rule content approved. The app shows it as: the problem in this move, `Rule N.N.N (Title)` with the rule in plain words, then a way forward. Current text by code: [error-messages.csv](../audit/error-messages.csv).
+
 | Code | Text |
 |---|---|
 | `covertCampaign` | Covert Action is available from Campaign C3. |

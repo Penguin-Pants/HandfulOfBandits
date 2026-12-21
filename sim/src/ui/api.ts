@@ -109,6 +109,22 @@ export class ApiError extends Error {
   }
 }
 
+const NO_SERVER = "The app cannot reach its server. Make sure that the server runs, then try again.";
+const BAD_ANSWER = "The server gave an answer that the app cannot read. Make sure that the server runs, then try again.";
+
+/**
+ * What a screen shows for a failure. Any other error than a failed request is a fault in the app: its
+ * raw text goes to the feedback report only.
+ */
+export function errorText(e: unknown): string {
+  if (e instanceof ApiError) return e.message;
+  recordError({ kind: "error", message: e instanceof Error ? e.message : String(e) });
+  return "The app had an unexpected problem. Reload the page and try again. If the message returns, report it with a note.";
+}
+
+/** False only when the server refused the request, so it changed nothing. */
+export const mayHaveRun = (e: unknown): boolean => !(e instanceof ApiError) || e.status === 0 || e.status >= 500;
+
 /** Reply of a feedback report: the note ID, the prompt and a replay record above the size limit (AC6.3). */
 export type FeedbackReply = { readonly annotationId: string } & FeedbackReport;
 
@@ -143,13 +159,21 @@ async function call<T>(method: "GET" | "POST" | "DELETE", path: string, body?: u
   } catch (e) {
     // No response: status 0.
     failed(0, e instanceof Error ? e.message : String(e));
-    throw e;
+    throw new ApiError(0, NO_SERVER, null);
   }
-  if (res.ok) return (await res.json()) as T;
-  // An error body may not be JSON (a proxy page): fall back to the status text.
+  if (res.ok) {
+    try {
+      return (await res.json()) as T;
+    } catch (e) {
+      failed(0, e instanceof Error ? e.message : String(e));
+      throw new ApiError(0, BAD_ANSWER, null);
+    }
+  }
+  // An error body may not be JSON (a proxy page).
   const err = (await res.json().catch(() => ({}))) as { error?: string; detail?: unknown };
-  failed(res.status, err.error ?? res.statusText);
-  throw new ApiError(res.status, err.error ?? res.statusText, err.detail ?? null);
+  // The feedback report gets the cause that the text on the screen leaves out.
+  failed(res.status, typeof err.detail === "string" ? `${err.error ?? ""} Cause: ${err.detail}` : err.error ?? res.statusText);
+  throw new ApiError(res.status, err.error ?? BAD_ANSWER, err.detail ?? null);
 }
 
 /** Query for `/api/metrics` and `/api/metrics.csv`: a comma list of session IDs, empty for all. */

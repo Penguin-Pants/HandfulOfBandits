@@ -44,6 +44,8 @@ export interface RulesetPiece {
 
 export interface RulesetSpace {
   readonly id: SpaceId;
+  /** Printed name from map.yaml, for messages. No rule reads it. */
+  readonly name: string;
   readonly hasSupportScale: boolean;
   readonly kind: "domestic" | "external";
   readonly terrain: string | null;

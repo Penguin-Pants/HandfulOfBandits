@@ -2,7 +2,7 @@
 // version, plain substring search, saved filters in the browser (owner decision, P4-01), bulk status
 // and open the state a note links to.
 import { useEffect, useState } from "react";
-import type { Api, ReviewRow } from "../api.ts";
+import { errorText, type Api, type ReviewRow } from "../api.ts";
 
 const FILTERS = ["faction", "card", "space", "category", "version", "rulesetVersion", "session", "anchor", "status"] as const;
 const STATUSES = [["open", "Mark open"], ["addressed", "Mark addressed"], ["wontfix", "Mark won't fix"]] as const;
@@ -51,7 +51,7 @@ export function Review({ api, onOpenState }: ReviewProps) {
       setLoading(false);
     }, (e: unknown) => {
       if (!current) return;
-      setError(e instanceof Error ? e.message : String(e));
+      setError(`The notes did not load. ${errorText(e)}`);
       setLoading(false);
     });
     return () => { current = false; };
@@ -93,11 +93,11 @@ export function Review({ api, onOpenState }: ReviewProps) {
           </span>
         ))}
       </div>
-      {error !== null && <div><p role="alert">Could not load notes: {error}</p><button type="button" onClick={() => { setReload((n) => n + 1); }}>Retry</button></div>}
+      {error !== null && <div><p role="alert">{error}</p><button type="button" onClick={() => { setReload((n) => n + 1); }}>Retry</button></div>}
       {loading && <p role="status">Loading notes…</p>}
       <div className="row" aria-label="Bulk status">
         {STATUSES.map(([status, label]) => (
-          <button key={status} type="button" disabled={loading || selected.size === 0} onClick={() => { void api.setNoteStatus([...selected], status).then(() => { setReload(reload + 1); }); }}>
+          <button key={status} type="button" disabled={loading || selected.size === 0} onClick={() => { void api.setNoteStatus([...selected], status).then(() => { setReload(reload + 1); }, (e: unknown) => { setError(`The status of the notes did not change. ${errorText(e)}`); }); }}>
             {label}
           </button>
         ))}

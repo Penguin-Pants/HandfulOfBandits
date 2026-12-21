@@ -66,6 +66,11 @@ const PLAYER_FACTIONS = { min: 2, max: 4 };
 type Space = PackageFileData<"map">["spaces"][number];
 type FaceCounts = number | Readonly<Record<string, number>>;
 
+/** "stateBase" as "State Base", for a message that the setup editor shows. */
+function label(id: string): string {
+  return id.replace(/([a-z])([A-Z])/g, "$1 $2").split(/[ -]/).map((w) => (w === "pkk" ? "PKK" : w.charAt(0).toUpperCase() + w.slice(1))).join(" ");
+}
+
 function total(faces: FaceCounts): number {
   return typeof faces === "number" ? faces : Object.values(faces).reduce((sum, n) => sum + n, 0);
 }
@@ -85,11 +90,11 @@ export function validatePackage(pkg: PackageData): PackageIssue[] {
 
   /** V-REF: `value` must be a key of `known`. */
   const ref = (known: ReadonlyMap<string, unknown>, kind: string, value: string, file: string, path: string, id: string): void => {
-    if (!known.has(value)) error("V-REF", file, path, id, `Unknown ${kind} "${value}".`);
+    if (!known.has(value)) error("V-REF", file, path, id, `Unknown ${kind} "${value}". Correct the name or remove it.`);
   };
   /** V-REF: `value` must be one of `faces`. */
   const face = (faces: readonly string[], kind: string, value: string, file: string, path: string, id: string): void => {
-    if (!faces.includes(value)) error("V-REF", file, path, id, `Unknown ${kind} "${value}". Use one of: ${faces.join(", ") || "none"}.`);
+    if (!faces.includes(value)) error("V-REF", file, path, id, `"${value}" is not a valid ${kind}. Use one of these: ${faces.join(", ") || "none"}.`);
   };
 
   // V-FACTIONS
@@ -422,10 +427,10 @@ export function validatePackage(pkg: PackageData): PackageIssue[] {
         ref(tracks, "track", trackId, file, path, trackId);
       } else if (track.kind === "numeric") {
         if (typeof value !== "number" || value < track.min || value > track.max) {
-          error("V-RANGE", file, path, trackId, `Use a number from ${String(track.min)} to ${String(track.max)}.`);
+          error("V-RANGE", file, path, trackId, `The value is outside the track. Enter a number from ${String(track.min)} to ${String(track.max)}.`);
         }
       } else if (typeof value !== "string") {
-        error("V-RANGE", file, path, trackId, `Use a step ID: ${track.steps.join(", ")}.`);
+        error("V-RANGE", file, path, trackId, `This track has named steps. Use one of these: ${track.steps.join(", ")}.`);
       } else {
         face(track.steps, "step", value, file, path, trackId);
       }
@@ -441,9 +446,9 @@ export function validatePackage(pkg: PackageData): PackageIssue[] {
       if (setup.level !== undefined) {
         // A support scale space without supportLevels is already reported for map.yaml.
         if (!space.hasSupportScale) {
-          error("V-RANGE", file, `${at}.level`, spaceId, "This space has no support scale, so it has no level.");
+          error("V-RANGE", file, `${at}.level`, spaceId, "This space has no support level. Remove the level.");
         } else if (levelRange !== null && Math.abs(setup.level) > levelRange) {
-          error("V-RANGE", file, `${at}.level`, spaceId, `Use a level from ${String(-levelRange)} to ${String(levelRange)}.`);
+          error("V-RANGE", file, `${at}.level`, spaceId, `The support level is outside the scale. Enter a level from ${String(-levelRange)} to ${String(levelRange)}.`);
         }
       }
       for (const [pieceId, faces] of Object.entries(setup.pieces ?? {})) {
@@ -481,7 +486,7 @@ export function validatePackage(pkg: PackageData): PackageIssue[] {
       for (const factionId of Object.keys(scenario[key] ?? {})) ref(factions, kind, factionId, file, `${key}.${factionId}`, factionId);
     }
     for (const f of playerFactions) {
-      if (own(scenario.thresholds, f.id) === undefined) error("V-VICTORY", file, "thresholds", f.id, `Player faction "${f.id}" needs a threshold.`);
+      if (own(scenario.thresholds, f.id) === undefined) error("V-VICTORY", file, "thresholds", f.id, `The victory threshold of ${label(f.id)} is missing. Enter a threshold.`);
     }
 
     // V-REF: card IDs. V-CARDS and V-ENCODE block this scenario only (DEC-51).
@@ -526,13 +531,13 @@ export function validatePackage(pkg: PackageData): PackageIssue[] {
       const outOfPlay = own(scenario.outOfPlay, piece.id) ?? 0;
       if (scenario.available === undefined) {
         if (map + outOfPlay > piece.count) {
-          error("V-PIECES", file, "", piece.id, `${String(map)} on the map + ${String(outOfPlay)} out of play = ${String(map + outOfPlay)}, but pieces.yaml has ${String(piece.count)}.`);
+          error("V-PIECES", file, "", piece.id, `The setup uses ${String(map + outOfPlay)} ${label(piece.id)} (${String(map)} on the map, ${String(outOfPlay)} Out of Play), but the game has ${String(piece.count)}. Remove some or increase the total.`);
         }
         continue;
       }
       const available = own(scenario.available, piece.id) ?? 0;
       if (map + available + outOfPlay !== piece.count) {
-        error("V-PIECES", file, "", piece.id, `${String(map)} on the map + ${String(available)} available + ${String(outOfPlay)} out of play = ${String(map + available + outOfPlay)}, but pieces.yaml has ${String(piece.count)}.`);
+        error("V-PIECES", file, "", piece.id, `The setup uses ${String(map + available + outOfPlay)} ${label(piece.id)} (${String(map)} on the map, ${String(available)} Available, ${String(outOfPlay)} Out of Play), but the game has ${String(piece.count)}. Make the two numbers equal.`);
       }
     }
     // A piece type that needs a flag (for example Guards and Law 3175) is in play at setup without it.
@@ -542,23 +547,22 @@ export function validatePackage(pkg: PackageData): PackageIssue[] {
       const outOfPlay = own(scenario.outOfPlay, piece.id) ?? 0;
       const inPlay = map + (scenario.available === undefined ? Math.max(0, piece.count - map - outOfPlay) : (own(scenario.available, piece.id) ?? 0));
       if (inPlay > 0) {
-        issues.push({ level: "warning", code: "V-PIECES", file, path: "", id: piece.id, message: `${String(inPlay)} ${piece.id} on the map or Available, but flag ${piece.requiresFlag} is not set (pieces.yaml requiresFlag).` });
+        issues.push({ level: "warning", code: "V-PIECES", file, path: "", id: piece.id, message: `${String(inPlay)} ${label(piece.id)} are on the map or Available, but the law or event that permits them is not in force at the start. Move them Out of Play, or continue if this is deliberate.` });
       }
     }
     for (const marker of pkg.markers) {
       const used = markersOnMap.get(marker.id) ?? 0;
-      if (used > marker.count) error("V-PIECES", file, "", marker.id, `${String(used)} on the map, but markers.yaml has ${String(marker.count)}.`);
+      if (used > marker.count) error("V-PIECES", file, "", marker.id, `The map has ${String(used)} ${label(marker.id)} markers, but the game has ${String(marker.count)}. Remove some.`);
     }
   }
 
   function checkStacking(space: Space, placed: Readonly<Record<string, FaceCounts>>, report: (message: string) => void): void {
-    pkg.map.stacking.forEach((rule, i) => {
+    pkg.map.stacking.forEach((rule) => {
       if (rule.spaceKind !== undefined && rule.spaceKind !== space.kind) return;
       if (rule.terrain !== undefined && (space.terrain === undefined || !rule.terrain.includes(space.terrain))) return;
       if (rule.spaces !== undefined && !rule.spaces.includes(space.id)) return;
       const count = rule.pieces.reduce((sum, p) => sum + total(own(placed, p) ?? 0), 0);
-      const source = rule.source === undefined ? "" : `, ${rule.source}`;
-      if (count > rule.max) report(`${String(count)} of ${rule.pieces.join(", ")} exceed the limit of ${String(rule.max)} (map.yaml stacking.${String(i)}${source}).`);
+      if (count > rule.max) report(`This space has ${String(count)} ${rule.pieces.map(label).join(", ")}. The stacking limit here is ${String(rule.max)}. Remove some.`);
     });
   }
 

@@ -7,7 +7,7 @@ import { mockApi } from "../../../test/ui/mock-api.ts";
 import { menu, menuChecked } from "../../../test/ui/menu.ts";
 import type { HistoryItem } from "../api.ts";
 import { boardView } from "../../server/view.ts";
-import type { Head, LegalChoices, SessionRow } from "../api.ts";
+import { ApiError, type Head, type LegalChoices, type SessionRow } from "../api.ts";
 import { Play } from "./Play.tsx";
 
 // T-UI-04: Undo restores the board and the faction panel.
@@ -40,6 +40,20 @@ describe("Play undo (T-UI-04)", () => {
     await waitFor(() => { expect(undo).toHaveBeenCalledWith("S", "S-A3", "S-A3"); });
     expect(await screen.findByLabelText("Current card DK-001")).toBeTruthy();
     expect(screen.getByRole("heading", { name: /^PKK (First|Second) Eligible/ })).toBeTruthy();
+  });
+});
+
+describe("Play end session (T-UI-06)", () => {
+  it("keeps the dialog open and says one time that the session did not end", async () => {
+    const session = () => Promise.resolve({ session: { name: "t", status: "active" } as SessionRow, head: head("S-A3", "DK-012", "state") });
+    const onExit = vi.fn();
+    render(<Play api={mockApi({ session, legal: () => Promise.resolve(legalFor("state")), history: played, endSession: () => Promise.reject(new ApiError(0, "The app cannot reach its server.", null)) })} sessionId="S" onExit={onExit} />);
+    await screen.findByLabelText("Current card DK-012");
+    menu("Game", "End session");
+    fireEvent.click(await screen.findByRole("button", { name: "Skip and end" }));
+    expect((await screen.findAllByRole("alert")).map((a) => a.textContent)).toEqual(["The session did not end. The app cannot reach its server."]);
+    expect(screen.getByRole("button", { name: "Skip and end" })).toBeTruthy();
+    expect(onExit).not.toHaveBeenCalled();
   });
 });
 

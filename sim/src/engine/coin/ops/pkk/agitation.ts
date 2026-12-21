@@ -10,6 +10,7 @@ import { hasModifier, modifierLimit } from "../../../core/modifiers.ts";
 import { MOD } from "../../modifiers.ts";
 import { FACTION, MARKER, PIECE, PRESS_SPACE, TERRAIN } from "../ids.ts";
 import { asCount } from "../plan.ts";
+import { amount, cite, enterAtMost, levelName, placeName } from "../../say.ts";
 
 const ruleRef = "07 s1.3";
 
@@ -47,16 +48,20 @@ export function agitationShiftRoom(ruleset: Ruleset, state: GameState, spaceId: 
 export function agitationViolations(ruleset: Ruleset, state: GameState, spaceId: string, spend: AgitationSpend): Violation[] {
   const v = (code: string, message: string): Violation => at(spaceId, code, message, ruleRef);
   const out: Violation[] = [];
+  const name = placeName(ruleset, spaceId);
+  const coercion = markers(state, spaceId, MARKER.coercion);
+  const pkkHarm = markers(state, spaceId, MARKER.pkkHarm);
   // DEC-97: an Agitate that removes no marker and shifts nothing does nothing.
-  if (spend.coercion + spend.pkkHarm + spend.shifts === 0) out.push(v("agitateNoEffect", "Agitation must remove a marker or shift the space."));
-  if (spend.coercion > markers(state, spaceId, MARKER.coercion)) out.push(v("agitateNoMarker", "Not that many Coercion markers here."));
-  if (spend.pkkHarm > markers(state, spaceId, MARKER.pkkHarm)) out.push(v("agitateNoMarker", "Not that many PKK Harm markers here."));
+  if (spend.coercion + spend.pkkHarm + spend.shifts === 0) out.push(v("agitateNoEffect", `The Agitation in ${name} removes no marker and shifts no level. ${cite("3.6.2")}: Agitation pays to remove Coercion or PKK Harm, or to shift toward Opposition. Enter at least one step or cancel it.`));
+  if (spend.coercion > coercion) out.push(v("agitateNoMarker", `You planned to remove ${amount(spend.coercion, MARKER.coercion)} from ${name}. It has ${amount(coercion, MARKER.coercion)}. ${cite("3.6.2")}: Agitation removes only markers in the space. ${enterAtMost(coercion)}.`));
+  if (spend.pkkHarm > pkkHarm) out.push(v("agitateNoMarker", `You planned to remove ${amount(spend.pkkHarm, MARKER.pkkHarm)} from ${name}. It has ${amount(pkkHarm, MARKER.pkkHarm)}. ${cite("3.6.2")}: Agitation removes only markers in the space. ${enterAtMost(pkkHarm)}.`));
   if (spend.shifts > 0) {
     const max = param(ruleset, "agitation.maxShifts", "number");
-    if (spend.shifts > max) out.push(v("agitateTooManyShifts", `At most ${String(max)} shifts per space.`));
-    if (markers(state, spaceId, MARKER.coercion) > spend.coercion) out.push(v("agitateBlocked", "A Coercion marker blocks the shift. Remove it first."));
-    if (markers(state, spaceId, MARKER.pkkHarm) > spend.pkkHarm) out.push(v("agitateBlocked", "A PKK Harm marker blocks shifts toward Opposition. Redress it first."));
-    if (spend.shifts > agitationShiftRoom(ruleset, state, spaceId)) out.push(v("agitateNoRoom", "The space cannot shift that far toward Opposition."));
+    if (spend.shifts > max) out.push(v("agitateTooManyShifts", `You planned ${String(spend.shifts)} shifts in ${name}. ${cite("3.6.2")}: Agitation makes at most ${String(max)} shifts toward Opposition per space each time. Enter ${String(max)} or less.`));
+    if (coercion > spend.coercion) out.push(v("agitateBlocked", `The plan leaves ${amount(coercion - spend.coercion, MARKER.coercion)} in ${name}. ${cite("3.6.2")}: remove every Coercion marker there before a shift. Pay to remove ${String(coercion)} or plan no shift.`));
+    if (pkkHarm > spend.pkkHarm) out.push(v("agitateBlocked", `The plan leaves ${amount(pkkHarm - spend.pkkHarm, MARKER.pkkHarm)} in ${name}. ${cite("3.6.2")}: remove every PKK Harm marker there before a shift toward Opposition. Pay to redress ${String(pkkHarm)} or plan no shift.`));
+    const room = agitationShiftRoom(ruleset, state, spaceId);
+    if (spend.shifts > room) out.push(v("agitateNoRoom", `You planned ${String(spend.shifts)} ${spend.shifts === 1 ? "shift" : "shifts"} in ${name}. It is at ${levelName(state, spaceId)}${markers(state, spaceId, MARKER.office) > 0 ? " with an Office" : ""} and can shift ${String(room)} toward Opposition. ${cite("1.6")}: Active Opposition is the last level. An Office stops shifts at Passive Opposition. Plan ${room === 0 ? "no shift" : `${String(room)} or less`}.`));
   }
   return out;
 }
@@ -69,6 +74,18 @@ export function agitationExecute(ctx: Exec, spaceId: string, spend: AgitationSpe
   remove(MARKER.coercion, spend.coercion);
   remove(MARKER.pkkHarm, spend.pkkHarm);
   if (spend.shifts > 0) ctx.apply({ type: "shiftLevel", space: spaceId, direction: "opposition", steps: spend.shifts, ruleRef, assumptionRef: null });
+}
+
+/** Refusal text for a space that `canAgitate` rejects. */
+export function agitateWhereMessage(ruleset: Ruleset, spaceId: string): string {
+  const name = placeName(ruleset, spaceId);
+  const problem = space(ruleset, spaceId)?.kind === "domestic" ? `${name} has no PKK Base and no PKK Control.` : `${name} is not a domestic space.`;
+  return `${problem} ${cite("3.6.2")}: Agitation needs a domestic space with a PKK Base or PKK Control. During a Rally, ERNK also permits a City with a Guerrilla. Choose another space.`;
+}
+
+/** Refusal text for Agitation amounts that are not counts. */
+export function badSpendMessage(ruleset: Ruleset, spaceId: string): string {
+  return `An Agitation amount for ${placeName(ruleset, spaceId)} is not a whole number of 0 or more. ${cite("3.6.2")}: pay for each marker removed and each level shifted. Correct the amounts.`;
 }
 
 /**

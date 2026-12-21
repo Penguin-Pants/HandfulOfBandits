@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { Api, PackageSummary, SeatPlayer, SessionRow, VariantCheck } from "../api.ts";
+import { errorText, type Api, type PackageSummary, type SeatPlayer, type SessionRow, type VariantCheck } from "../api.ts";
 import { SIGNAL_QUESTION, SIGNAL_SETTING, signalEnabled } from "../propaganda/SignalPrompt.tsx";
 import { changeText } from "../setup/Setup.tsx";
 import { FanMark } from "./FanMark.tsx";
@@ -26,7 +26,6 @@ const factionNotes: Readonly<Record<string, readonly { readonly id: string; read
   ],
 };
 const savedOn = (iso: string): string => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }); };
-const message = (error: unknown): string => error instanceof Error ? error.message : String(error);
 
 interface SetupChoices {
   readonly dir: string;
@@ -69,14 +68,14 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
       setPlayers(bots);
       setConfig({ ...defaults, dir: first?.dir ?? "", scenarioId: firstScenario(first), bot: bots.find((p) => p.recommended === true)?.id ?? "" });
       setSetupState({ ready: true });
-    }).catch((e: unknown) => { if (current) setSetupState({ ready: false, error: message(e) }); });
+    }).catch((e: unknown) => { if (current) setSetupState({ ready: false, error: `The game setup did not load. ${errorText(e)}` }); });
     return () => { current = false; };
   }, [api, setupAttempt]);
 
   useEffect(() => {
     let current = true;
     void api.sessions().then((rows) => { if (current) setSessions(rows); })
-      .catch((e: unknown) => { if (current) setSessionError(message(e)); });
+      .catch((e: unknown) => { if (current) setSessionError(errorText(e)); });
     return () => { current = false; };
   }, [api, sessionAttempt]);
 
@@ -134,7 +133,7 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
       });
       onOpen(created.sessionId);
     } catch (e) {
-      setError(message(e));
+      setError(errorText(e));
     } finally {
       requestInFlight.current = false;
       setStarting(false);
@@ -298,7 +297,7 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
       </footer>
     </>}
     {(view === "home" || view === "saved") && sessionError !== null && <div className="campaign-actions">
-      <p className="bad" role="alert">Saved games could not load. {sessionError}</p>
+      <p className="bad" role="alert">The saved games did not load. {sessionError}</p>
       <button type="button" onClick={() => { setSessionError(null); setSessionAttempt((attempt) => attempt + 1); }}>Retry saved games</button>
     </div>}
     {view === "saved" && <section className="panel campaign-panel">

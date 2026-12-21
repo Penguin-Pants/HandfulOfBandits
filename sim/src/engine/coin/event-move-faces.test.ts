@@ -12,7 +12,7 @@ describe("P4-15 card move source faces", () => {
   it("asks the executor for source faces before the next card question", () => {
     const result = engine.validate(ruleset, board(), command([direction, 2]));
     expect(result.violations[0]).toMatchObject({ code: "needsAnswer", question: { kind: "count", space: "kdp-zone", min: 0, max: 2 } });
-    expect(result.violations[0]?.question?.prompt).toContain("underground");
+    expect(result.violations[0]?.question?.prompt).toBe("How many Underground Guerrillas to move? (0 to 2)");
   });
 
   it.each(["hostile", "host"])("moves the chosen mix into a %s zone", (posture) => {

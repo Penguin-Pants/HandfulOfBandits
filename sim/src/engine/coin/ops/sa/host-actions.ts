@@ -4,6 +4,7 @@ import { param } from "../../../core/params.ts";
 import { at, type ActionHandler } from "../action.ts";
 import { activate, atLastStep, count, pay, trackEnd } from "../common.ts";
 import { postureOf } from "../common-pkk.ts";
+import { cite, placeName, postureName } from "../../say.ts";
 import { FACTION, HOST_OF, IRAN_BOX, MARKER, PIECE, POSTURE, SYRIA_BOX, TRACK } from "../ids.ts";
 
 /** Apply a posture shift and the consequences of entering Hostile or Aligned (07 s5.1). */
@@ -24,10 +25,10 @@ export const diplomacy: ActionHandler = {
     const target = p.locations[0] ?? "";
     // Doc 56 IR-13 (DEC-103): only Events move the Iran posture.
     const track = target === "europe" ? TRACK.europe : target === IRAN_BOX ? undefined : HOST_OF[target];
-    if (p.locations.length !== 1 || track === undefined) return [at(null, "diplomacyTarget", "Choose one host box other than Iran, or Europe.", "06 s3.3")];
+    if (p.locations.length !== 1 || track === undefined) return [at(null, "diplomacyTarget", `${p.locations.length === 1 ? `${placeName(r, target)} is not a Diplomacy target` : `You selected ${p.locations.length === 0 ? "no" : String(p.locations.length)} Diplomacy targets`}. ${cite("4.2.3")}: target one of Syria-Bekaa, KDP Zone, PUK Zone or Europe, never Iran. Select one target.`, "06 s3.3")];
     // Decision 18 (m-17): Diplomacy moves Europe down or a host toward its last step; at that end it can change nothing.
     const atEnd = target === "europe" ? Number(s.tracks[track]) <= trackEnd(r, track, "min") : atLastStep(r, s, track);
-    return atEnd ? [at(target, "diplomacyNoEffect", "This target is already at the end of its track: Diplomacy can change nothing.", "06 s3.3")] : [];
+    return atEnd ? [at(target, "diplomacyNoEffect", `${target === "europe" ? `Europe is at ${String(s.tracks[track])}, its lowest value` : `The host posture in ${placeName(r, target)} is ${postureName(s, target)}, its last step`}. ${cite("4.1")}: a Special Activity cannot select a target that it cannot change. Choose another target.`, "06 s3.3")] : [];
   },
   cost: (r, _s, _p, o) => o.free ? 0 : param(r, "diplomacy.cost", "number"),
   execute(ctx, part, options) {
@@ -53,11 +54,14 @@ export const diplomacy: ActionHandler = {
 
 export const hostPressure: ActionHandler = {
   id: "pkk.host-pressure", faction: FACTION.pkk, kind: "sa", ruleRef: "06 s5.4", accompanies: ["pkk.rally", "pkk.march"],
-  check(_r, s, p) {
+  check(r, s, p) {
     const loc = p.locations[0] ?? "";
     // Doc 56 IR-14 (DEC-103): Iran is no Host Pressure target.
-    if (p.locations.length !== 1 || HOST_OF[loc] === undefined || loc === IRAN_BOX || count(s, loc, PIECE.guerrilla) + count(s, loc, PIECE.pkkBase) === 0) return [at(loc, "hostPressureTarget", "Choose one host box other than Iran, with a PKK piece.", "06 s5.4")];
-    return loc === SYRIA_BOX && (s.spaces[loc]?.markers[MARKER.leadership]?.["present"] ?? 0) === 0 ? [at(loc, "leadershipAbroad", "Host Pressure in Syria needs Leadership Present.", "06 s5.4")] : [];
+    const problem = p.locations.length !== 1 ? `You selected ${p.locations.length === 0 ? "no" : String(p.locations.length)} Host Pressure targets`
+      : HOST_OF[loc] === undefined || loc === IRAN_BOX ? `${placeName(r, loc)} is not a Host Pressure target`
+      : count(s, loc, PIECE.guerrilla) + count(s, loc, PIECE.pkkBase) === 0 ? `${placeName(r, loc)} has no PKK pieces` : null;
+    if (problem !== null) return [at(loc === "" ? null : loc, "hostPressureTarget", `${problem}. ${cite("4.3.4")}: target one host box other than Iran that has a PKK piece. Select one target.`, "06 s5.4")];
+    return loc === SYRIA_BOX && (s.spaces[loc]?.markers[MARKER.leadership]?.["present"] ?? 0) === 0 ? [at(loc, "leadershipAbroad", `The Leadership is not Present in ${placeName(r, loc)}. ${cite("4.3.4")}: Host Pressure on Syria needs the Leadership to be Present. Choose another target.`, "06 s5.4")] : [];
   },
   cost: (r, _s, _p, o) => o.free ? 0 : param(r, "hostPressure.cost", "number"),
   execute(ctx, part, options) {
