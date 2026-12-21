@@ -249,7 +249,7 @@ export function FactionPanel({ onTargets, api, sessionId, view, legal, plan, dis
             <div className="row" role="group" aria-label="Sub-action">
               <span className="stepper-label">{words(form.subAction.id)} in</span>
               {agitating && rallyControls === undefined && <p className="hint">Agitation options appear after Rally placement is valid.</p>}
-              {agitating && rallyControls !== undefined && pickable.length === 0 && <p className="hint">No selected space can Agitate.</p>}
+              {agitating && rallyControls !== undefined && pickable.length === 0 && <p className="hint"><RuleLinks text="No selected space can Agitate. Rule 3.6.2 (Agitation): Agitation needs a domestic space with a PKK Base or PKK Control. During a Rally, ERNK also permits a City with a Guerrilla. Select another space to Agitate." /></p>}
               {pickable.map((loc) => (
                 <button key={loc} type="button" aria-pressed={subSpaces.includes(loc)} onClick={() => { setSubSpaces(subSpaces.includes(loc) ? subSpaces.filter(s => s !== loc) : (form.subAction?.maxSpaces ?? 1) === 1 ? [loc] : [...subSpaces, loc].slice(-(form.subAction?.maxSpaces ?? 1))); }}>
                   {view.spaces.find((s) => s.id === loc)?.name ?? words(loc)}

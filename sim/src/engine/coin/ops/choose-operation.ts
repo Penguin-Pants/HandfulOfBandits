@@ -249,9 +249,10 @@ function executePlan(ctx: Exec, command: AnyCommand, plan: ParsedPlan): void {
     if (sa?.timing !== timing || saOptions === null) return;
     const found = sa.handler.check(ctx.ruleset, ctx.state, sa.part, saOptions);
     if (found.length > 0) {
+      const why = found.map((v) => withoutAdvice(v.message)).join(" ");
       ctx.review(sa.handler.id, () => {
-        ctx.log("EffectSkipped", { effect: "specialActivity", action: sa.handler.id, reason: found.map((v) => v.code).join(",") }, sa.handler.ruleRef);
-      }, { notice: `${actionName(sa.handler.id)} did not happen. ${found.map((v) => withoutAdvice(v.message)).join(" ")}` });
+        ctx.log("EffectSkipped", { effect: "specialActivity", action: sa.handler.id, reason: found.map((v) => v.code).join(","), why }, sa.handler.ruleRef);
+      }, { notice: `${actionName(sa.handler.id)} did not happen. ${why}` });
       return;
     }
     ctx.review(sa.handler.id, () => {

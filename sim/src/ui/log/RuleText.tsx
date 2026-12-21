@@ -25,8 +25,8 @@ export function RuleText({ rule, lookup }: { readonly rule: string; readonly loo
           {s.subsections.length > 0 && <p className="muted">{`Subsections: ${s.subsections.join("; ")}`}</p>}
         </div>
       ))}
-      {found.missing.length > 0 && <p className="muted">{`Not in the research files: ${found.missing.join(", ")}`}</p>}
-      {found.other.length > 0 && <p className="muted">{`No research section cited: ${found.other.join("; ")}`}</p>}
+      {found.missing.length > 0 && <p className="muted">{`The research files have no text for: ${found.missing.join(", ")}.`}</p>}
+      {found.other.length > 0 && <p className="muted">{`These references are not research sections, so they have no text here: ${found.other.join("; ")}.`}</p>}
     </div>
   );
 }

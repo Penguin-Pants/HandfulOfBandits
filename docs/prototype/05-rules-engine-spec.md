@@ -202,7 +202,7 @@ Core primitives are the only code that writes state.
 | `ValidationPassed` | Checks run with their rule refs (summary) |
 | `CostPaid` | Track, amount, per location |
 | `EffectApplied` | Primitive, parameters, before and after values, rule ref, PA ref if any |
-| `EffectSkipped` | Primitive, reason (supply, block, clamp), rule ref |
+| `EffectSkipped` | Primitive, reason (supply, block, clamp), rule ref. A skipped Special Activity also has `why`, the player text |
 | `DieRolled` | Purpose, raw, modifiers, result |
 | `DecisionOpened` / `DecisionAnswered` | Decision record |
 | `ControlChanged` | Space, before, after |

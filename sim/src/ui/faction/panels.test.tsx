@@ -216,6 +216,16 @@ describe("FactionPanel", () => {
     expect(screen.queryByRole("button", { name: "KDP Zone" })).toBeNull();
   });
 
+  it("gives the rule when no selected space can Agitate", async () => {
+    const rallyAgitation = { "kdp-zone": { eligible: false, limits: { shifts: 0, coercion: 0, pkkHarm: 0 }, costs: { shifts: 1, coercion: 1, pkkHarm: 2 } } };
+    render(<Faction api={mockApi({ validate: vi.fn(() => Promise.resolve({ ...ok, rallyAgitation })) })} onDraft={vi.fn()} />);
+    click("Op + SA");
+    click("Rally");
+    click("map kdp-zone");
+    const link = await screen.findByRole("link", { name: "Rule 3.6.2" });
+    expect(link.closest("p")?.textContent).toBe("No selected space can Agitate. Rule 3.6.2 (Agitation): Agitation needs a domestic space with a PKK Base or PKK Control. During a Rally, ERNK also permits a City with a Guerrilla. Select another space to Agitate.");
+  });
+
   it("lets the player choose the timing of an SA with no fixed order", async () => {
     const onDraft = vi.fn();
     render(<Faction api={mockApi({ validate: vi.fn(() => Promise.resolve(ok)) })} onDraft={onDraft} />);

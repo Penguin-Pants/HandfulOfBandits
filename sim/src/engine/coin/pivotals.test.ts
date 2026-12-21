@@ -104,6 +104,12 @@ describe("Area Domination (DK-076)", () => {
     expect(codes(setTrack(board, "resources.state", 1), pivotal("state", "DK-076", [sweep(clearance), { locations: ["sirnak"], perLocation: {} }]))).toEqual(["cannotPay"]);
   });
 
+  it("refuses the Assault when the Sweep was skipped, because no Sweep space is left for it", () => {
+    const command = pivotal("state", "DK-076", [null, { locations: ["sirnak"], perLocation: {} }]);
+    expect(codes(open(), command)).toEqual(["eventConstraint"]);
+    expect(engine.validate(ruleset, open(), command).violations[0]?.message).toBe("The free Assault has no permitted space. Rule 5.1 (Executing Events): this card lets it use only the spaces of the action before it, and that action selected none. Skip this action.");
+  });
+
   it("Village Clearance may be left out", () => {
     const { state } = play(open(), pivotal("state", "DK-076", [sweep({ locations: [], perLocation: {} }), null]));
     expect(state.spaces["sirnak"]?.markers["displacement"]?.["new"] ?? 0).toBe(0);

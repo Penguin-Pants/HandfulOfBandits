@@ -45,7 +45,7 @@ describe("operation review fixes", () => {
     expect(codes(board, plan)).toEqual([]);
     const result = play(board, plan);
     expect(result.state.tracks["resources.pkk"]).toBe(3);
-    expect(result.entries.some((e) => e.data["effect"] === "specialActivity")).toBe(true);
+    expect(result.entries.find((e) => e.data["effect"] === "specialActivity")?.data["why"]).toMatch(/^Şırnak has .*none Underground\. Rule 4\.3\.2 \(Extort\): .*\.$/);
   });
 
   it("returns violations, not an exception, for Train in an unknown space", () => {

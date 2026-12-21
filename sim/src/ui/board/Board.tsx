@@ -58,7 +58,7 @@ function SpaceTip({ space, eligible, tipRef }: { readonly space: SpaceView; read
         <TipList heading="Pieces" items={space.pieces.map(pieceText)} />
         {space.markers.length > 0 && <TipList heading="Markers" items={space.markers.map(markerText)} />}
       </dl>
-      {eligible !== null && <p className="space-tip-note">{eligible ? "Candidate target. Validate the complete plan before you commit." : "Not a standalone target. Inspect or validate a combined plan for details."}</p>}
+      {eligible !== null && <p className="space-tip-note">{eligible ? "Candidate target. Validate the complete plan before you commit." : "This space is not legal for this choice now. For an Operation or Special Activity, click the space to see the rule and the reason."}</p>}
       <p>Click: select</p>
       <p>Shift-click: add to selection</p>
       <p>Drag: move pieces to another space</p>

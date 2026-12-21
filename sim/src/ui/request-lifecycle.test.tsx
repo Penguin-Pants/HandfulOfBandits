@@ -41,6 +41,7 @@ it("preserves edits during a note save and refuses overlapping submissions", asy
   expect(onSave).toHaveBeenCalledTimes(1);
   await act(async () => { pending.resolve("N1"); await pending.promise; });
   expect(screen.getByLabelText<HTMLTextAreaElement>("Note text").value).toBe("new draft");
+  expect(screen.getByText("Previous draft saved. Current edits are not saved.")).toBeTruthy();
 });
 
 it("does not clear a reopened note when an earlier save completes", async () => {
