@@ -20,4 +20,4 @@ The catalogue covers all 99 unique card records in `game-packages/kurdish-coin/0
 
 Requires Python 3, PyYAML, ReportLab and the DejaVu Sans regular, bold and oblique fonts at `/usr/share/fonts/truetype/dejavu/`. Run `make cards` (or `make print` for the rulebook too) from the repository root. The script checks layout and exits with an error if text exceeds its allocated box. After a font or text change, inspect a printed test sheet.
 
-**Drift check.** The script writes `cards-a4.pdf.inputs.json`: its input files and their SHA-256. `make test` (`sim/test/print-drift.test.ts`) fails when the package cards, the rules, `catalogue.json` or a generator changed after the last build, or when `index.html` or Appendix A misses any package text. The layout check is programmatic, not a physical print proof.
+**Drift check.** `make test` (`sim/test/print-drift.test.ts`) fails when `index.html` or Appendix A misses any package text. It does not check the PDF. The script still writes `cards-a4.pdf.inputs.json`, a record of the inputs of that build. The layout check is programmatic, not a physical print proof.

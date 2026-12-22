@@ -1,6 +1,5 @@
-// Print drift check: the card catalogue, the rulebook appendix and both PDFs follow the package card
-// text and the rules 5.4 Always table (docs/printdata.py). Rebuild them with `make print`.
-import { createHash } from "node:crypto";
+// Print drift check: the card catalogue HTML and the rulebook appendix follow the package card text and the
+// rules 5.4 Always table (docs/printdata.py). The PDFs are not checked: build them when you want to print.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -8,19 +7,10 @@ import { kurdish } from "./kurdish-package.ts";
 
 const root = join(process.cwd(), "..");
 const read = (path: string): string => readFileSync(join(root, path), "utf8").replace(/\r\n/g, "\n");
-/** File bytes for the stamp hash: UTF-8 text with LF line endings, other files as they are (docs/printdata.py). */
-function bytes(path: string): Buffer {
-  const raw = readFileSync(join(root, path));
-  try {
-    return Buffer.from(new TextDecoder("utf-8", { fatal: true }).decode(raw).replace(/\r\n/g, "\n"), "utf8");
-  } catch {
-    return raw;
-  }
-}
 const flat = (s: string): string => s.split(/\s+/).filter(Boolean).join(" ");
 /** Python html.escape with quote=True, as docs/card-catalogue/generate.py writes the HTML. */
 const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
-const REBUILD = "Rebuild the print set: make print";
+const REBUILD = "Rebuild the print text: make print (the PDF step needs Pandoc and XeLaTeX)";
 const PROPAGANDA_TEXT = "Conduct a Propaganda round (6.0). No player Event choice.";
 
 const rules = read("docs/rules/prototype-rules.md");
@@ -61,16 +51,5 @@ describe("print drift (docs/printdata.py)", () => {
     const appendix = flat(read("docs/rules/prototype-card-reference.md"));
     const missing = cards.flatMap((c) => [`### ${c.id} · ${c.title}`, ...printed(c.id)].filter((t) => !appendix.includes(flat(t))).map((t) => `${c.id}: ${t}`));
     expect(missing, REBUILD).toEqual([]);
-  });
-
-  it.each(["docs/card-catalogue/cards-a4.pdf", "docs/rules/handful-of-bandits-rules-a4.pdf"])("%s is the PDF built from the current inputs", (pdf) => {
-    const stamp = JSON.parse(read(`${pdf}.inputs.json`)) as { inputs: string[]; sha256: string; output_sha256: string };
-    expect(createHash("sha256").update(readFileSync(join(root, pdf))).digest("hex"), `${pdf} is not the PDF that the stamp records. ${REBUILD}`).toBe(stamp.output_sha256);
-    for (const file of ["c1", "c2", "c3", "c4", "c5", "pivotal"]) expect(stamp.inputs).toContain(`game-packages/kurdish-coin/0.1.0/cards/${file}.yaml`);
-    expect(stamp.inputs).toContain("docs/rules/prototype-rules.md");
-    if (pdf.includes("rules")) expect(stamp.inputs).toContain("game-packages/kurdish-coin/0.1.0/map/atlas-terrain.jpg");
-    const hash = createHash("sha256");
-    for (const name of stamp.inputs) hash.update(Buffer.concat([Buffer.from(`${name}\n`), bytes(name), Buffer.from("\n")]));
-    expect(hash.digest("hex"), REBUILD).toBe(stamp.sha256);
   });
 });

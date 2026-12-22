@@ -58,7 +58,7 @@ Needs Node.js 24 LTS or later and GNU Make. The simulator is in `sim/`. Windows 
 - `make validate DIR=<package-dir>`: check a game package and its variants.
 - `make rules DIR=<package-dir>`: after a change to the research documents. It rewrites the package `rules.yaml`. `make test` fails when it is stale.
 - `make e2e` and `make ux`: browser smoke and viewport checks (need Playwright).
-- `make print`: rebuild the rulebook and card sheet PDFs after a change to the rules, the cards or a print source. `make test` fails until you do. Sources: [docs/rules](docs/rules/README.md) and [docs/card-catalogue](docs/card-catalogue/README.md).
+- `make print`: build the rulebook and card sheet PDFs when you want to print them. No test checks the PDFs. Sources: [docs/rules](docs/rules/README.md) and [docs/card-catalogue](docs/card-catalogue/README.md).
 
 ### Simulator commands
 

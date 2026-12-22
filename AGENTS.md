@@ -20,7 +20,7 @@ Run from the repository root. Without Make, run the npm script inside `sim/`.
 - `make validate DIR=game-packages/kurdish-coin/0.1.0`: after any package change.
 - `make rules DIR=game-packages/kurdish-coin/0.1.0`: after a change in `research/`. Rewrites `rules.yaml`; `make test` fails while it is stale.
 - `make schema`: after a change in `sim/src/package/schema/`. Rewrites `game-packages/_schema/`.
-- `make print`: after a change to rules, cards, scenario or a print source. `make test` (`sim/test/print-drift.test.ts`) fails until it runs.
+- `make print`: builds the printable PDFs. Run it when you want to print. `make test` (`sim/test/print-drift.test.ts`) checks the card catalogue HTML and rulebook Appendix A text, not the PDFs.
 - `make e2e`, `make ux`: browser checks. Need Playwright with Chromium.
 - `UPDATE_GOLDEN=1 make test`: rewrite golden replays. Only after a deliberate rules change.
 

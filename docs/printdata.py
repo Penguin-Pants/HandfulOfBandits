@@ -6,12 +6,11 @@
 - Propaganda cards print the rule 6.0 instruction.
 
 Each generator writes a stamp file next to its PDF. The stamp lists the input files, their SHA-256 and the PDF's SHA-256.
-`sim/test/print-drift.test.ts` recomputes the hash, so `make test` fails when an input changes and the
-PDF is not rebuilt. The hash reads UTF-8 text with LF line endings, so a Windows checkout gives the same
-hash; other files (images) are hashed as raw bytes.
+No test and no CI job reads the stamps: the PDFs are printed rarely and do not gate a change. The hash reads UTF-8
+text with LF line endings, so a Windows checkout gives the same hash; other files (images) are hashed as raw bytes.
 
 `python3 docs/printdata.py --check` recomputes both stamps with the standard library only and exits 1
-with a `make print` hint when one is stale. CI runs it before the Windows build.
+with a `make print` hint when one is stale. Run it by hand to see whether a PDF is out of date.
 """
 from hashlib import sha256
 from pathlib import Path
