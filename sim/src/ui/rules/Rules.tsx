@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { errorText, type Api, type RulesBook } from "../api.ts";
 import { GOALS } from "../help/Help.tsx";
+import { RulebookPdf } from "../common/RulebookPdf.tsx";
 import { Body, Text } from "./Body.tsx";
 import { anchors, glossary, parseRules, ruleId, searchIndex, sections } from "./markdown.ts";
 
@@ -83,6 +84,7 @@ export function Rules({ api }: { readonly api: Api }) {
     <div className="screen rules coin-theme" aria-label="Rules">
       <h1 className="coin-title">Rules</h1>
       <p className="muted">The full game, edition R4. This is the text of the printed rulebook.</p>
+      <div className="campaign-actions"><RulebookPdf /></div>
       <nav className="campaign-nav" aria-label="Rules views">
         {tabs.map(([id, name]) => <a key={id} className="rules-tab" href={TAB_HASH[id]} aria-current={tab === id ? "page" : undefined}>{name}</a>)}
       </nav>

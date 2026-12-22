@@ -3,6 +3,16 @@
 import { useState, type MouseEvent } from "react";
 import { errorText, fetchFile } from "../api.ts";
 
+/** Save the body of a response under the name that the server gives. */
+export async function saveFile(response: Response): Promise<void> {
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = /filename="([^"]+)"/.exec(response.headers.get("content-disposition") ?? "")?.[1] ?? "";
+  link.click();
+  setTimeout(() => { URL.revokeObjectURL(url); }, 10_000);
+}
+
 export function Download({ href, children }: { readonly href: string; readonly children: string }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -10,13 +20,7 @@ export function Download({ href, children }: { readonly href: string; readonly c
     setBusy(true);
     setError(null);
     try {
-      const response = await fetchFile(href);
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = /filename="([^"]+)"/.exec(response.headers.get("content-disposition") ?? "")?.[1] ?? "";
-      link.click();
-      setTimeout(() => { URL.revokeObjectURL(url); }, 10_000);
+      await saveFile(await fetchFile(href));
     } catch (e) {
       setError(errorText(e));
     } finally {

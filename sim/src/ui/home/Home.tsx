@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { errorText, type Api, type PackageSummary, type SeatPlayer, type SessionRow, type VariantCheck } from "../api.ts";
+import { RulebookPdf } from "../common/RulebookPdf.tsx";
 import { botName, botPlan } from "../common/players.ts";
 import { variantName } from "../common/variants.ts";
 import { SIGNAL_QUESTION, SIGNAL_SETTING, signalEnabled } from "../propaganda/SignalPrompt.tsx";
@@ -297,6 +298,11 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
           </div>
         </article>)}</div>
       </section>}
+      <section className="panel campaign-panel" aria-label="Printed rulebook">
+        <h2>Printed rulebook</h2>
+        <p>Make a PDF of the current rules and cards, to read on paper.</p>
+        <div className="campaign-actions"><RulebookPdf /></div>
+      </section>
       <footer className="campaign-foot">
         <span>Unofficial fan prototype. Not affiliated with GMT Games.</span>
         <span>Photo: PKK guerrillas, 1990s (engelsbergideas.com)</span>

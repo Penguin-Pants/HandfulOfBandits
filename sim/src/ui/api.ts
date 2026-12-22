@@ -178,17 +178,17 @@ async function call<T>(method: "GET" | "POST" | "DELETE", path: string, body?: u
 }
 
 /** A file to save. A failure reads like every other failed request. */
-export async function fetchFile(href: string): Promise<Response> {
+export async function fetchFile(href: string, method: "GET" | "POST" = "GET"): Promise<Response> {
   let res: Response;
   try {
-    res = await fetch(href);
+    res = await (method === "GET" ? fetch(href) : fetch(href, { method, headers: { "content-type": "application/json" }, body: "{}" }));
   } catch (e) {
-    recordError({ kind: "request", method: "GET", path: href, status: 0, message: e instanceof Error ? e.message : String(e) });
+    recordError({ kind: "request", method, path: href, status: 0, message: e instanceof Error ? e.message : String(e) });
     throw new ApiError(0, NO_SERVER, null);
   }
   if (res.ok) return res;
-  const err = (await res.json().catch(() => ({}))) as { error?: string };
-  recordError({ kind: "request", method: "GET", path: href, status: res.status, message: err.error ?? res.statusText });
+  const err = (await res.json().catch(() => ({}))) as { error?: string; detail?: unknown };
+  recordError({ kind: "request", method, path: href, status: res.status, message: typeof err.detail === "string" ? `${err.error ?? ""} Cause: ${err.detail}` : err.error ?? res.statusText });
   throw new ApiError(res.status, err.error ?? BAD_ANSWER, null);
 }
 
