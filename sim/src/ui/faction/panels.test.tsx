@@ -197,10 +197,10 @@ describe("FactionPanel", () => {
     expect(document.querySelectorAll("input, textarea, select")).toHaveLength(0);
     click("Strike Collaborators");
     await waitFor(() => { expect(lastPlan(onDraft)?.["sa"]).toBeNull(); });
-    expect(screen.queryByLabelText("SA plan")).toBeNull();
+    expect(screen.queryByLabelText("Special Activity plan")).toBeNull();
     click("Strike Collaborators");
     click("Strike Collaborators spaces");
-    expect(screen.getByText("No spaces yet.", { selector: "[aria-label='SA plan'] p" })).toBeTruthy();
+    expect(screen.getByText("No spaces yet.", { selector: "[aria-label='Special Activity plan'] p" })).toBeTruthy();
   });
 
   it("offers Agitate only in spaces the server marks eligible (DEC-97)", async () => {
@@ -226,13 +226,29 @@ describe("FactionPanel", () => {
     expect(link.closest("p")?.textContent).toBe("No selected space can Agitate. Rule 3.6.2 (Agitation): Agitation needs a domestic space with a PKK Base or PKK Control. During a Rally, ERNK also permits a City with a Guerrilla. Select another space to Agitate.");
   });
 
+  it("drops the Special Activity when the player changes to a box that has none", async () => {
+    const onDraft = vi.fn();
+    render(<Faction api={mockApi({ validate: vi.fn(() => Promise.resolve(ok)) })} onDraft={onDraft} />);
+    click("Op + SA");
+    click("Rally");
+    click("Extort");
+    await waitFor(() => { expect(lastPlan(onDraft)?.["sa"]).not.toBeNull(); });
+    click("Limited Op");
+    await waitFor(() => { expect(lastPlan(onDraft)?.["sa"]).toBeNull(); });
+    expect(screen.queryByRole("button", { name: "Extort" })).toBeNull();
+  });
+
+  it("offers Strike Collaborators before and after the Operation (Rule 4.3.3)", () => {
+    expect(actionForms.find((f) => f.id === "pkk.strike-collaborators")?.timing).toBeUndefined();
+  });
+
   it("lets the player choose the timing of an SA with no fixed order", async () => {
     const onDraft = vi.fn();
     render(<Faction api={mockApi({ validate: vi.fn(() => Promise.resolve(ok)) })} onDraft={onDraft} />);
     click("Op + SA");
     click("Rally");
     click("Extort");
-    click("Before the Op");
+    click("Before the Operation");
     await waitFor(() => { expect((lastPlan(onDraft)?.["sa"] as { timing: string } | null)?.timing).toBe("before"); });
   });
 

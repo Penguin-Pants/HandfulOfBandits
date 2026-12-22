@@ -22,13 +22,13 @@ describe("Metrics", () => {
   it("shows the rounds under sheet item groups and links the CSV of the shown sessions", async () => {
     const metrics = vi.fn(() => Promise.resolve(table));
     render(<Metrics api={mockApi({ metrics, sessions: () => Promise.resolve(sessions) })} />);
-    expect(await screen.findByRole("cell", { name: "open" })).toBeTruthy();
-    expect(screen.getByRole("columnheader", { name: "Item 6" })).toBeTruthy();
-    expect(screen.getByRole("columnheader", { name: "Item 15" })).toBeTruthy();
+    expect(await screen.findByRole("cell", { name: "Open" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Resources and standing" })).toBeTruthy();
+    expect(screen.getByRole("columnheader", { name: "Pieces left to place" })).toBeTruthy();
     expect(screen.getByRole("cell", { name: "7" })).toBeTruthy();
     // The session cell shows the session name.
     expect(await screen.findByRole("cell", { name: "Try A" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Download metrics.csv" }).getAttribute("href")).toBe("/api/metrics.csv");
+    expect(screen.getByRole("link", { name: "Download this table (spreadsheet)" }).getAttribute("href")).toBe("/api/metrics.csv");
     expect(metrics).toHaveBeenLastCalledWith([]);
   });
 
@@ -38,10 +38,10 @@ describe("Metrics", () => {
     const metrics = vi.fn((ids: readonly string[]) => (ids.length === 0 ? new Promise<MetricsTable>((r) => { releaseAll = r; }) : Promise.resolve(table)));
     render(<Metrics api={mockApi({ metrics, sessions: () => Promise.resolve(sessions) })} />);
     fireEvent.click(await screen.findByRole("checkbox", { name: "Try B" }));
-    expect(await screen.findByRole("cell", { name: "open" })).toBeTruthy();
+    expect(await screen.findByRole("cell", { name: "Open" })).toBeTruthy();
     releaseAll(stale);
     await new Promise((r) => setTimeout(r, 0));
-    expect(screen.queryByRole("cell", { name: "stale" })).toBeNull();
+    expect(screen.queryByRole("cell", { name: "Stale" })).toBeNull();
   });
 
   it("limits the table and the CSV to the checked sessions", async () => {
@@ -49,6 +49,6 @@ describe("Metrics", () => {
     render(<Metrics api={mockApi({ metrics, sessions: () => Promise.resolve(sessions) })} />);
     fireEvent.click(await screen.findByRole("checkbox", { name: "Try B" }));
     await waitFor(() => { expect(metrics).toHaveBeenLastCalledWith(["S2"]); });
-    expect(screen.getByRole("link", { name: "Download metrics.csv" }).getAttribute("href")).toBe("/api/metrics.csv?sessions=S2");
+    expect(screen.getByRole("link", { name: "Download this table (spreadsheet)" }).getAttribute("href")).toBe("/api/metrics.csv?sessions=S2");
   });
 });

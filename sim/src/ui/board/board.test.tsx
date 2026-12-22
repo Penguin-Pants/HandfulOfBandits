@@ -24,7 +24,7 @@ describe("Board", () => {
   it("draws 22 selectable locations and the Europe track", () => {
     render(<Board view={view} selected={[]} onSelect={vi.fn()} />);
     expect(screen.getAllByRole("button")).toHaveLength(22);
-    expect(screen.getByLabelText("guerrilla underground 3")).toBeTruthy();
+    expect(screen.getByLabelText("3 Guerrillas, Underground")).toBeTruthy();
   });
 
   it("selects on click and adds with Shift", () => {
@@ -47,7 +47,7 @@ describe("Board", () => {
 
   it("draws each piece of a small group one by one and keeps the group label", () => {
     render(<Board view={view} selected={[]} onSelect={vi.fn()} />);
-    const group = screen.getByLabelText("guerrilla underground 3");
+    const group = screen.getByLabelText("3 Guerrillas, Underground");
     expect(group.querySelectorAll("image")).toHaveLength(3);
     expect(group.querySelector(".map-count")).toBeNull();
   });
@@ -123,7 +123,7 @@ describe("change outline", () => {
 
   it("shows a legend entry for each piece on the board", () => {
     render(<Legend view={view} />);
-    expect(screen.getByLabelText("Legend").textContent).toMatch(/guerrilla \(underground\)/);
+    expect(screen.getByLabelText("Legend").textContent).toMatch(/Guerrilla \(Underground\)/);
   });
 });
 
@@ -139,7 +139,7 @@ describe("victory track and forces", () => {
     render(<Forces view={view} />);
     const guards = view.forces.find((f) => f.piece === "guards");
     expect(guards?.outOfPlay).toBeGreaterThan(0);
-    expect(screen.getByLabelText("State forces").textContent).toContain(`guards00${String(guards?.outOfPlay)}`);
+    expect(screen.getByLabelText("State forces").textContent).toContain(`Village Guard00${String(guards?.outOfPlay)}`);
     const total = view.forces.find((f) => f.piece === "guerrilla");
     expect((total?.onMap ?? 0) + (total?.available ?? 0) + (total?.outOfPlay ?? 0)).toBe(30);
   });
@@ -154,7 +154,7 @@ describe("map markers", () => {
     expect(screen.getByRole("button", { name: "Şırnak" }).ownerDocument.querySelectorAll("[aria-label=\"Passive Opposition\"]").length).toBe(marked.spaces.filter((s) => s.levelName === "passiveOpposition").length);
     expect(screen.getByLabelText("Şırnak detail").textContent).toContain("2 Coercion");
     expect(screen.getByLabelText("Şırnak detail").textContent).toContain("1 Displacement (Old)");
-    expect(screen.getByLabelText("Leadership present 1").textContent).toContain("present");
+    expect(screen.getByLabelText("Leadership Present 1").textContent).toContain("Present");
   });
 });
 
@@ -288,7 +288,7 @@ describe("map tooltip", () => {
   it("adds the target note when the rules engine lists candidates", () => {
     render(<Board view={marked} selected={[]} onSelect={vi.fn()} eligible={["sirnak"]} />);
     fireEvent.contextMenu(space("Şırnak"));
-    expect(screen.getByRole("tooltip").textContent).toContain("Candidate target.");
+    expect(screen.getByRole("tooltip").textContent).toContain("You can choose this space.");
     fireEvent.contextMenu(space("Hakkari"));
     expect(screen.getByRole("tooltip").textContent).toContain("This space is not legal for this choice now. For an Operation or Special Activity, click the space to see the rule and the reason.");
   });

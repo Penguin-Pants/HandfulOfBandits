@@ -3,6 +3,8 @@
 // bot's own estimates (earned margin difference plus weighted terms), not proof of the best move.
 import type { AnyCommand, BoardView, BotRecord } from "../api.ts";
 import { words } from "../common/names.ts";
+import { botName } from "../common/players.ts";
+import { PIVOTALS } from "../pivotal/cards.ts";
 
 const str = (v: unknown): string => (typeof v === "string" ? v : "");
 
@@ -19,7 +21,7 @@ export function commandText(command: AnyCommand, view: BoardView): string {
     case "DeclareCeasefire":
       return "Declare a ceasefire";
     case "PlayPivotal":
-      return `Play Pivotal ${str(command["card"])}`;
+      return `Play the Pivotal Event ${PIVOTALS[str(command["card"])]?.title ?? ""}`.trimEnd();
     case "ChooseOperation": {
       const plan = (command["plan"] ?? {}) as Record<string, unknown>;
       const sa = plan["sa"] as Record<string, unknown> | null | undefined;
@@ -33,6 +35,19 @@ export function commandText(command: AnyCommand, view: BoardView): string {
   }
 }
 
+/** What a bot note means for the player; null for a note that only the bot developer can use. */
+function noteText(note: string): string | null {
+  if (note === "single candidate") return "This was the only legal play.";
+  if (note === "immediate win") return "This play wins the game.";
+  if (note === "forced or sampled win") return "The bot expects that this play leads to a win.";
+  if (note === "final-round exact solve") return "It is the last round, so the bot compared the final scores.";
+  const lines = /^(\d+) sampled lines to (\d+) plies$/.exec(note);
+  if (lines !== null) return `The bot also played ${lines[1] ?? ""} possible futures, up to ${lines[2] ?? ""} plays ahead.`;
+  const part = /^(?:first pass|evaluated) (\d+)\/(\d+)/.exec(note);
+  if (part !== null) return `The bot compared only ${part[1] ?? ""} of the ${part[2] ?? ""} legal plays, to save time.`;
+  return null;
+}
+
 const fixed = (v: number | null): string => (v === null ? "n/a" : v.toFixed(1));
 
 export function BotWhy({ records, view }: { readonly records: readonly BotRecord[]; readonly view: BoardView }) {
@@ -43,7 +58,7 @@ export function BotWhy({ records, view }: { readonly records: readonly BotRecord
       {records.map((r) => (
         <div key={r.id}>
           <p>
-            <strong>{r.player}</strong> ({words(r.kind)}) compared {r.candidates} legal plays. Values are the bot&apos;s estimates: margin difference plus weighted terms.
+            <strong>{botName(r.player)} bot</strong> compared {r.candidates} legal plays. A higher value is better for the bot. The values are estimates, not proof of the best play.
           </p>
           <ol>
             {r.review.map((c, i) => (
@@ -58,10 +73,10 @@ export function BotWhy({ records, view }: { readonly records: readonly BotRecord
           </ol>
           {r.line !== undefined && r.line.length > 0 && (
             <p>
-              Sampled line after the chosen play: {r.line.map((p) => `${words(p.faction)} ${commandText(p.command, view)}`).join(", then ")}. A guess on one sampled deck and dice, not a forecast.
+              What the bot expects next: {r.line.map((p) => `${words(p.faction)} ${commandText(p.command, view)}`).join(", then ")}. This is one guess, with one possible deck and die roll.
             </p>
           )}
-          {r.notes.length > 0 && <p className="muted">{r.notes.join("; ")}</p>}
+          {r.notes.map((note) => noteText(note)).map((text) => text === null ? null : <p key={text} className="muted">{text}</p>)}
         </div>
       ))}
     </details>

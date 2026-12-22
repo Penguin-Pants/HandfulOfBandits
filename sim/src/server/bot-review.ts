@@ -6,6 +6,7 @@ import type { LogEntryRow } from "../store/repos/log-entries.ts";
 import { cardTitle, causeOf } from "./cause.ts";
 import { actionForms } from "./forms.ts";
 import type { HistoryEntry } from "./service.ts";
+import { plainText, printedRef } from "./rulebook.ts";
 import { promptText } from "./text.ts";
 import { boardView, type BoardView } from "./view.ts";
 
@@ -26,8 +27,28 @@ export interface BotReview {
   readonly steps?: readonly BotReviewStep[];
 }
 
-export function enrichEntry(ruleset: Ruleset, entry: LogEntryRow): HistoryEntry {
-  return { ...entry, cause: causeOf(ruleset, entry.rule_ref), cardTitle: cardTitle(ruleset, (JSON.parse(entry.data) as Record<string, unknown>)["card"]) };
+/**
+ * Log rows of one action with their plain-language parts: the cause, the card title, the printed rule and
+ * the note of a test rule. Civic Action and Agitation share a design reference, so the cost row before
+ * a step tells whose step it is.
+ */
+export function enrichEntries(ruleset: Ruleset, data: Pick<PackageData, "assumptions">, rows: readonly LogEntryRow[]): HistoryEntry[] {
+  let faction: string | null = null;
+  return rows.map((row) => {
+    const d = JSON.parse(row.data) as Record<string, unknown>;
+    if (typeof d["faction"] === "string") faction = d["faction"];
+    if (d["phase"] === "agitation") faction = "pkk";
+    if (d["phase"] === "civicAction") faction = "state";
+    const assumption = (data.assumptions ?? []).find((a) => a.id === row.assumption_ref);
+    return {
+      ...row,
+      cause: causeOf(ruleset, row.rule_ref, d, faction),
+      cardTitle: cardTitle(ruleset, d["card"] ?? d["cards"]),
+      rule: printedRef(ruleset, row.rule_ref, faction),
+      note: typeof d["text"] === "string" ? plainText(ruleset, d["text"]) : null,
+      testRule: assumption === undefined ? null : `Test rule, the designer may change it: ${plainText(ruleset, assumption.text)}.`,
+    };
+  });
 }
 
 export function reviewSteps(
@@ -60,10 +81,7 @@ export function reviewSteps(
       name: step.name, ...(label === undefined ? {} : { label }), faction,
       locations: step.locations ?? [],
       participants: step.participants,
-      entries: step.entries.flatMap(e => {
-        const row = rows.get(e);
-        return row === undefined ? [] : [enrichEntry(ruleset, row)];
-      }),
+      entries: enrichEntries(ruleset, data, step.entries.flatMap(e => rows.get(e) ?? [])),
       view: boardView(ruleset, data, step.after),
       ...(notice === undefined ? {} : { notice }),
     };

@@ -36,6 +36,9 @@ export function usesOf(action: Row): string[] {
 }
 
 const applied = (action: Row): Row[] => list(action["entries"]).map(obj).filter((e) => e["kind"] === "EffectApplied").map((e) => obj(e["data"]));
+const NAMES: Readonly<Record<string, string>> = { pkk: "PKK", state: "State", pkkBase: "PKK Bases", stateBase: "State Bases", guerrilla: "Guerrillas", guards: "Village Guards", pkkHarm: "PKK Harm", stateHarm: "State Harm", disputedHarm: "Disputed Harm" };
+/** "displacement.new" as "Displacement new": a column title for a player. */
+const title = (id: string): string => id.split(".").map((part) => NAMES[part] ?? part.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase()).join(" ").replace(/^./, (c) => c.toUpperCase());
 const cell = (v: unknown): Cell => (typeof v === "string" || typeof v === "number" || typeof v === "boolean" ? v : null);
 
 /** Round events from the committed actions of one round (12 s4 items 7, 9 and 14). */
@@ -98,19 +101,19 @@ export function metricsTable(data: CoinSimExport): MetricsTable {
   const pieces = [...new Set(metrics.flatMap((m) => Object.keys(obj(obj(m["data"])["available"]))))];
   // [marker, side] pairs; a one-sided marker has side "default" (SINGLE_FACE) and no side in its key.
   const markerPairs = [...new Map(metrics.flatMap((m) => Object.entries(obj(obj(m["data"])["markers"])).filter(([id]) => !NAMED_MARKERS.has(id)).flatMap(([id, sides]) => Object.keys(obj(sides)).map((side): [string, [string, string]] => [side === "default" ? id : `${id}.${side}`, [id, side]])))).entries()].sort(([a], [b]) => a.localeCompare(b));
-  const per = (key: string, label: string, item: number): MetricsColumn[] => factions.map((f) => ({ key: `${key}.${f}`, label: `${f} ${label}`, item }));
+  const per = (key: string, label: string, item: number): MetricsColumn[] => factions.map((f) => ({ key: `${key}.${f}`, label: `${title(f)} ${label}`, item }));
   const columns: MetricsColumn[] = [
     { key: "session_id", label: "Session", item: 0 }, { key: "branch_id", label: "Branch", item: 0 }, { key: "round", label: "Round", item: 0 }, { key: "campaign", label: "Campaign", item: 0 },
     ...per("resources", "Resources", 6), ...per("income", "income", 6), { key: "legitimacy", label: "Legitimacy", item: 6 }, { key: "europe", label: "Europe", item: 6 },
-    { key: "emergency_rule", label: "Emergency Rule", item: 7 }, { key: "state_step_choice", label: "State step choice", item: 7 },
+    { key: "emergency_rule", label: "Emergency Rule", item: 7 }, { key: "state_step_choice", label: "Emergency Rule choice this round", item: 7 },
     { key: "posture.syria", label: "Syria posture", item: 8 }, { key: "posture.kdp", label: "KDP posture", item: 8 }, { key: "posture.puk", label: "PUK posture", item: 8 }, { key: "posture.iran", label: "Iran posture", item: 8 }, { key: "leadership", label: "Leadership", item: 8 },
-    { key: "legal_space", label: "Legal Space", item: 9 }, { key: "offices", label: "Offices", item: 9 }, { key: "closure_case", label: "Closure case pending", item: 9 }, { key: "closure_filings", label: "Closure filings", item: 9 }, { key: "successor", label: "Successor", item: 9 }, { key: "successor_returns", label: "Successor returns", item: 9 },
+    { key: "legal_space", label: "Legal Space", item: 9 }, { key: "offices", label: "Offices", item: 9 }, { key: "closure_case", label: "Closure case pending", item: 9 }, { key: "closure_filings", label: "Closure cases filed", item: 9 }, { key: "successor", label: "Successor party", item: 9 }, { key: "successor_returns", label: "Banned party returned", item: 9 },
     { key: "ceasefire", label: "Ceasefire", item: 10 }, { key: "restraint_broken.state", label: "Restraint Broken State", item: 10 }, { key: "restraint_broken.pkk", label: "Restraint Broken PKK", item: 10 },
-    ...per("harm", "Harm", 11), ...markerPairs.map(([k]) => ({ key: `markers.${k}`, label: `${k} markers`, item: 11 })),
-    ...per("score", "score", 12), ...per("threshold", "threshold", 12), ...per("margin", "margin", 12),
-    { key: "legal_politics_signal", label: "Legal Space or Offices changed a decision (y/n)", item: 13 },
-    { key: "action_use", label: "Action use", item: 14 },
-    ...pieces.map((p) => ({ key: `available.${p}`, label: `${p} Available`, item: 15 })),
+    ...per("harm", "Harm", 11), ...markerPairs.map(([k]) => ({ key: `markers.${k}`, label: `${title(k)} markers`, item: 11 })),
+    ...per("score", "score", 12), ...per("threshold", "score to win", 12), ...per("margin", "score above or below the goal", 12),
+    { key: "legal_politics_signal", label: "Did Legal Space or Offices change a decision?", item: 13 },
+    { key: "action_use", label: "Actions this round", item: 14 },
+    ...pieces.map((p) => ({ key: `available.${p}`, label: `${title(p)} Available`, item: 15 })),
   ];
   const rows = metrics.map((m) => {
     const d = obj(m["data"]);

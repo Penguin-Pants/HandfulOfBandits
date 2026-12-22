@@ -62,8 +62,8 @@ describe("map navigation and layers", () => {
 
 it("distinguishes troops and police with letters as well as shade", () => {
   render(<Board view={view} selected={[]} onSelect={vi.fn()} />);
-  expect(screen.getAllByLabelText("troops default 2")[0]?.textContent).toContain("T");
-  expect(screen.getAllByLabelText("police default 1")[0]?.textContent).toContain("P");
+  expect(screen.getAllByLabelText("2 Troops")[0]?.textContent).toContain("T");
+  expect(screen.getAllByLabelText("1 Police")[0]?.textContent).toContain("P");
 });
 
 it("canceled Alt-pan does not discard the next valid space selection", () => {

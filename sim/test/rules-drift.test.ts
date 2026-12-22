@@ -10,12 +10,18 @@ import { kurdish } from "./kurdish-package.ts";
 // A CRLF checkout (Windows CI) reads the same as LF; the server serves the file bytes as they are.
 const raw = readFileSync(join(process.cwd(), "..", "docs", "rules", "prototype-rules.md"), "utf8");
 const file = raw.replace(/\r\n/g, "\n");
+const CODES = /\b(?:DEC|DK|PA|DD|IR|FB)-\d|\b\d\d s\d/;
 const blocks = parseRules(file);
 const known = anchors(blocks);
 
 describe("rules book", () => {
-  it("serves the committed rules text unchanged", () => {
-    expect(rulesBook().markdown).toBe(raw);
+  it("serves every line of the committed rules text, without design codes", () => {
+    const served = rulesBook().markdown.replace(/\r\n/g, "\n");
+    expect(served).not.toMatch(CODES);
+    const [ours, theirs] = [served.split("\n"), file.split("\n")];
+    expect(ours).toHaveLength(theirs.length);
+    // Only a line with a code may differ.
+    expect(theirs.filter((line, i) => line !== ours[i] && !CODES.test(line))).toEqual([]);
   });
 
   it("lists each faction's pieces from the package", () => {

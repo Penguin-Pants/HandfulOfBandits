@@ -1,6 +1,7 @@
 // Piece icons (08 s3.1 item 2; DEC-29, DEC-30). The approved State and PKK pieces use pre-rendered
 // painted-wood sprites from the package map folder. Other factions keep the flat SVG shape:
 // faction color, lighter shade for `colorVariant: light`, star disc only on an Active Guerrilla.
+import { piecesLabel } from "../common/names.ts";
 import type { PieceView } from "../api.ts";
 
 const SIZE = 16;
@@ -41,7 +42,7 @@ export function PieceIcon({ piece, color, x, y, bare = false, size: asked, highl
     const pile = bare || canvas < SPRITE ? 1 : Math.max(1, Math.min(PILE, piece.count));
     const k = size / SPRITE;
     return (
-      <g aria-label={bare ? undefined : `${piece.piece} ${piece.face} ${String(piece.count)}`} data-sprite={sprite}>
+      <g aria-label={bare ? undefined : piecesLabel(piece)} data-sprite={sprite}>
         {ring(canvas * .36)}
         {Array.from({ length: pile }, (_, i) => pile - 1 - i).map(back => <image key={back} href={`/pieces/${sprite}.png`} x={x - size / 2 - back * 5} y={y - size / 2 - back * 5} width={size} height={size} />)}
         {letter !== undefined && <text x={x} y={y + size * TOP_FACE} textAnchor="middle" dominantBaseline="central" className="piece-code" style={size < SPRITE ? { fontSize: 10 * k } : undefined} fill={piece.colorVariant === "light" ? "var(--piece-light-text)" : "var(--counter-on-color)"}>{letter}</text>}
@@ -67,7 +68,7 @@ export function PieceIcon({ piece, color, x, y, bare = false, size: asked, highl
     }
   }
   return (
-    <g aria-label={bare ? undefined : `${piece.piece} ${piece.face} ${String(piece.count)}`}>
+    <g aria-label={bare ? undefined : piecesLabel(piece)}>
       {ring(SIZE * .8)}
       {shape}
       {letter !== undefined && <text x={x} y={y+3} textAnchor="middle" className="piece-code" fill={piece.colorVariant === "light" ? "var(--flat-light-text)" : "var(--counter-on-color)"}>{letter}</text>}

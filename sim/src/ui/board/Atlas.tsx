@@ -1,6 +1,7 @@
 // Geography, live information and artwork remain independent of rules data.
 import type { BoardView, SpaceView } from "../api.ts";
 import { ATLAS, type AtlasSpace } from "./atlas-data.ts";
+import { piecesLabel, words } from "../common/names.ts";
 import { chipOf, levelLabel } from "./markers.tsx";
 import { PieceIcon, SPRITE } from "./PieceIcon.tsx";
 import { blockTransform, presentation, spreadPlan, statusLayout, toBoard } from "./layout.ts";
@@ -66,8 +67,9 @@ function LevelCounter({text, level, x, y}: {readonly text:string; readonly level
 /** One cardboard marker chip with its count. */
 function MarkerChip({marker:m, x, y, countX}: {readonly marker:SpaceView["markers"][number]; readonly x:number; readonly y:number; readonly countX:number}) {
   const chip = chipOf(m.hidden ? "covert" : m.marker);
-  return <g aria-label={`${chip.name}${m.side === "default" ? "" : ` ${m.side}`} ${String(m.count)}`} transform={`translate(${String(x)} ${String(y)})`}>
-    <rect x={-9} y={-8} width={20} height={20} rx={3} className="chip-shadow" /><rect x={-10} y={-10} width={20} height={20} rx={3} fill={chip.fill} className="chip-face" /><text y={4} textAnchor="middle" className="chip-code">{chip.code}</text><text x={countX} y={6} className="map-count">{m.count}</text><title>{`${chip.name} ${m.side} ${String(m.count)}`}</title>
+  const label = `${chip.name}${m.side === "default" ? "" : ` ${words(m.side)}`} ${String(m.count)}`;
+  return <g aria-label={label} transform={`translate(${String(x)} ${String(y)})`}>
+    <rect x={-9} y={-8} width={20} height={20} rx={3} className="chip-shadow" /><rect x={-10} y={-10} width={20} height={20} rx={3} fill={chip.fill} className="chip-face" /><text y={4} textAnchor="middle" className="chip-code">{chip.code}</text><text x={countX} y={6} className="map-count">{m.count}</text><title>{label}</title>
   </g>;
 }
 
@@ -83,7 +85,7 @@ function Stack({space, view, layout, highlights}: {readonly space:SpaceView; rea
   if (spread !== null) return <g className="atlas-stack" data-stack="spread">
     {space.pieces.map((piece,i) => {
       const group = spread.groups[i];
-      return group === undefined ? null : <g key={`${piece.piece}-${piece.face}`} aria-label={`${piece.piece} ${piece.face} ${String(piece.count)}`}>
+      return group === undefined ? null : <g key={`${piece.piece}-${piece.face}`} aria-label={piecesLabel(piece)}>
         {group.at.map((at,n) => <PieceIcon key={n} piece={piece} color={view.factions.find(f=>f.id === piece.faction)?.color ?? "var(--piece-unknown)"} x={at.x} y={at.y} size={SPRITE} bare highlighted={highlights.includes(`${piece.piece}:${piece.face}`)} />)}
         {group.count !== null && <text x={group.count.x} y={group.count.y} className="map-count">{group.count.text}</text>}
       </g>;

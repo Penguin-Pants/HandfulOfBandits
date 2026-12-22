@@ -43,10 +43,16 @@ function transition(state: GameState, logEntries: readonly LogEntry[]): Transiti
 function controlChanges(ruleset: Ruleset, before: GameState, after: GameState): LogEntry[] {
   const was = control(ruleset, before);
   const now = control(ruleset, after);
+  /** Pieces that decide Control now, per faction, so the log can show why it changed (rules 1.5). */
+  const pieces = (id: string): Record<string, number> => {
+    const out: Record<string, number> = Object.fromEntries(ruleset.factions.map((f) => [f.id, 0]));
+    for (const p of ruleset.pieces) if (p.countsForControl) out[p.faction] = (out[p.faction] ?? 0) + Object.values(after.spaces[id]?.pieces[p.id] ?? {}).reduce((sum, n) => sum + n, 0);
+    return out;
+  };
   return ruleset.spaces.flatMap(({ id }) => {
     const from = was[id] ?? null;
     const to = now[id] ?? null;
-    return from === to ? [] : [logEntry(after, "ControlChanged", { space: id, before: from, after: to }, "coin.control")];
+    return from === to ? [] : [logEntry(after, "ControlChanged", { space: id, before: from, after: to, pieces: pieces(id) }, "coin.control")];
   });
 }
 

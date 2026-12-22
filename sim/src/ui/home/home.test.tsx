@@ -50,7 +50,7 @@ describe("Home", () => {
     expect((start as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText(/not ready to play/)).toBeTruthy();
     fireEvent.click(screen.getByText("Advanced options"));
-    expect(screen.getByText(/1 prototype assumptions/)).toBeTruthy();
+    expect(screen.getByText(/Rules that the printed text left open.*\(1\)/)).toBeTruthy();
   });
 
   it("starts a session with the seed, name and options, then opens it", async () => {
@@ -63,7 +63,7 @@ describe("Home", () => {
     fireEvent.change(screen.getByLabelText("Seed"), { target: { value: "42" } });
     fireEvent.click(start);
     await waitFor(() => { expect(onOpen).toHaveBeenCalledWith("S1"); });
-    expect(createSession).toHaveBeenCalledWith({ dir: okPackage.dir, scenarioId: "short", seed: 42, name: "short-seed42", options: {} });
+    expect(createSession).toHaveBeenCalledWith({ dir: okPackage.dir, scenarioId: "short", seed: 42, name: "Short game (test), seed 42", options: {} });
   });
 
   it("starts a session on a saved variant and opens the setup editor", async () => {
@@ -73,12 +73,12 @@ describe("Home", () => {
     render(<Home initialView="new" api={mockApi({ createSession, packages: () => Promise.resolve([pkg]) })} onOpen={vi.fn()} onCheck={vi.fn()} onSetup={onSetup} onRules={vi.fn()} />);
     const start = await screen.findByRole("button", { name: "Start game" });
     await waitFor(() => { expect((start as HTMLButtonElement).disabled).toBe(false); });
-    expect(screen.getByRole<HTMLOptionElement>("option", { name: "Variant broken (errors)" }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLOptionElement>("option", { name: "Test setup: Broken (has errors)" }).disabled).toBe(true);
     // A variant of another scenario is not offered (PR #130 review).
-    expect(screen.queryByRole("option", { name: "Variant other" })).toBeNull();
+    expect(screen.queryByRole("option", { name: "Test setup: Other" })).toBeNull();
     fireEvent.change(screen.getByLabelText("Setup variant"), { target: { value: "thresholds-43-38" } });
     fireEvent.click(start);
-    await waitFor(() => { expect(createSession).toHaveBeenCalledWith({ dir: okPackage.dir, scenarioId: "short", seed: 1, name: "short-thresholds-43-38-seed1", options: {}, variant: "thresholds-43-38" }); });
+    await waitFor(() => { expect(createSession).toHaveBeenCalledWith({ dir: okPackage.dir, scenarioId: "short", seed: 1, name: "Short game (test), Thresholds 43 38, seed 1", options: {}, variant: "thresholds-43-38" }); });
     fireEvent.click(screen.getByText("Advanced options"));
     fireEvent.click(screen.getByRole("button", { name: "Setup editor" }));
     expect(onSetup).toHaveBeenCalledWith(pkg, "short");
@@ -92,7 +92,7 @@ describe("Home theme content", () => {
     expect(screen.getByText(/Not affiliated with GMT Games/)).toBeTruthy();
     expect(await screen.findByText(/Scores Support/)).toBeTruthy();
     expect(screen.getByText(/Scores Opposition/)).toBeTruthy();
-    expect(screen.getByText(/Package kurdish-coin 0\.1\.0/)).toBeTruthy();
+    expect(screen.getByText(/Rules data version 0\.1\.0/)).toBeTruthy();
   });
 
   it("shows the latest save with its scenario, seed and bot, and continues it", async () => {
@@ -100,7 +100,7 @@ describe("Home theme content", () => {
     const onOpen = vi.fn();
     render(<Home api={mockApi({ sessions: () => Promise.resolve([row]) })} onOpen={onOpen} onCheck={vi.fn()} onSetup={vi.fn()} onRules={vi.fn()} />);
     expect(await screen.findByText(/Full campaign · seed 7/)).toBeTruthy();
-    expect(screen.getByText(/bot S-ADAPT@4/)).toBeTruthy();
+    expect(screen.getByText(/bot: Balanced/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(onOpen).toHaveBeenCalledWith("S9");
   });

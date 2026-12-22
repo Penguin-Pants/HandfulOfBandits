@@ -6,15 +6,8 @@ import { Stepper } from "../common/Stepper.tsx";
 import { DecisionView, useDecisionFlow } from "../event/decision.tsx";
 import { TakeSources } from "../faction/PlanForm.tsx";
 import { readTakeValue } from "../faction/plan.ts";
+import { ARGK, PIVOTALS } from "./cards.ts";
 import type { PlanEvent, PlanState } from "../faction/plan.ts";
-
-const ARGK = "DK-015";
-const CARDS: Readonly<Record<string, { readonly title: string; readonly guide: string }>> = {
-  [ARGK]: { title: "ARGK Formed", guide: "Guerrillas at Bases flip Underground. PKK gains Resources." },
-  "DK-054": { title: "Serhildan", guide: "Shift up to 3 spaces with PKK pieces and no Office one level toward Opposition. Europe +1." },
-  "DK-076": { title: "Area Domination", guide: "Free Sweep in up to 3 Mountain spaces, Village Clearance may follow in one of them at normal cost, then free Assault in those spaces." },
-  "DK-098": { title: "Coercive Diplomacy on Syria", guide: "Syria to Hostile. Guerrillas there Activate and the Leadership goes Abroad." },
-};
 
 export interface PivotalPanelProps {
   readonly view: BoardView;
@@ -48,9 +41,9 @@ export function PivotalPanel({ view, onCommit, api, sessionId, forms, plan, disp
   return <section className="panel card-face" aria-label="Pivotal window">
     <p className="card-prompt">{pending.prompt}</p>
     {offers.map(({ card, maxPlace }) => {
-      const info = CARDS[card] ?? { title: card, guide: "" };
-      return <div key={card} className="pivotal-offer" aria-label={`Pivotal card ${card}`} role="group">
-        <header><span className="card-id">{card}</span> <span className="muted">pivotal</span>
+      const info = PIVOTALS[card] ?? { title: "Pivotal Event", guide: "" };
+      return <div key={card} className="pivotal-offer" aria-label={`Pivotal card ${info.title}`} role="group">
+        <header><span className="muted">Pivotal Event</span>
           <h3>{info.title}</h3>
           {view.status.pivotalFlavor?.[card] === undefined ? null : <p className="card-flavor"><em>{view.status.pivotalFlavor[card]}</em></p>}
         </header>

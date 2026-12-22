@@ -2,9 +2,17 @@
 // version, plain substring search, saved filters in the browser (owner decision, P4-01), bulk status
 // and open the state a note links to.
 import { useEffect, useState } from "react";
+import { words } from "../common/names.ts";
 import { errorText, type Api, type ReviewRow } from "../api.ts";
 
-const FILTERS = ["faction", "card", "space", "category", "version", "rulesetVersion", "session", "anchor", "status"] as const;
+/** Filter fields: the query name, its label and, for a fixed set, the choices. */
+const ABOUT: Readonly<Record<string, string>> = { executed: "An action", proposed: "A plan", decision: "A decision", state: "The board", session: "The whole game", debrief: "After the game" };
+const STATUS: Readonly<Record<string, string>> = { open: "Open", addressed: "Addressed", wontfix: "Won't fix" };
+const FILTERS: readonly { readonly key: string; readonly label: string; readonly choices?: Readonly<Record<string, string>> }[] = [
+  { key: "q", label: "Words in the note" }, { key: "session", label: "Game" }, { key: "faction", label: "Faction", choices: { state: "State", pkk: "PKK" } },
+  { key: "card", label: "Card" }, { key: "space", label: "Space" }, { key: "category", label: "Category" }, { key: "anchor", label: "Note about", choices: ABOUT },
+  { key: "status", label: "Status", choices: STATUS }, { key: "rulesetVersion", label: "Rules version" }, { key: "version", label: "App version" },
+];
 const STATUSES = [["open", "Mark open"], ["addressed", "Mark addressed"], ["wontfix", "Mark won't fix"]] as const;
 const SAVED_KEY = "hob.review.savedFilters";
 
@@ -72,10 +80,15 @@ export function Review({ api, onOpenState }: ReviewProps) {
     <div className="screen coin-theme" aria-label="Feedback review">
       <h1 className="coin-title">Feedback review</h1>
       <div className="row">
-        {[...FILTERS, "q"].map((f) => (
+        {FILTERS.map(({ key: f, label, choices }) => (
           <label key={f}>
-            {f === "q" ? "Search" : f}{" "}
-            <input size={10} value={filter[f] ?? ""} onChange={(e) => { setFilter({ ...filter, [f]: e.target.value }); }} />
+            {label}{" "}
+            {choices === undefined
+              ? <input size={10} value={filter[f] ?? ""} onChange={(e) => { setFilter({ ...filter, [f]: e.target.value }); }} />
+              : <select value={filter[f] ?? ""} onChange={(e) => { setFilter({ ...filter, [f]: e.target.value }); }}>
+                <option value="">Any</option>
+                {Object.entries(choices).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+              </select>}
           </label>
         ))}
       </div>
@@ -110,16 +123,15 @@ export function Review({ api, onOpenState }: ReviewProps) {
               <input type="checkbox" aria-label="Select all" checked={all} onChange={() => { setSelected(all ? new Set() : new Set(rows.map((r) => r.annotationId))); }} />
             </th>
             <th>Time</th>
-            <th>Session</th>
-            <th>Version</th>
-            <th>Ruleset</th>
-            <th>Anchor</th>
+            <th>Game</th>
+            <th>App version</th>
+            <th>Rules version</th>
+            <th>Note about</th>
             <th>Faction</th>
             <th>Card</th>
-            <th>Action</th>
             <th>Spaces</th>
             <th>Categories</th>
-            <th>Text</th>
+            <th>Note</th>
             <th>Status</th>
           </tr>
         </thead>
@@ -129,16 +141,15 @@ export function Review({ api, onOpenState }: ReviewProps) {
               <td>
                 <input type="checkbox" aria-label={`Select ${r.text.split("\n")[0] ?? ""}`} checked={selected.has(r.annotationId)} onChange={() => { toggle(r.annotationId); }} />
               </td>
-              <td>{r.createdAt.slice(0, 16)}</td>
+              <td>{new Date(r.createdAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</td>
               <td>{r.sessionName}</td>
               <td>{r.version}</td>
               <td>{r.rulesetVersion}</td>
-              <td>{r.anchor}</td>
-              <td>{r.faction}</td>
-              <td>{r.cardId}</td>
-              <td>{r.actionId}</td>
-              <td>{r.spaces.join(", ")}</td>
-              <td>{r.categories.length === 0 ? "general" : r.categories.join(", ")}</td>
+              <td>{ABOUT[r.anchor] ?? words(r.anchor)}</td>
+              <td>{r.faction === null ? "" : words(r.faction)}</td>
+              <td>{r.cardTitle ?? ""}</td>
+              <td>{r.spaceNames.join(", ")}</td>
+              <td>{r.categoryNames.join(", ")}</td>
               <td>
                 {r.stateHash === null ? (
                   r.text.split("\n")[0]
@@ -148,7 +159,7 @@ export function Review({ api, onOpenState }: ReviewProps) {
                   </button>
                 )}
               </td>
-              <td>{r.status}</td>
+              <td>{STATUS[r.status] ?? words(r.status)}</td>
             </tr>
           ))}
         </tbody>

@@ -32,7 +32,7 @@ export function adjustTrack(ruleset: Ruleset, state: GameState, effect: EffectOf
   const paid = Math.min(cost, from - target.min);
   next = { ...next, tracks: { ...next.tracks, [target.id]: from - paid } };
   entries.push(
-    entry(state, effect, "EffectApplied", { effect: "overflow", track: target.id, unpaid: lost, cost, before: from, after: from - paid, lost: cost - paid }),
+    entry(state, effect, "EffectApplied", { effect: "overflow", track: target.id, source: track.id, unpaid: lost, cost, before: from, after: from - paid, lost: cost - paid }),
   );
   return { state: next, entries };
 }

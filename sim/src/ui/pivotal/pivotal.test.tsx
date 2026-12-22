@@ -48,10 +48,10 @@ it("shows the flavor line of each offered Pivotal card", () => {
   expect(screen.getByText(kurdish.ruleset.cards["DK-015"]?.flavor ?? "missing")).toBeTruthy();
 });
 
-it("frames each offered Pivotal card with its ID and title in a card header", () => {
+it("frames each offered Pivotal card with its title and no card number in a card header", () => {
   render(<PivotalPanel view={windowView(["decline",{card: "DK-015",maxPlace: 4}])} onCommit={vi.fn()} {...props()} />);
-  const offer = screen.getByRole("group",{name: "Pivotal card DK-015"});
-  expect(offer.querySelector("header")?.textContent).toContain("DK-015");
+  const offer = screen.getByRole("group",{name: "Pivotal card ARGK Formed"});
+  expect(offer.querySelector("header")?.textContent).not.toContain("DK-015");
   expect(screen.getByRole("heading",{name: "ARGK Formed"})).toBeTruthy();
 });
 

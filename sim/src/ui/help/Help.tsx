@@ -99,6 +99,7 @@ export function Help({ onClose, view, forms = [] }: HelpProps) {
           <ol>
             <li>The current card lies face up next to the deck.</li>
             <li>The First Eligible faction picks a box on the eligibility track: Event, Limited Op, Op Only, Op + SA or Pass. Each box shows what the other faction may do next.</li>
+            <li>Op means Operation: a main action such as Sweep or Rally. SA means Special Activity: a second action such as Air Mobility or Extort that goes with an Operation. Only the Op + SA box allows one.</li>
             <li>Op Only may use any number of locations, including one. A Limited Op uses exactly one. The box you choose, not the number of locations, sets who is First Eligible next card.</li>
             <li>The Second Eligible faction picks from the boxes left open.</li>
             <li>When both have acted, the next card is revealed. Op Only and Op + SA hand First Eligible to the other faction.</li>
@@ -120,7 +121,7 @@ export function Help({ onClose, view, forms = [] }: HelpProps) {
             <li>Round chips: space markers. C is Coercion, this game's Terror.</li>
             <li>Victory track in the menu bar: each faction's score and the score it needs to win, for example State 21/49.</li>
             <li>Mountain marks: Mountain spaces (Activation and Assault work at half rate there). Blue lines: the Euphrates and Tigris; blue area: Lake Van.</li>
-            <li>Rule button next to a log line (Last action and History): shows the research text that the line cites. A line with no Rule button cites no rule.</li>
+            <li>Rule button next to a log line (Last action and History): shows the text of the printed rule or card behind that line. A line with no Rule button only reports what happened.</li>
             <li>Host posture of Syria, KDP, PUK and Iran under their boxes; Europe in its box. The other tracks are in the Resources and politics strip (View menu: Tracks).</li>
           </ul>
           <h3>Keys</h3>

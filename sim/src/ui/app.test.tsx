@@ -34,8 +34,8 @@ describe("App menu bar", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Feedback review" }));
     expect(screen.getByRole("heading", { name: "Feedback review" }).closest(".coin-theme")).not.toBeNull();
     fireEvent.click(screen.getByRole("menuitem", { name: "Game" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Metrics review" }));
-    expect(screen.getByRole("heading", { name: "Metrics review" }).closest(".coin-theme")).not.toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Scores per round" }));
+    expect(screen.getByRole("heading", { name: "Scores per round" }).closest(".coin-theme")).not.toBeNull();
     fireEvent.click(screen.getByRole("menuitem", { name: "Game" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Experiment reports" }));
     expect(screen.getByRole("heading", { name: "Experiment reports" }).closest(".coin-theme")).not.toBeNull();

@@ -124,7 +124,7 @@ export function PlanForm({ view, faction, op, sa, plan, dispatch, rally, header 
     const mode = dragMode(form.fields, form.id);
     const target = plan.target === side;
     return (
-      <div aria-label={side === "op" ? "Plan" : "SA plan"} className="plan-part">
+      <div aria-label={side === "op" ? "Plan" : "Special Activity plan"} className="plan-part">
         <p className="hint">
           <strong>{form.label}:</strong>{" "}
           {target

@@ -26,7 +26,7 @@ const view = boardView(kurdish.ruleset, kurdish.data, state);
 const head: Head = { actionId: "A1", stateHash: "h1", state, derived: null as never, view };
 const session = () => Promise.resolve({ session: { name: "test", status: "active" } as SessionRow, head });
 const legal = () => Promise.resolve({ faction: null, phase: "card", advance: false });
-const row: ReviewRow = { annotationId: "N1", sessionId: "S", sessionName: "test", createdAt: "2026-11-07", anchor: "session", actionId: null, stateHash: null, categories: [], text: "old result", status: "open", faction: null, cardId: null, version: null, rulesetVersion: null, spaces: [] };
+const row: ReviewRow = { annotationId: "N1", sessionId: "S", sessionName: "test", createdAt: "2026-11-07", anchor: "session", actionId: null, stateHash: null, categories: [], text: "old result", status: "open", faction: null, cardId: null, cardTitle: null, spaceNames: [], categoryNames: ["General observation"], version: null, rulesetVersion: null, spaces: [] };
 
 it("preserves edits during a note save and refuses overlapping submissions", async () => {
   const pending = deferred<string>();
@@ -68,7 +68,7 @@ it("shows a note save error, retains the draft and permits retry", async () => {
   expect((await screen.findByRole("alert")).textContent).toContain("save unavailable");
   expect(box.value).toBe("keep me");
   fireEvent.keyDown(box, { key: "Enter" });
-  await screen.findByText("Saved (session)");
+  await screen.findByText("Saved. This note is about the whole game.");
   expect(onSave).toHaveBeenCalledTimes(2);
 });
 
@@ -92,10 +92,10 @@ it("ignores old review responses and removes stale bulk selections during loadin
   render(<Review api={mockApi({ review })} onOpenState={vi.fn()} />);
   await screen.findByText("old result");
   fireEvent.click(screen.getByLabelText("Select all"));
-  fireEvent.change(screen.getByLabelText("Search"), { target: { value: "old" } });
+  fireEvent.change(screen.getByLabelText("Words in the note"), { target: { value: "old" } });
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Mark addressed" }).disabled).toBe(true);
   expect(screen.queryByText("old result")).toBeNull();
-  fireEvent.change(screen.getByLabelText("Search"), { target: { value: "new" } });
+  fireEvent.change(screen.getByLabelText("Words in the note"), { target: { value: "new" } });
   await act(async () => { latest.resolve([{ ...row, text: "new result" }]); await latest.promise; });
   await act(async () => { old.resolve([row]); await old.promise; });
   expect(screen.queryByText("old result")).toBeNull();

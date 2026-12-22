@@ -1,13 +1,13 @@
 // Tooltip text to readable parts (R7): one paragraph per sentence and the trailing rule cite, for
-// example `(06 s2.1)`, kept apart as a footer.
+// example `(Rule 3.2.1)`, kept apart as a footer.
 
 export interface TipParts {
   readonly paragraphs: readonly string[];
-  /** The closing `(NN sX.Y)` cite without the brackets, or null. */
+  /** The closing `(Rule N.N.N)` cite without the brackets, or null. */
   readonly cite: string | null;
 }
 
-const CITE = /\s*\((\d{2} s[^()]*)\)\.?\s*$/;
+const CITE = /\s*\((Rule \d[^()]*)\)\.?\s*$/;
 const SENTENCE_END = /(?<=[.!?])\s+(?=[A-Z])/;
 
 export function tipParts(text: string): TipParts {

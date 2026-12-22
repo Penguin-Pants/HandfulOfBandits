@@ -506,7 +506,7 @@ These cards must be in their Campaign pile and in its top eight Event positions.
 | Campaign / card | Always instruction |
 |:---|:---|
 | C1: DK-003 Law 3175 | Move all 16 Guards from Out of Play to Available. Set the Law in effect. |
-| C1: DK-005 KDP Orders PKK Out | If KDP is Host, set it to Tolerant. |
+| C1: DK-005 KDP Cools on the PKK | If KDP is Host, set it to Tolerant. |
 | C2: DK-019 Syria Security Protocol | If Syria is Host, set it to Tolerant. |
 | C2: DK-020 OHAL | If Emergency Rule is Martial Law, set it to OHAL. |
 | C2: DK-111 Camps on the Iranian Border | Set Iran posture to Tolerant. |

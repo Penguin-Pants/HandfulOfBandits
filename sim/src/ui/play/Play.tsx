@@ -2,7 +2,7 @@
 // strip, the board, and the side panel with the game actions (faction, event or Propaganda panel).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { MenuBar, type Menu } from "../common/MenuBar.tsx";
-import type { AnyCommand, Api, BoardView, BotReview, BotReviewStep, CategoryRow, HistoryItem, LegalChoices, RuleLookup, SessionRow } from "../api.ts";
+import type { AnyCommand, Api, BoardView, BotReview, BotReviewStep, CategoryRow, HistoryItem, LegalChoices, PrintedRule, SessionRow } from "../api.ts";
 import { errorText, mayHaveRun } from "../api.ts";
 import { createFocusStore } from "../focus-store.ts";
 import { Help } from "../help/Help.tsx";
@@ -16,6 +16,7 @@ import { Legend, SpaceDetail } from "../board/Board.tsx";
 import { MAP_MODES, MapCanvas, type MapControls, type MapMode } from "../board/MapCanvas.tsx";
 import { withoutHidden } from "../board/markers.tsx";
 import { words } from "../common/names.ts";
+import { botName } from "../common/players.ts";
 import { RuleLinks } from "../common/RuleLinks.tsx";
 import { ActiveCards } from "../cards/ActiveCards.tsx";
 import { CardFace, EventPanel } from "../event/EventPanel.tsx";
@@ -53,7 +54,7 @@ export function changedSpaces(before: BoardView, after: BoardView): string[] {
 }
 
 /** What the last committed action did, from its log entries, and why when a bot chose it. */
-function LastAction({ item, view, onRule }: { readonly item: HistoryItem | undefined; readonly view: BoardView; readonly onRule: (ref: string) => Promise<RuleLookup> }) {
+function LastAction({ item, view, onRule }: { readonly item: HistoryItem | undefined; readonly view: BoardView; readonly onRule: (key: string) => Promise<PrintedRule> }) {
   if (item === undefined) return null;
   return (
     <details className="panel last-action supporting-details" aria-label="Last action">
@@ -141,7 +142,7 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
   // clicks and drags build the active one.
   const [plans, dispatch] = useReducer(plansReducer, emptyPlans);
   const plan = plans[plans.active];
-  const onRule = useCallback((ref: string) => api.rule(sessionId, ref), [api, sessionId]);
+  const onRule = useCallback((key: string) => api.rule(sessionId, key), [api, sessionId]);
   const toFaction = useCallback((e: PlanEvent): void => { dispatch({ ...e, owner: "faction" }); }, []);
   const toEvent = useCallback((e: PlanEvent): void => { dispatch({ ...e, owner: "event" }); }, []);
   /** The space last clicked, shown in the space detail. */
@@ -442,7 +443,7 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
     }
   };
   const branch = async (actionId: string): Promise<void> => {
-    if (!window.confirm(`Start a new branch at ${actionId}? The current branch stays stored.`)) return;
+    if (!window.confirm("Go back to this point and play on from here? The moves you made after it stay saved as another version of this game.")) return;
     setError(null);
     clearTimeout(botTimer.current);
     rewinding.current = true;
@@ -572,7 +573,7 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
           )}
           {botTurn && (
             <section className="panel" aria-label="Bot turn">
-              <p>{words(botToAct)} bot ({seats[botToAct] ?? ""}) is choosing…</p>
+              <p>{words(botToAct)} bot ({botName(seats[botToAct] ?? "")}) is choosing…</p>
             </section>
           )}
           {botError !== null && <section className="panel" aria-label="Bot error"><p role="alert" className="bad"><RuleLinks text={botError} /></p>{loadError === null && <button type="button" onClick={() => void retryBot()}>Retry</button>}</section>}

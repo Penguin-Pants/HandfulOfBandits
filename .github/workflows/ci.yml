@@ -2,7 +2,7 @@ name: CI
 
 # Docs-only changes skip the sim job (see the changes job). Code means every path except root
 # Markdown files and docs/, plus the docs files that `make test` reads: the print sources and
-# outputs checked by sim/test/print-drift.test.ts. research/ counts as code: `make test` compares
+# the text outputs checked by sim/test/print-drift.test.ts. The PDFs are not checked. research/ counts as code: `make test` compares
 # the package rules.yaml with the research documents. ci-ok is the required check.
 on:
   push:
@@ -56,20 +56,8 @@ jobs:
           PY
           echo "Changed files: $(wc -l < files.txt)"; cat "$GITHUB_OUTPUT"
 
-  # Fails in seconds when a print input changed and `make print` did not run. The test in
-  # sim/test/print-drift.test.ts finds the same fault after the Windows install, check and test steps.
-  # sim needs this job, so a stale print set skips the Windows build.
-  print-stamps:
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v7
-      - run: python3 docs/printdata.py --check
-
   sim:
-    needs: [changes, print-stamps]
+    needs: changes
     if: needs.changes.outputs.code == 'true'
     strategy:
       fail-fast: false
@@ -94,7 +82,7 @@ jobs:
   # The only required check from this workflow. Skipped jobs count as passed.
   ci-ok:
     if: always()
-    needs: [changes, print-stamps, sim]
+    needs: [changes, sim]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -2,15 +2,16 @@
 // validates, then asks each open question inline (Decisions, 08 s3.3, `decision.tsx`) until the
 // command is legal. The Event box of the eligibility track focuses this panel.
 import type { ActionForm, Api, AnyCommand, BoardView } from "../api.ts";
+import { words } from "../common/names.ts";
 import { RuleLinks } from "../common/RuleLinks.tsx";
 
 type Card = NonNullable<BoardView["status"]["card"]>;
 
-/** The face-up card's ID, type and title. */
+/** The face-up card's type and title. */
 function CardHeader({ card }: { readonly card: Card }) {
   return (
-    <header aria-label={`Current card ${card.id}`}>
-      <span className="card-id">{card.id}</span> <span className="muted">{card.type}</span>
+    <header aria-label={`Current card ${card.title}`}>
+      <span className="muted">{words(card.type)} card</span>
       <h3>{card.title}</h3>
       {card.flavor === null ? null : <p className="card-flavor"><em>{card.flavor}</em></p>}
     </header>
@@ -18,7 +19,7 @@ function CardHeader({ card }: { readonly card: Card }) {
 }
 
 /** One side's owner and text. */
-const sideText = (side: "unshaded" | "shaded", s: NonNullable<Card["unshaded"]>) => <p><em>{side}</em> ({s.owner ?? "either"}){s.blockOnly ? " block only" : ""}: {s.text}</p>;
+const sideText = (side: "unshaded" | "shaded", s: NonNullable<Card["unshaded"]>) => <p><em>{side}</em> ({s.owner === null ? "either faction" : words(s.owner)}{s.blockOnly ? ", only to block the other side" : ""}): {s.text}</p>;
 
 /** The current card face up and read only: shown while a bot chooses and outside card play. */
 export function CardFace({ view }: { readonly view: BoardView }) {

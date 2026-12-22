@@ -61,7 +61,7 @@ describe("Play with a bot seat", () => {
     const session = vi.fn(() => Promise.resolve({ session: row({ state: "S-ADAPT@5" }), head: cardHead("A1"), botToAct: "state" }));
     render(<Play api={mockApi({ session, legal: () => Promise.resolve<LegalChoices>({ faction: "state", phase: "card", first: true, boxes: [], actions: [] }), botStep: () => new Promise(() => undefined) })} sessionId="S" />);
     expect(await screen.findByText(/is choosing/)).toBeTruthy();
-    expect(screen.getByLabelText("Current card DK-012")).toBeTruthy();
+    expect(screen.getByLabelText(`Current card ${kurdish.ruleset.cards["DK-012"]?.title ?? ""}`)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Execute/ })).toBeNull();
   });
 
@@ -72,7 +72,7 @@ describe("Play with a bot seat", () => {
     const botStep = vi.fn(() => { n = 1; return Promise.resolve({ actionId: "A2", partial: null, options: null, records: [record] }); });
     const legal = vi.fn(() => Promise.resolve<LegalChoices>({ faction: n === 0 ? "state" : "pkk", phase: "card", first: true, boxes: [], actions: [] }));
     render(<Play api={mockApi({ session, legal, botStep })} sessionId="S" />);
-    expect(await screen.findByText(/State bot \(S-ADAPT@5\) is choosing/)).toBeTruthy();
+    expect(await screen.findByText(/State bot \(Balanced\) is choosing/)).toBeTruthy();
     await tick(1500);
     await waitFor(() => { expect(session).toHaveBeenCalledTimes(2); });
     expect(botStep).toHaveBeenCalledTimes(1);
@@ -108,7 +108,7 @@ describe("Play with a bot seat", () => {
     await waitFor(() => { expect(botStep).toHaveBeenCalledTimes(1); });
     await screen.findByRole("menuitem", { name: "Game" });
     menu("Game", "History");
-    fireEvent.click(await screen.findByRole("button", { name: "Branch from here" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Play on from here" }));
     await waitFor(() => { expect(branch).toHaveBeenCalled(); });
     await botActs();
     await waitFor(() => { expect(botStep).toHaveBeenCalledTimes(2); });
@@ -227,7 +227,7 @@ describe("Play with a bot seat", () => {
 });
 
 describe("Bot pacing and last bot moves (Phase 3)", () => {
-  const move = (n: number, from: string, to: string, count: number, face: string) => ({ entry_id: `B-E${String(n)}`, action_id: "B", n, kind: "EffectApplied", state_seq: n, rule_ref: null, assumption_ref: null, data: JSON.stringify({ effect: "movePieces", piece: "guerrilla", from, to, face, arrive: face, count }), text: "", cause: null, cardTitle: null });
+  const move = (n: number, from: string, to: string, count: number, face: string) => ({ entry_id: `B-E${String(n)}`, action_id: "B", n, kind: "EffectApplied", state_seq: n, rule_ref: null, assumption_ref: null, data: JSON.stringify({ effect: "movePieces", piece: "guerrilla", from, to, face, arrive: face, count }), text: "", cause: null, cardTitle: null, rule: null, testRule: null, note: null });
   /** A bot action that moved 2 + 1 Guerrillas from Hakkari to Şırnak, and a human action before it. */
   const botItem = { ...item("B", [record]), entries: [move(1, "hakkari", "sirnak", 2, "underground"), move(2, "hakkari", "sirnak", 1, "active")] } as HistoryItem;
   const deferred = <T,>() => {
@@ -405,7 +405,7 @@ describe("Bot pacing and last bot moves (Phase 3)", () => {
     await screen.findByText(/is choosing/);
     await tick(1000);
     menu("Game", "History");
-    fireEvent.click((await screen.findAllByRole("button", { name: "Branch from here" }))[0] as HTMLElement);
+    fireEvent.click((await screen.findAllByRole("button", { name: "Play on from here" }))[0] as HTMLElement);
     await waitFor(() => { expect(branch).toHaveBeenCalled(); });
     await tick(5000);
     expect(botStep).not.toHaveBeenCalled();
@@ -471,7 +471,7 @@ describe("Why? for a bot command", () => {
     expect(items[0]).toMatch(/^Chosen: Op \+ SA: Sweep in Siirt \+ Village Clearance in Siirt, value 3\.3/);
     expect(items[0]).toMatch(/Earned Margin Diff 1\.0/);
     expect(items[1]).toBe("Pass, value 1.5");
-    expect(screen.getByText(/Sampled line after the chosen play: PKK Pass, then State Event \(shaded\)\./)).toBeTruthy();
+    expect(screen.getByText(/What the bot expects next: PKK Pass, then State Event \(shaded\)\./)).toBeTruthy();
   });
   it("shows nothing for a human action", () => {
     const { container } = render(<BotWhy records={[]} view={view} />);
@@ -479,7 +479,7 @@ describe("Why? for a bot command", () => {
   });
   it("names Events, Pivotals and Propaganda choices", () => {
     expect(commandText({ type: "ChooseEvent", side: "shaded" }, view)).toBe("Event (shaded)");
-    expect(commandText({ type: "PlayPivotal", card: "DK-015" }, view)).toBe("Play Pivotal DK-015");
+    expect(commandText({ type: "PlayPivotal", card: "DK-015" }, view)).toBe("Play the Pivotal Event ARGK Formed");
     expect(commandText({ type: "PropagandaChoice", phase: "civicAction" }, view)).toBe("Civic Action choice");
   });
 });
@@ -526,7 +526,7 @@ describe("Step by step bot review", () => {
     const { container } = render(<Play api={mockApi({ session: boardSession, legal: () => Promise.resolve(legalAdvance), botStep, submit })} sessionId="S" />);
     expect(await screen.findByRole("heading", { name: /State · Air Mobility/ })).toBeTruthy();
     expect(botStep).toHaveBeenCalledWith("S", "A1", "h-A1", null, "branch-1");
-    const troops = () => container.querySelector('[data-info="diyarbakir-city"] [aria-label^="troops "]')?.getAttribute("aria-label");
+    const troops = () => container.querySelector('[data-info="diyarbakir-city"] [aria-label$="Troop"], [data-info="diyarbakir-city"] [aria-label$="Troops"]')?.getAttribute("aria-label");
     const first = troops();
     expect(container.querySelector('[data-space="diyarbakir-city"] .changed-outline')).toBeTruthy();
     expect(screen.queryByLabelText("Propaganda")).toBeNull();
@@ -536,7 +536,7 @@ describe("Step by step bot review", () => {
     expect(botStep).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(await screen.findByRole("heading", { name: /State · Assault/ })).toBeTruthy();
-    expect(troops()).toBe("troops default 2");
+    expect(troops()).toBe("2 Troops");
     expect(troops()).not.toBe(first);
     fireEvent.click(screen.getByRole("button", { name: "Next" }), { detail: 2 });
     expect(screen.getByRole("heading", { name: /State · Assault/ })).toBeTruthy();
@@ -602,7 +602,7 @@ describe("Step by step bot review", () => {
     if (action === "Undo") menu("Game", "Undo");
     else {
       menu("Game", "History");
-      fireEvent.click((await screen.findAllByRole("button", { name: "Branch from here" }))[0] as HTMLElement);
+      fireEvent.click((await screen.findAllByRole("button", { name: "Play on from here" }))[0] as HTMLElement);
     }
     await waitFor(() => { expect(current).toBe(initial); });
     expect(screen.queryByLabelText("Bot review")).toBeNull();

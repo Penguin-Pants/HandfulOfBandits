@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { errorText, type Api, type PackageSummary, type SeatPlayer, type SessionRow, type VariantCheck } from "../api.ts";
+import { RulebookPdf } from "../common/RulebookPdf.tsx";
+import { botName, botPlan } from "../common/players.ts";
+import { variantName } from "../common/variants.ts";
 import { SIGNAL_QUESTION, SIGNAL_SETTING, signalEnabled } from "../propaganda/SignalPrompt.tsx";
 import { changeText } from "../setup/Setup.tsx";
+import { words } from "../common/names.ts";
 import { FanMark } from "./FanMark.tsx";
 import { SavedGames } from "./SavedGames.tsx";
 import { startBlockers } from "./start-rule.ts";
@@ -26,6 +30,9 @@ const factionNotes: Readonly<Record<string, readonly { readonly id: string; read
   ],
 };
 const savedOn = (iso: string): string => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }); };
+
+/** The name of a game that the player does not name: "Full campaign (1984-1999), seed 7". */
+const gameName = (scenario: string, variant: string, seed: string): string => `${scenario}${variant === "" ? "" : `, ${variantName(variant)}`}, seed ${seed}`;
 
 interface SetupChoices {
   readonly dir: string;
@@ -97,7 +104,7 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
   const variantSetup = variantCheck?.setup;
   const warnings = pkg?.issues.filter((i) => i.level === "warning").length ?? 0;
   const blockers = startBlockers(pkg, scenarioId, seed);
-  const placeholder = `${scenarioId}${variant === "" ? "" : `-${variant}`}-seed${seed}`;
+  const placeholder = gameName(scenario?.title ?? scenarioId, variant, seed);
   const sideText = seat === undefined ? "You play both sides." : `You play ${seat.faction === "state" ? "PKK" : "State"}. The bot plays ${seat.faction === "state" ? "State" : "PKK"}.`;
   const startingDisabled = !setupState.ready || starting || blockers.length > 0;
   const change = (patch: Partial<SetupChoices>): void => { setConfig((old) => ({ ...old, ...patch })); setError(null); };
@@ -127,7 +134,7 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
       const opponent = players.find((p) => p.id === draft.bot);
       const created = await api.createSession({
         dir: draft.dir, scenarioId: draft.scenarioId, seed: Number(draft.seed),
-        name: draft.name || `${draft.scenarioId}${draft.variant === "" ? "" : `-${draft.variant}`}-seed${draft.seed}`, options: draft.options,
+        name: draft.name || gameName(packages.find((p) => p.dir === draft.dir)?.scenarios.find((s) => s.id === draft.scenarioId)?.title ?? draft.scenarioId, draft.variant, draft.seed), options: draft.options,
         ...(opponent === undefined ? {} : { seats: { [opponent.faction]: opponent.id } }),
         ...(draft.variant === "" ? {} : { variant: draft.variant }),
       });
@@ -141,7 +148,7 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
   }
 
   const campaign = <div className="campaign-fields">
-    {packages.length > 1 ? <label>Package
+    {packages.length > 1 ? <label>Game data
       <select value={dir} onChange={(e) => {
         const next = packages.find((p) => p.dir === e.target.value);
         setVariantCheck(null);
@@ -160,7 +167,7 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
       <select aria-label="Setup variant" value={variant} onChange={(e) => { setVariantCheck(null); change({ variant: e.target.value, options: {} }); }}>
         <option value="">Standard setup</option>
         {pkg.variants.filter((v) => v.scenario === null || v.scenario === scenarioId).map((v) =>
-          <option key={v.name} value={v.name} disabled={!v.ok}>Variant {v.name}{v.ok ? "" : " (errors)"}</option>)}
+          <option key={v.name} value={v.name} disabled={!v.ok}>Test setup: {variantName(v.name)}{v.ok ? "" : " (has errors)"}</option>)}
       </select>
     </label>}
     {variantCheck !== null && variantSetup != null && variantCheck.changes.length > 0 && <details>
@@ -176,28 +183,28 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
         {(["state", "pkk"] as const).map((faction) => {
           const group = players.filter((p) => p.faction === faction);
           return group.length > 0 && <optgroup key={faction} label={faction === "state" ? "Play PKK against a State bot" : "Play State against a PKK bot"}>
-            {group.map((p) => <option key={p.id} value={p.id}>{p.id}{p.recommended === true ? " (recommended)" : ""}</option>)}
+            {group.map((p) => <option key={p.id} value={p.id}>{botName(p.id)}{p.recommended === true ? " (recommended)" : ""}</option>)}
           </optgroup>;
         })}
       </select>
     </label>}
     <p>{sideText}</p>
-    {seat && <p className="muted">{seat.description}</p>}
+    {seat && <p className="muted">{botPlan(seat.id) ?? seat.description}</p>}
   </div>;
 
   const ruleValues = Object.entries(pkg?.options ?? {});
-  const ruleChoice = (key: string): string => String(options[key] ?? "Package default");
+  const ruleChoice = (key: string): string => String(options[key] ?? "Standard rule");
   const rules = <div className="campaign-fields">
-    {ruleValues.length === 0 && <p>This package has no rule choices.</p>}
+    {ruleValues.length === 0 && <p>This game has no rule choices.</p>}
     {ruleValues.map(([key, values]) => <div className="campaign-fields" key={key}>
-      <label>{ruleLabels[key] ?? key}
+      <label>{ruleLabels[key] ?? words(key)}
         <select value={options[key] === undefined ? "" : String(options[key])} onChange={(e) => {
           const value = values.find((item) => String(item) === e.target.value);
           const next = Object.fromEntries(Object.entries(options).filter(([option]) => option !== key));
           if (value !== undefined) next[key] = value;
           change({ options: next });
         }}>
-          <option value="">Package default</option>
+          <option value="">Standard rule</option>
           {values.map((v) => <option key={String(v)} value={String(v)}>{v === "allow" ? "Allow" : v === "deny" ? "Deny" : v}</option>)}
         </select>
       </label>
@@ -222,19 +229,19 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
 
   const tools = pkg && <div className="campaign-fields">
     <div className="campaign-actions">
-      <button type="button" onClick={() => { onCheck(pkg); }}>Check: {pkg.issues.filter((i) => i.level === "error").length} errors, {warnings} warnings</button>
+      <button type="button" onClick={() => { onCheck(pkg); }}>Check the game data: {pkg.issues.filter((i) => i.level === "error").length} errors, {warnings} warnings</button>
       <button type="button" disabled={scenario === undefined} onClick={() => { onSetup(pkg, scenarioId); }}>Setup editor</button>
     </div>
-    {pkg.assumptions.length > 0 && <details><summary>{pkg.assumptions.length} prototype assumptions</summary>
-      <ul>{pkg.assumptions.map((a) => <li key={a.id}>{a.id} ({a.status}): {a.text}</li>)}</ul>
+    {pkg.assumptions.length > 0 && <details><summary>Rules that the printed text left open, and how the app plays them ({pkg.assumptions.length})</summary>
+      <ul>{pkg.assumptions.map((a) => <li key={a.id}>{a.text}{/[.!?]$/.test(a.text) ? "" : "."}{a.status === "accepted" ? "" : a.status === "replaced" ? " (This replaced an earlier rule.)" : ` (${words(a.status)})`}</li>)}</ul>
     </details>}
   </div>;
 
   const gameReview = <dl className="campaign-summary">
     <div><dt>Campaign</dt><dd>{scenario?.title ?? "Choose a scenario"}</dd></div>
-    <div><dt>Starting setup</dt><dd>{variant || "Standard setup"}</dd></div>
-    <div><dt>Sides</dt><dd>{sideText}{seat && ` Bot: ${seat.id}.`}</dd></div>
-    {ruleValues.map(([key]) => <div key={key}><dt>{ruleLabels[key] ?? key}</dt><dd>{ruleChoice(key)}</dd></div>)}
+    <div><dt>Starting setup</dt><dd>{variant === "" ? "Standard setup" : variantName(variant)}</dd></div>
+    <div><dt>Sides</dt><dd>{sideText}{seat && ` Bot: ${botName(seat.id)}.`}</dd></div>
+    {ruleValues.map(([key]) => <div key={key}><dt>{ruleLabels[key] ?? words(key)}</dt><dd>{ruleChoice(key)}</dd></div>)}
     <div><dt>Seed</dt><dd>{seed}</dd></div>
     <div><dt>Name</dt><dd>{name || placeholder}</dd></div>
     <div><dt>Playtest prompt</dt><dd>{signal ? "On" : "Off"}</dd></div>
@@ -254,7 +261,7 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
     </nav>
     {view === "home" && <>
       <section className="campaign-hero">
-        <ul className="campaign-strip" aria-label="Game facts"><li>1984 to 1999</li><li>2 players</li>{pkg !== undefined && <li>Package {pkg.packageId ?? pkg.dir} {pkg.version ?? ""}</li>}<li>Unofficial COIN-style fan game</li></ul>
+        <ul className="campaign-strip" aria-label="Game facts"><li>1984 to 1999</li><li>2 players</li>{pkg !== undefined && <li>Rules data version {pkg.version ?? "unknown"}</li>}<li>Unofficial COIN-style fan game</li></ul>
         <div>
           <FanMark />
           <p className="campaign-kicker">State vs PKK</p>
@@ -273,7 +280,7 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
           <div>
             <p><strong>{latest.name}</strong></p>
             <p className="campaign-mono">{latestScenario} · seed {latest.seed}</p>
-            <p className="campaign-mono">Saved {savedOn(latest.updated_at)}{latestBots.length > 0 && ` · bot ${latestBots.join(", ")}`}</p>
+            <p className="campaign-mono">Saved {savedOn(latest.updated_at)}{latestBots.length > 0 && ` · bot: ${latestBots.map((id) => botName(id)).join(", ")}`}</p>
           </div>
         </article>}
         {notes.map((n) => <article key={n.id} className={`campaign-card campaign-card-${n.id}`}>
@@ -291,6 +298,11 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
           </div>
         </article>)}</div>
       </section>}
+      <section className="panel campaign-panel" aria-label="Printed rulebook">
+        <h2>Printed rulebook</h2>
+        <p>Make a PDF of the current rules and cards, to read on paper.</p>
+        <div className="campaign-actions"><RulebookPdf /></div>
+      </section>
       <footer className="campaign-foot">
         <span>Unofficial fan prototype. Not affiliated with GMT Games.</span>
         <span>Photo: PKK guerrillas, 1990s (engelsbergideas.com)</span>
@@ -320,7 +332,7 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
             <div className="campaign-fields">
               <h2>Rule choices</h2>{rules}
               <h2>Playtest settings</h2>{playtest}
-              {tools && <><h2>Package tools</h2>{tools}</>}
+              {tools && <><h2>Tools for the designer</h2>{tools}</>}
             </div>
           </details>
         </> : <>
@@ -335,7 +347,7 @@ export function Home({ api, onOpen, onCheck, onSetup, onRules, initialView = "ho
           {step === 3 && <>
             {gameReview}
             <details className="campaign-advanced"><summary>Playtest settings</summary>{playtest}</details>
-            {tools && <details className="campaign-advanced"><summary>Package tools</summary>{tools}</details>}
+            {tools && <details className="campaign-advanced"><summary>Tools for the designer</summary>{tools}</details>}
           </>}
         </>}
         {blockers.length > 0 && <p className="bad">{blockers.join(" ")}</p>}

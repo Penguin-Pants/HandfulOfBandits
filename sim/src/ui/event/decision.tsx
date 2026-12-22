@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { confirmWarnings } from "../common/confirm.ts";
 import { errorText, type ActionForm, type Api, type AnyCommand, type BoardView, type Question } from "../api.ts";
-import { words } from "../common/names.ts";
+import { placeText, words } from "../common/names.ts";
 import { RuleLinks } from "../common/RuleLinks.tsx";
 import { PlanForm } from "../faction/PlanForm.tsx";
 import { dragMode, partOf, type PlanEvent, type PlanState } from "../faction/plan.ts";
@@ -112,11 +112,11 @@ export function DecisionView({ pending, view, faction, forms, plan, dispatch, an
     <div aria-label="Decision">
       {pending.error !== null && <p className="bad" role="alert"><RuleLinks text={pending.error} /></p>}
       <p>
-        {words(faction ?? "")} decides: {pending.question.space === undefined ? "" : `${view.spaces.find((s) => s.id === pending.question?.space)?.name ?? words(pending.question.space)}: `}{pending.question.kind === "plan" && pending.question.action !== undefined ? `Plan the free ${formOf(forms, pending.question.action).label}, or skip it.` : pending.question.prompt} <span className="muted">(PA-01)</span>
+        {words(faction ?? "")} decides: {pending.question.space === undefined ? "" : `${view.spaces.find((s) => s.id === pending.question?.space)?.name ?? words(pending.question.space)}: `}{pending.question.kind === "plan" && pending.question.action !== undefined ? `Plan the free ${formOf(forms, pending.question.action).label}, or skip it.` : placeText(pending.question.prompt, view.spaces)}
       </p>
       {pending.question.kind === "option" && pending.question.options.map((o, i) => (
         <button key={o} type="button" onClick={() => { answer(o); }}>
-          {i + 1}. {o}
+          {i + 1}. {placeText(o, view.spaces)}
         </button>
       ))}
       {pending.question.kind === "count" &&

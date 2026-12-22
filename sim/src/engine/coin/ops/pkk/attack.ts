@@ -96,7 +96,7 @@ export const attack: ActionHandler = {
       ctx.participate(loc, PIECE.guerrilla, guerrillas(ctx.state, loc), FACE.active);
       const roll = ctx.roll(`Attack in ${loc}`, ruleRef);
       const hit = roll <= guerrillas(ctx.state, loc);
-      ctx.log("DieRolled", { purpose: "attackResult", space: loc, roll, guerrillas: guerrillas(ctx.state, loc), hit }, ruleRef);
+      ctx.log("DieRolled", { purpose: "attackResult", space: loc, roll, guerrillas: guerrillas(ctx.state, loc), hit, troops: troopsBefore }, ruleRef);
       if (hit) {
         const prefer = part.perLocation[loc]?.["prefer"] === PIECE.police;
         const troops = removeInAttackOrder(ctx, loc, removal(ctx.ruleset, part.perLocation[loc]?.["remove"]) ?? 0, prefer, ruleRef);

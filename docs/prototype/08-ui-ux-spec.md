@@ -79,7 +79,7 @@ Status: planning document. Wireframes are text sketches.
 
 ### 3.3 Decision prompts
 
-Inline in the faction panel. Shows deciding faction, prompt, legal answers and the rule ref. Number keys pick an answer.
+Inline in the faction panel. Shows the deciding faction, the prompt and the legal answers, with a link to the printed rule. Number keys pick an answer.
 
 ### 3.4 Propaganda flow
 
@@ -105,9 +105,18 @@ Turn position, eligibility, all tracks, both scores with threshold and margin, H
 | `Alt+1` to `Alt+9` | Toggle note category |
 | `?` | Shortcut list |
 
+### 3.6 Plain language
+
+1. A screen shows no design reference (`DEC-54`, `06 s1.3`), card number, assumption number, rule parameter name or data ID. This includes tooltips and labels for screen readers.
+2. A rule shows as its number and name in the printed rulebook: "Rule 4.2.2 (Cross-Border)". The Rule button opens that text.
+3. A rule that the designer can still change says so: "Test rule, the designer may change it: ..."
+4. The JSON export, the Markdown export, the experiment report and the feedback report keep the codes for developers. The package check is a designer tool.
+5. Card option labels and Decision prompts are stored in saved games. Translate them only at display time.
+6. `sim/test/plain-language.test.ts` checks the texts and two complete games. `sim/src/ui/plain-screens.test.tsx` checks the open screens.
+
 ## 5. History and feedback views
 
-1. Session history: one row per log entry or note. Columns: ID, turn position, faction, kind, text. Expand row for data and rule refs. Click a row to open the state viewer at that point.
+1. Session history: one row per action, with its log lines and notes. Each line says what changed, by how much and why. A roll gives the number needed and the modifiers. A line links to its printed rule. Click an action number to see the board after that action.
 2. Feedback review: as in 07 s7.
 
 ## 6. Campaign home

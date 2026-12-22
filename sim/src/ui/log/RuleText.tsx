@@ -1,10 +1,15 @@
-// Research text behind a log rule ref (11 P4-08): the section each cite names, with the cites that
-// have no text listed below it.
+// The printed rule or card text behind a log line, so the player can compare the result with the rule.
 import { useEffect, useState } from "react";
-import { errorText, type RuleLookup } from "../api.ts";
+import { errorText, type PrintedRule } from "../api.ts";
+import { RuleLinks } from "../common/RuleLinks.tsx";
+import { Body } from "../rules/Body.tsx";
+import { parseRules } from "../rules/markdown.ts";
 
-export function RuleText({ rule, lookup }: { readonly rule: string; readonly lookup: (ref: string) => Promise<RuleLookup> }) {
-  const [found, setFound] = useState<RuleLookup | null>(null);
+/** Section numbers stay plain here: a link would leave the game. The heading links to the Rules screen. */
+const NO_LINKS: ReadonlySet<string> = new Set();
+
+export function RuleText({ rule, lookup }: { readonly rule: string; readonly lookup: (key: string) => Promise<PrintedRule> }) {
+  const [found, setFound] = useState<PrintedRule | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
@@ -18,15 +23,8 @@ export function RuleText({ rule, lookup }: { readonly rule: string; readonly loo
   if (found === null) return <p className="muted">Loading rule text.</p>;
   return (
     <div className="rule-text">
-      {found.sections.map((s) => (
-        <div key={s.cite}>
-          <strong>{`${s.cite} ${s.heading} (${s.file})`}</strong>
-          {s.text !== "" && <p style={{ whiteSpace: "pre-wrap" }}>{s.text}</p>}
-          {s.subsections.length > 0 && <p className="muted">{`Subsections: ${s.subsections.join("; ")}`}</p>}
-        </div>
-      ))}
-      {found.missing.length > 0 && <p className="muted">{`The research files have no text for: ${found.missing.join(", ")}.`}</p>}
-      {found.other.length > 0 && <p className="muted">{`These references are not research sections, so they have no text here: ${found.other.join("; ")}.`}</p>}
+      <strong><RuleLinks text={found.label} /></strong>
+      <Body blocks={parseRules(found.text)} known={NO_LINKS} />
     </div>
   );
 }

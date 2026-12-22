@@ -15,7 +15,7 @@ export interface RallyHeaderProps {
 function stripText(strip: RallyStrip, op: string, saLabel: string): { readonly ok: boolean; readonly text: ReactNode } {
   const { now, sa, afterSa, rallyCost, left } = strip;
   if (sa === null) return { ok: left >= 0, text: <><b>Resources:</b> {String(now)}. {op} costs {String(rallyCost)}.</> };
-  if (!sa.counted) return { ok: false, text: <><b>Resources:</b> SA plan incomplete, so no income counted. Showing legal options on the board as it stands.</> };
+  if (!sa.counted) return { ok: false, text: <><b>Resources:</b> the Special Activity plan is not complete, so its income is not counted yet. The options below fit the board as it is now.</> };
   if (sa.timing === "before" && sa.rolls) return { ok: false, text: <><b>Depends on the die roll.</b> The host posture after the roll is unknown, so legal flags are not shown as exact.</> };
   if (sa.timing === "before") {
     return { ok: left >= 0, text: <><b>Resources:</b> {String(now)} now → <b>{String(afterSa)}</b> after {saLabel} → {op} costs {String(rallyCost)} → <b>{String(left)}</b> left. Legal options use the board after {saLabel}.</> };

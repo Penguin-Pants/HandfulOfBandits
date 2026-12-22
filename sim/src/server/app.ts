@@ -13,6 +13,7 @@ import { CLIENT_ERROR_KINDS, feedbackPrompt, type ClientError } from "../export/
 import { exportMarkdown } from "../export/markdown.ts";
 import { metricsTable } from "../export/metrics.ts";
 import { codeFingerprint, git } from "../package/fingerprint.ts";
+import { rulebookPdf } from "./rulebook-pdf.ts";
 import { rulesBook } from "./rules-book.ts";
 import { APP_VERSION, badRequest, NO_GAME, ServiceError, UNEXPECTED, type SessionService } from "./service.ts";
 
@@ -83,6 +84,12 @@ export function buildApp(service: SessionService, uiDir: string | null = null): 
   app.setNotFoundHandler((_request, reply) => reply.status(404).send({ error: "The server does not have this function. Restart the server, then reload the page.", detail: null }));
 
   app.get("/api/rules-book", () => rulesBook());
+  // It starts programs, so it takes only a JSON body: another website cannot send one without permission.
+  app.post("/api/rulebook.pdf", async (request, reply) => {
+    if (typeof request.body !== "object" || request.body === null) throw badRequest("the PDF request needs a JSON body.");
+    const pdf = await rulebookPdf();
+    return reply.type("application/pdf").header("content-disposition", 'attachment; filename="handful-of-bandits-rules-a4.pdf"').send(pdf);
+  });
   app.get("/api/packages", () => service.listPackages());
   app.post("/api/packages/validate", (request) => {
     const { dir } = body<{ dir: string }>(request.body);

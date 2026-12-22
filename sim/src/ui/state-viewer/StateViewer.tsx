@@ -39,7 +39,6 @@ export function StateViewer({ api, sessionId, before, after, onBack }: StateView
           Back
         </button>
         <strong>Read only</strong>
-        <span className="muted">{hash.slice(0, 12)}</span>
         {before !== null && (
           <div role="group" aria-label="Before and after">
             <button type="button" aria-pressed={showBefore} onClick={() => { setShowBefore(true); }}>
@@ -52,7 +51,7 @@ export function StateViewer({ api, sessionId, before, after, onBack }: StateView
         )}
       </div>
       {error !== null && <div><p role="alert">The game position did not load. {error}</p><button type="button" onClick={() => { setReload((n) => n + 1); }}>Retry</button></div>}
-      {view === null && error === null && <p role="status">Loading state…</p>}
+      {view === null && error === null && <p role="status">Loading the board…</p>}
       {view !== null && (
         <>
           <StatusBar view={view} />

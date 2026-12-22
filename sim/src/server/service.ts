@@ -6,7 +6,7 @@ import { backupStore } from "../store/backup.ts";
 import { existsSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { buildContext } from "../annotate/context.ts";
-import { lookupRule, ruleIndexOf, ruleSource, type RuleLookup } from "../annotate/rule-index.ts";
+import { lookupRule, ruleIndexOf, ruleSource } from "../annotate/rule-index.ts";
 import type { UiFocus } from "../annotate/types.ts";
 import { derive } from "../engine/coin/derive.ts";
 import { rallyAgitationPosition } from "../engine/coin/ops/choose-operation.ts";
@@ -42,19 +42,20 @@ import { loadState } from "../store/repos/states.ts";
 import { actionHandlers } from "../engine/coin/ops/registry.ts";
 import { codeFingerprint } from "../package/fingerprint.ts";
 import type { Cause } from "./cause.ts";
-import { enrichEntry, reviewSteps, type BotReview } from "./bot-review.ts";
+import { enrichEntries, reviewSteps, type BotReview } from "./bot-review.ts";
 import { operationState } from "../engine/coin/ops/choose-operation.ts";
 import { formsFor } from "./forms.ts";
 import { filterRows, reviewRow, type ReviewFilter, type ReviewRow } from "./review.ts";
 import { undoLast, type UndoResult } from "./undo.ts";
+import { plainText, printedRule, type PrintedRef, type PrintedRule } from "./rulebook.ts";
 import { entryText } from "./text.ts";
 import { agitationControls, boardView, type BoardView } from "./view.ts";
 import { lacksSwitches } from "../engine/coin/switches.ts";
 
 export const APP_VERSION = "0.1.0";
 
-/** A stored log entry with what caused it and the title of the card it names (plain log, R1). */
-export type HistoryEntry = LogEntryRow & { readonly cause: Cause | null; readonly cardTitle: string | null };
+/** A stored log entry with what caused it, the title of the card it names, its printed rule and the note of a test rule. */
+export type HistoryEntry = LogEntryRow & { readonly cause: Cause | null; readonly cardTitle: string | null; readonly rule: PrintedRef | null; readonly testRule: string | null; /** Text of a card note without design codes. */ readonly note: string | null };
 
 /** A request the service refuses; the HTTP layer maps `status`. A screen shows `message`, never `detail`. */
 export class ServiceError extends Error {
@@ -127,7 +128,7 @@ function summarize(data: PackageData, dir: string, result: LoadResult): PackageS
     ok: result.ok,
     issues: result.issues,
     scenarios: Object.values(data.scenarios).map((s) => ({ id: s.id, title: s.title, blockedBy: ruleset?.scenarios[s.id]?.blockedBy ?? [], testOnly: s.testOnly ?? false })),
-    assumptions: (data.assumptions ?? []).map((a) => ({ id: a.id, text: a.text, status: a.status })),
+    assumptions: (data.assumptions ?? []).map((a) => ({ id: a.id, text: plainText(ruleset, a.text), status: a.status })),
     options: Object.fromEntries(Object.entries(data.manifest.options ?? {}).map(([k, o]) => [k, o.values])),
     variants,
   };
@@ -625,9 +626,9 @@ export class SessionService {
   }
 
   history(sessionId: string): { action: ActionRow; entries: HistoryEntry[]; notes: number; bot: unknown[] }[] {
-    const { session, ruleset } = this.session(sessionId);
+    const { session, ruleset, data } = this.session(sessionId);
     const notes = listAnnotations(this.db, sessionId);
-    return branchHistory(this.db, session.current_branch_id).map((action) => ({ action, entries: listEntries(this.db, action.action_id).map(e => enrichEntry(ruleset, e)), notes: notes.filter((n) => n.action_id === action.action_id).length, bot: botDecisionsOf(this.db, action.action_id) }));
+    return branchHistory(this.db, session.current_branch_id).map((action) => ({ action, entries: enrichEntries(ruleset, data, listEntries(this.db, action.action_id)), notes: notes.filter((n) => n.action_id === action.action_id).length, bot: botDecisionsOf(this.db, action.action_id) }));
   }
 
   /** A state's board view in a session's rules (08 s2 state viewer). */
@@ -651,9 +652,11 @@ export class SessionService {
     return listAnnotations(this.db, sessionId);
   }
 
-  /** Text of the research sections a log rule ref cites, for the session's package (11 P4-08). */
-  ruleLookup(sessionId: string, ref: string): RuleLookup {
-    return lookupRule(ruleIndexOf(this.session(sessionId).data.rules), ref);
+  /** The printed rule or card text behind a log line, by the key of its `PrintedRef`. */
+  ruleLookup(sessionId: string, key: string): PrintedRule {
+    const found = printedRule(this.session(sessionId).ruleset, key);
+    if (found === null) throw new ServiceError(404, "The rulebook has no text for this line. Open Rules from Home to search it.", key);
+    return found;
   }
 
   /** Research source of each rule ref in `entries` that cites a research section (07 s4.2 `rule_sources`). */
@@ -748,9 +751,14 @@ export class SessionService {
 
   /** Notes across sessions for the review screen (07 s7). */
   review(filter: ReviewFilter): ReviewRow[] {
-    const sessions = new Map(this.listSessions().map((s) => [s.session_id, s.name]));
+    const list = this.listSessions();
+    const sessions = new Map(list.map((s) => [s.session_id, s.name]));
+    const hashes = new Map(list.map((s) => [s.session_id, s.package_hash]));
+    const labels = new Map(this.categories().map((c) => [c.category_id, c.label]));
+    // A note stays readable when this version of the app cannot read the data of its game.
+    const ruleset = (id: string): Ruleset | null => { try { return this.rules(hashes.get(id) ?? "").ruleset; } catch { return null; } };
     const notes = filter.q === undefined ? [...sessions.keys()].flatMap((id) => listAnnotations(this.db, id)) : searchAnnotations(this.db, filter.q);
-    const rows = notes.map((n) => reviewRow(n, sessions.get(n.session_id) ?? n.session_id));
+    const rows = notes.map((n) => reviewRow(n, sessions.get(n.session_id) ?? "Deleted game", ruleset(n.session_id), (id) => labels.get(id) ?? id));
     return filterRows(rows, filter);
   }
 

@@ -15,6 +15,15 @@ export interface EligibilityTrackProps {
   readonly onPick: (box: string) => void;
 }
 
+/** What each box means (Rule 2.3), for a player who does not know the short names. */
+const BOX_TEXT: Readonly<Record<string, string>> = {
+  event: "Use one side of the current card. Choose it in the card panel.",
+  limitedOp: "Limited Operation: one Operation in one space, with no Special Activity.",
+  opOnly: "Operation only: one Operation in any number of spaces, with no Special Activity.",
+  opSa: "Operation and Special Activity: one Operation in any number of spaces, with one Special Activity.",
+  pass: "Do nothing this card and gain Resources.",
+};
+
 /** "A, B or C". */
 const either = (items: readonly string[]): string => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} or ${items.at(-1) ?? ""}`);
 
@@ -57,7 +66,7 @@ export function EligibilityTrack({ legal, view, picked, onPick }: EligibilityTra
                 // aria-disabled, not disabled: a closed box still takes focus and hover, so its
                 // reason shows. The Event box moves focus to the face-up card, where the Event runs.
                 aria-disabled={!b.allowed ? true : undefined}
-                title={b.reason ?? (b.box === "event" ? "Use the event panel." : "")}
+                title={b.reason ?? BOX_TEXT[b.box] ?? ""}
                 aria-pressed={picked === b.box}
                 onClick={() => { if (b.allowed) onPick(b.box); }}
                 onMouseEnter={() => { setPointed(b.box); }}

@@ -38,15 +38,22 @@ export const diplomacy: ActionHandler = {
     const legitimacy = Number(ctx.state.tracks[TRACK.legitimacy]);
     const campaigns = param(ctx.ruleset, "campaign.order", "list");
     const campaign = campaigns.indexOf(ctx.state.turn.campaign ?? "");
-    let modifier = legitimacy >= param(ctx.ruleset, "diplomacy.highLeg", "number") ? 1 : legitimacy <= param(ctx.ruleset, "diplomacy.lowLeg", "number") ? -1 : 0;
-    if (target === SYRIA_BOX && campaign < campaigns.indexOf("C5")) modifier--;
-    if (target === "kdp-zone" && campaign >= campaigns.indexOf("C3")) modifier++;
-    modifier += typeof options.constraints["bonus"] === "number" ? options.constraints["bonus"] : 0;
+    const high = param(ctx.ruleset, "diplomacy.highLeg", "number");
+    const low = param(ctx.ruleset, "diplomacy.lowLeg", "number");
+    const bonus = typeof options.constraints["bonus"] === "number" ? options.constraints["bonus"] : 0;
+    const parts: { readonly n: number; readonly why: string }[] = [
+      { n: legitimacy >= high ? 1 : 0, why: `Legitimacy is ${String(high)} or more` },
+      { n: legitimacy <= low ? -1 : 0, why: `Legitimacy is ${String(low)} or less` },
+      { n: target === SYRIA_BOX && campaign < campaigns.indexOf("C5") ? -1 : 0, why: "Syria before Campaign C5" },
+      { n: target === "kdp-zone" && campaign >= campaigns.indexOf("C3") ? 1 : 0, why: "KDP from Campaign C3" },
+      { n: bonus, why: "the card" },
+    ].filter((p) => p.n !== 0);
+    const modifier = parts.reduce((sum, p) => sum + p.n, 0);
     const raw = ctx.roll("Diplomacy", ruleRef);
     const result = raw + modifier;
-    ctx.log("EffectApplied", {effect: "diplomacyRoll", raw, modifier, result, target}, ruleRef, "PA-03");
-    const threshold = target !== "europe" && postureOf(ctx.state, target) === POSTURE.hostile ? "diplomacy.alignedRoll" : "diplomacy.successRoll";
-    if (result < param(ctx.ruleset, threshold, "number")) return;
+    const needed = param(ctx.ruleset, target !== "europe" && postureOf(ctx.state, target) === POSTURE.hostile ? "diplomacy.alignedRoll" : "diplomacy.successRoll", "number");
+    ctx.log("EffectApplied", {effect: "diplomacyRoll", raw, modifier, result, target, parts, needed}, ruleRef, "PA-03");
+    if (result < needed) return;
     if (target === "europe") ctx.apply({type: "adjustTrack", track: TRACK.europe, delta: -1, ruleRef, assumptionRef: null});
     else shiftHost(ctx, target, 1, ruleRef);
   },
@@ -68,9 +75,11 @@ export const hostPressure: ActionHandler = {
     const ruleRef = "06 s5.4";
     if (!options.free) pay(ctx, FACTION.pkk, param(ctx.ruleset, "hostPressure.cost", "number"), ruleRef);
     const loc = part.locations[0] ?? "";
-    const roll = ctx.roll("Host Pressure", ruleRef);
     const prefix = loc === "kdp-zone" ? "hostPressure.kdp" : "hostPressure.other";
-    if (roll >= param(ctx.ruleset, `${prefix}Success`, "number")) shiftHost(ctx, loc, -1, ruleRef);
-    else if (roll <= param(ctx.ruleset, `${prefix}Backfire`, "number")) shiftHost(ctx, loc, 1, ruleRef);
+    const success = param(ctx.ruleset, `${prefix}Success`, "number");
+    const backfire = param(ctx.ruleset, `${prefix}Backfire`, "number");
+    const roll = ctx.roll("Host Pressure", ruleRef, () => ({ target: loc, success, backfire }));
+    if (roll >= success) shiftHost(ctx, loc, -1, ruleRef);
+    else if (roll <= backfire) shiftHost(ctx, loc, 1, ruleRef);
   },
 };

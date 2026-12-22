@@ -150,7 +150,7 @@ describe("Rally form in the faction panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Rally" }));
     fireEvent.click(screen.getByRole("button", { name: "map sirnak" }));
     fireEvent.click(screen.getByRole("button", { name: "Extort" }));
-    fireEvent.click(screen.getByRole("button", { name: timing === "before" ? "Before the Op" : "After the Op" }));
+    fireEvent.click(screen.getByRole("button", { name: timing === "before" ? "Before the Operation" : "After the Operation" }));
   };
 
   it("case D, Extort before: the strip and the sequence match mockup v4", async () => {
@@ -176,7 +176,7 @@ describe("Rally form in the faction panel", () => {
     const rallyOptions = options({ sirnak: space() }, { now: 0, sa: { id: "pkk.extort", timing: "before", cost: 0, counted: false, rolls: false }, afterSa: 0, rallyCost: 1, left: -1 });
     render(<Panel api={mockApi({ validate: vi.fn(() => Promise.resolve({ ...ok, rallyOptions })) })} />);
     extortPlan("before");
-    expect((await screen.findByLabelText("Resource strip")).textContent).toBe("Resources: SA plan incomplete, so no income counted. Showing legal options on the board as it stands.");
+    expect((await screen.findByLabelText("Resource strip")).textContent).toBe("Resources: the Special Activity plan is not complete, so its income is not counted yet. The options below fit the board as it is now.");
   });
 
   it("falls back to place when a fresh result marks the chosen option illegal (R22)", async () => {

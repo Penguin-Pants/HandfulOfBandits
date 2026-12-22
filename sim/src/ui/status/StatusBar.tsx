@@ -11,8 +11,9 @@ export function StatusBar({ view }: { readonly view: BoardView }) {
   const box = (id: string | null): string => (id !== null && s.boxes[id] ? ` (${words(s.boxes[id] ?? "")})` : "");
   return (
     <div className="status-line" role="group" aria-label="Status">
-      <span>
-        {s.campaign ?? "-"} · Card {s.cardIndex}{s.card === null ? "" : ` · ${s.card.id}`} · {words(s.phase)}{s.phase === "propaganda" ? ` (round ${String(s.propagandaRound)})` : ""}
+      {/* The title stays in the tooltip: a long one gives the menu bar a second line. The event panel shows it. */}
+      <span title={s.card?.title}>
+        {s.campaign ?? "-"} · Card {s.cardIndex} · {words(s.phase)}{s.phase === "propaganda" ? ` (round ${String(s.propagandaRound)})` : ""}
       </span>
       <span>1st: {name(s.firstEligible)}{box(s.firstEligible)} · 2nd: {name(s.secondEligible)}{box(s.secondEligible)}</span>
       {s.active !== null && <strong className="chip acting">Acting: <FactionMark faction={s.active} />{name(s.active)}</strong>}

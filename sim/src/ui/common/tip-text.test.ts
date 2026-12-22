@@ -3,16 +3,16 @@ import { tipParts } from "./tip-text.ts";
 
 describe("tipParts", () => {
   it("splits sentences into paragraphs and lifts the closing rule cite", () => {
-    const text = "Pick one option per space. Place up to 3 Troops. Or, in a Mountain space, replace 2 Police with 1 State Base (at most 2 Bases there). In one space you may pay for Civic Action (06 s2.1).";
+    const text = "Pick one option per space. Place up to 3 Troops. Or, in a Mountain space, replace 2 Police with 1 State Base (at most 2 Bases there). In one space you may pay for Civic Action (Rule 3.2.1).";
     expect(tipParts(text)).toEqual({
       paragraphs: ["Pick one option per space.", "Place up to 3 Troops.", "Or, in a Mountain space, replace 2 Police with 1 State Base (at most 2 Bases there).", "In one space you may pay for Civic Action."],
-      cite: "06 s2.1",
+      cite: "Rule 3.2.1",
     });
   });
 
   it("keeps a cite with several sections and a plain text without one", () => {
-    expect(tipParts("Move Troops. Roll a die (06 s3.4, 09 s3).").cite).toBe("06 s3.4, 09 s3");
-    expect(tipParts("06 s4.1 · Prototype assumption PA-06")).toEqual({ paragraphs: ["06 s4.1 · Prototype assumption PA-06"], cite: null });
+    expect(tipParts("Move Troops. Roll a die (Rule 4.2.4, 7.2).").cite).toBe("Rule 4.2.4, 7.2");
+    expect(tipParts("Rule 3.3.1 (Rally)")).toEqual({ paragraphs: ["Rule 3.3.1 (Rally)"], cite: null });
   });
 
   it("does not split inside a number or after a lowercase word", () => {

@@ -4,7 +4,7 @@
 import { applyEffect } from "./effects/index.ts";
 import { logEntry } from "./log.ts";
 import { pickRandom, rollDie } from "./rng.ts";
-import type { AssumptionRef, Effect, GameState, JsonValue, LogEntry, LogKind, RuleRef, Ruleset } from "./types.ts";
+import type { AssumptionRef, Effect, GameState, JsonObject, JsonValue, LogEntry, LogKind, RuleRef, Ruleset } from "./types.ts";
 
 export interface Participant {
   readonly space: string;
@@ -38,7 +38,7 @@ export interface Exec {
   write(update: (state: GameState) => GameState): void;
   log(kind: LogKind, data: Readonly<Record<string, JsonValue>>, ruleRef?: RuleRef | null, assumptionRef?: AssumptionRef | null): void;
   /** Roll one die from the session generator and log it (05 s8 item 2, PA-13). */
-  roll(purpose: string, ruleRef: RuleRef): number;
+  roll(purpose: string, ruleRef: RuleRef, details?: (value: number) => JsonObject): number;
   /** Pick one item at random from the session generator and log it (PA-13). */
   pick<T extends JsonValue>(items: readonly T[], purpose: string, ruleRef: RuleRef): T;
 }
@@ -83,11 +83,11 @@ export function createExec(ruleset: Ruleset, start: GameState, preview = false, 
     log(kind, data, ruleRef = null, assumptionRef = null) {
       entries.push(logEntry(state, kind, data, ruleRef, assumptionRef));
     },
-    roll(purpose, ruleRef) {
+    roll(purpose, ruleRef, details) {
       if (preview) throw new PreviewStop(purpose);
       const drawn = rollDie(state.rng);
       state = { ...state, rng: drawn.rng };
-      entries.push(logEntry(state, "DieRolled", { purpose, raw: drawn.value, result: drawn.value }, ruleRef, "PA-13"));
+      entries.push(logEntry(state, "DieRolled", { purpose, raw: drawn.value, result: drawn.value, ...details?.(drawn.value) }, ruleRef, "PA-13"));
       return drawn.value;
     },
     pick(items, purpose, ruleRef) {

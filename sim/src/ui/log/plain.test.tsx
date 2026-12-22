@@ -16,7 +16,7 @@ const view = boardView(kurdish.ruleset, kurdish.data, turnOf("pkk"));
 let n = 0;
 function entry(kind: string, data: Record<string, unknown>, extra: Partial<HistoryEntry> = {}): HistoryEntry {
   n += 1;
-  return { entry_id: `E${String(n)}`, action_id: "A", n, kind, state_seq: 1, rule_ref: null, assumption_ref: null, data: JSON.stringify(data), text: "old technical text", cause: null, cardTitle: null, ...extra };
+  return { entry_id: `E${String(n)}`, action_id: "A", n, kind, state_seq: 1, rule_ref: null, assumption_ref: null, data: JSON.stringify(data), text: "old technical text", cause: null, cardTitle: null, rule: null, testRule: null, note: null, ...extra };
 }
 const one = (e: HistoryEntry, actor: string | null = "pkk"): string => plainLines([e], view, actor, false)[0]?.text ?? "";
 const rally = { kind: "action", id: "pkk.rally", label: "Rally" } as const;
@@ -31,15 +31,15 @@ describe("plain sentences per log kind", () => {
     [entry("ChoiceMade", { faction: "pkk", choice: "Hakkari" }), 'PKK chose "Hakkari".'],
     [entry("ChoiceMade", { faction: "pkk", spaces: ["sirnak", "hakkari"] }), "PKK picked Şırnak, Hakkari."],
     [entry("ChoiceMade", { freeAction: "pkk.attack", locations: ["sirnak"] }), "PKK planned a free Attack in Şırnak."],
-    [entry("DieRolled", { purpose: "attackResult", space: "hakkari", roll: 2, guerrillas: 3, hit: true }), "Attack in Hakkari: rolled 2 against 3 Guerrillas, a hit."],
+    [entry("DieRolled", { purpose: "attackResult", space: "hakkari", roll: 2, guerrillas: 3, hit: true }), "Attack in Hakkari: rolled 2. It needs 3 or less, the number of Guerrillas there. Hit."],
     [entry("ControlChanged", { space: "hakkari", before: "state", after: "pkk" }), "Hakkari: Control passed from State to PKK."],
     [entry("ControlChanged", { space: "sirnak", before: null, after: "pkk" }), "Şırnak: Control passed from no one to PKK."],
     [entry("EligibilityChanged", { firstEligible: "pkk", secondEligible: "state" }), "Next card: PKK is First Eligible, State is Second Eligible."],
     [entry("PhaseStarted", { phase: "civicAction" }), "Civic Action (State) phase started."],
     [entry("PhaseEnded", { phase: "upkeep" }), "Upkeep phase ended."],
     [entry("ValidationPassed", { command: "Advance" }), "The move was checked and is legal."],
-    [entry("GameEnded", { winner: "pkk", reason: "finalScoring" }), "Game over: PKK wins (Final Scoring)."],
-    [entry("StopRuleFlag", { rule: 3, faction: "state" }), "Design note: stop rule 3 flagged for State."],
+    [entry("GameEnded", { winner: "pkk", reason: "finalScoring" }), "Game over: PKK wins at final scoring."],
+    [entry("StopRuleFlag", { rule: 3, faction: "state" }), "For the designer, no effect on the game: this action of the State needs a check."],
     [entry("Undo", {}), "The last action was undone."],
   ])("%#", (e, text) => {
     expect(one(e)).toBe(text);
@@ -49,10 +49,12 @@ describe("plain sentences per log kind", () => {
 describe("plain sentences per effect", () => {
   it.each([
     [entry("EffectApplied", { effect: "adjustTrack", track: "legitimacy", before: 10, after: 8, lost: 0 }), "Legitimacy fell by 2 (10 → 8)."],
-    [entry("EffectApplied", { effect: "adjustTrack", track: "europe", before: 5, after: 5, lost: 1 }), "Europe stayed at 5 (1 over the track limit)."],
+    [entry("EffectApplied", { effect: "adjustTrack", track: "europe", before: 5, after: 5, lost: 1 }), "Europe stayed at 5 (1 more not applied: the track is at its limit)."],
+    [entry("EffectApplied", { effect: "overflow", track: "resources.state", source: "legitimacy", unpaid: 1, cost: 2, before: 3, after: 1, lost: 0 }), "Legitimacy is already at its lowest, so State Resources must pay 2 instead (3 → 1)."],
+    [entry("EffectApplied", { effect: "overflow", track: "resources.state", source: "legitimacy", unpaid: 1, cost: 2, before: 0, after: 0, lost: 2 }), "Legitimacy is already at its lowest, so State Resources must pay 2 instead (0 → 0). Only 0 of the 2 could be paid."],
     [entry("EffectApplied", { effect: "setTrack", track: "posture.kdp", before: "host", after: "tolerant" }), "KDP posture changed from Host to Tolerant."],
     [entry("EffectApplied", { effect: "stepOrdinal", track: "emergencyRule", before: "ohal", after: "ohalExtendedPowers", lost: 0 }), "Emergency Rule changed from OHAL to OHAL Extended Powers."],
-    [entry("EffectApplied", { effect: "setFlag", flag: "law3175", before: false, after: true }), "Law 3175 is now in force."],
+    [entry("EffectApplied", { effect: "setFlag", flag: "law3175", before: false, after: true }), "Law 3175 is now in force: the State may recruit Village Guards."],
     [entry("EffectApplied", { effect: "placePieces", piece: "guerrilla", space: "hakkari", face: "underground", count: 2 }, { cause: event }), 'PKK placed 2 Underground Guerrillas in Hakkari (Event "Eruh and Şemdinli (15 Aug 1984)", shaded).'],
     [entry("EffectApplied", { effect: "movePieces", piece: "guerrilla", from: "kdp-zone", to: "hakkari", face: "underground", arrive: "active", count: 1 }), "PKK moved 1 Underground Guerrilla from KDP Zone to Hakkari, now Active."],
     [entry("EffectApplied", { effect: "removePieces", piece: "troops", space: "hakkari", face: "default", count: 2, to: "available" }), "2 Troops removed from Hakkari."],
@@ -85,21 +87,21 @@ describe("fallbacks, folding, filtering", () => {
 
   it("folds a cost and its Resources change into one line with the cause", () => {
     const lines = plainLines([
-      entry("CostPaid", { faction: "pkk", track: "resources.pkk", amount: 1, location: "bingol-tunceli" }, { cause: rally, rule_ref: "06 s4.1" }),
+      entry("CostPaid", { faction: "pkk", track: "resources.pkk", amount: 1, location: "bingol-tunceli" }, { cause: rally, rule: { key: "3.3.1", label: "Rule 3.3.1 (Rally)" } }),
       entry("EffectApplied", { effect: "adjustTrack", track: "resources.pkk", before: 5, after: 4, lost: 0 }),
       entry("EffectApplied", { effect: "placePieces", piece: "guerrilla", space: "bingol-tunceli", face: "underground", count: 1 }, { cause: rally }),
     ], view, "pkk", true);
     expect(lines.map((l) => l.text)).toEqual(["PKK spent 1 Resource for Rally in Bingöl-Tunceli (5 → 4).", "PKK placed 1 Underground Guerrilla in Bingöl-Tunceli (Rally)."]);
-    expect(lines[0]?.ref).toBe("06 s4.1");
+    expect(lines[0]?.rule).toEqual({ key: "3.3.1", label: "Rule 3.3.1 (Rally)" });
   });
 
   it("drops bookkeeping only for the Last action box and keeps rule refs out of the text", () => {
-    const es = [entry("PhaseStarted", { phase: "upkeep" }), entry("ValidationPassed", {}), entry("ControlChanged", { space: "sirnak", before: null, after: "pkk" }, { rule_ref: "coin.control", assumption_ref: "PA-06" })];
+    const es = [entry("PhaseStarted", { phase: "upkeep" }), entry("ValidationPassed", {}), entry("ControlChanged", { space: "sirnak", before: null, after: "pkk" }, { rule: { key: "1.5", label: "Rule 1.5 (Control)" } })];
     expect(plainLines(es, view, null, true).map((l) => l.text)).toEqual(["Şırnak: Control passed from no one to PKK."]);
     expect(plainLines(es, view, null, false)).toHaveLength(3);
     const ref = plainLines(es, view, null, true)[0];
-    expect(ref?.text).not.toMatch(/coin\.control|PA-06/);
-    expect(ref?.ref).toBe("coin.control · Prototype assumption PA-06");
+    expect(ref?.text).not.toContain("Rule");
+    expect(ref?.rule?.label).toBe("Rule 1.5 (Control)");
   });
 
   it("reads an older session's row from its data, not its stored technical text", () => {
@@ -121,11 +123,11 @@ describe("fallbacks, folding, filtering", () => {
 
 describe("Tip and LogLines (R7)", () => {
   it("opens on focus with the rule reference and closes with Esc", async () => {
-    render(<Tip text="06 s4.1"><button type="button">line</button></Tip>);
+    render(<Tip text="Rule 3.3.1 (Rally)"><button type="button">line</button></Tip>);
     fireEvent.focus(screen.getByRole("button", { name: "line" }));
-    await waitFor(() => { expect(screen.getAllByText("06 s4.1").length).toBeGreaterThan(0); });
+    await waitFor(() => { expect(screen.getAllByText("Rule 3.3.1 (Rally)").length).toBeGreaterThan(0); });
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
-    await waitFor(() => { expect(screen.queryAllByText("06 s4.1")).toHaveLength(0); });
+    await waitFor(() => { expect(screen.queryAllByText("Rule 3.3.1 (Rally)")).toHaveLength(0); });
   });
 
   it("renders a line with no reference without a hover target", () => {
@@ -136,27 +138,25 @@ describe("Tip and LogLines (R7)", () => {
 });
 
 describe("Rule text in a log line (P4-08)", () => {
-  const item = { action: { faction: "pkk" }, entries: [entry("ControlChanged", { space: "sirnak", before: null, after: "pkk" }, { rule_ref: "06 s3.2" }), entry("CardRevealed", { card: "DK-001", type: "event" })], notes: 0 } as unknown as HistoryItem;
-  const found = { ref: "06 s3.2", sections: [{ cite: "06 s3.2", file: "06-operations.md", section: "3.2", heading: "Cross-Border", text: "Pay 2 Resources.", subsections: ["3.2.1 Access"] }], missing: ["06 s9.9"], other: ["DD-19.4"] };
+  const rule = { key: "4.2.2", label: "Rule 4.2.2 (Cross-Border)" };
+  const item = { action: { faction: "pkk" }, entries: [entry("ControlChanged", { space: "sirnak", before: null, after: "pkk" }, { rule }), entry("CardRevealed", { card: "DK-001", type: "event" })], notes: 0 } as unknown as HistoryItem;
+  const found = { label: rule.label, text: "Pay **2 Resources**.\n\n- One\n- Two" };
 
-  it("opens the research text of the line's rule ref on request and closes it again", async () => {
+  it("opens the printed rule behind the line on request and closes it again", async () => {
     const lookup = vi.fn(() => Promise.resolve(found));
     render(<LogLines item={item} view={view} playerOnly onRule={lookup} />);
     expect(screen.getAllByRole("button", { name: /Rule text/ })).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "Rule text for 06 s3.2" }));
-    await waitFor(() => { expect(screen.getByText("Pay 2 Resources.")).toBeTruthy(); });
-    expect(lookup).toHaveBeenCalledWith("06 s3.2");
-    expect(screen.getByText("06 s3.2 Cross-Border (06-operations.md)")).toBeTruthy();
-    expect(screen.getByText("Subsections: 3.2.1 Access")).toBeTruthy();
-    expect(screen.getByText("The research files have no text for: 06 s9.9.")).toBeTruthy();
-    expect(screen.getByText("These references are not research sections, so they have no text here: DD-19.4.")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Rule text for 06 s3.2" }));
-    expect(screen.queryByText("Pay 2 Resources.")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Rule text for Rule 4.2.2 (Cross-Border)" }));
+    await waitFor(() => { expect(screen.getByText("2 Resources")).toBeTruthy(); });
+    expect(lookup).toHaveBeenCalledWith("4.2.2");
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toContain("One");
+    fireEvent.click(screen.getByRole("button", { name: "Rule text for Rule 4.2.2 (Cross-Border)" }));
+    expect(screen.queryByText("2 Resources")).toBeNull();
   });
 
   it("shows the failure when the lookup fails and offers no button without a lookup", async () => {
     render(<LogLines item={item} view={view} playerOnly onRule={() => Promise.reject(new ApiError(0, "offline", null))} />);
-    fireEvent.click(screen.getByRole("button", { name: "Rule text for 06 s3.2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Rule text for Rule 4.2.2 (Cross-Border)" }));
     await waitFor(() => { expect(screen.getByRole("alert").textContent).toContain("offline"); });
     cleanup();
     render(<LogLines item={item} view={view} playerOnly />);

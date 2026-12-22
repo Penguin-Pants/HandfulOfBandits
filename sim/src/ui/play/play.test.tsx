@@ -34,11 +34,11 @@ describe("Play undo (T-UI-04)", () => {
     });
     vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<Play api={mockApi({ session, legal, undo, history: played })} sessionId="S" />);
-    expect(await screen.findByLabelText("Current card DK-012")).toBeTruthy();
+    expect(await screen.findByLabelText(`Current card ${kurdish.ruleset.cards["DK-012"]?.title ?? ""}`)).toBeTruthy();
     expect(screen.getByRole("heading", { name: /^State (First|Second) Eligible/ })).toBeTruthy();
     menu("Game", "Undo");
     await waitFor(() => { expect(undo).toHaveBeenCalledWith("S", "S-A3", "S-A3"); });
-    expect(await screen.findByLabelText("Current card DK-001")).toBeTruthy();
+    expect(await screen.findByLabelText(`Current card ${kurdish.ruleset.cards["DK-001"]?.title ?? ""}`)).toBeTruthy();
     expect(screen.getByRole("heading", { name: /^PKK (First|Second) Eligible/ })).toBeTruthy();
   });
 });
@@ -48,7 +48,7 @@ describe("Play end session (T-UI-06)", () => {
     const session = () => Promise.resolve({ session: { name: "t", status: "active" } as SessionRow, head: head("S-A3", "DK-012", "state") });
     const onExit = vi.fn();
     render(<Play api={mockApi({ session, legal: () => Promise.resolve(legalFor("state")), history: played, endSession: () => Promise.reject(new ApiError(0, "The app cannot reach its server.", null)) })} sessionId="S" onExit={onExit} />);
-    await screen.findByLabelText("Current card DK-012");
+    await screen.findByLabelText(`Current card ${kurdish.ruleset.cards["DK-012"]?.title ?? ""}`);
     menu("Game", "End session");
     fireEvent.click(await screen.findByRole("button", { name: "Skip and end" }));
     expect((await screen.findAllByRole("alert")).map((a) => a.textContent)).toEqual(["The session did not end. The app cannot reach its server."]);
@@ -71,22 +71,22 @@ describe("Play branch (P4-04)", () => {
     });
     vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<Play api={mockApi({ session, legal, history, branch })} sessionId="S" />);
-    await screen.findByLabelText("Current card DK-012");
+    await screen.findByLabelText(`Current card ${kurdish.ruleset.cards["DK-012"]?.title ?? ""}`);
     menu("Game", "History");
     // Neither a pending action (open Operation) nor the head (S-A3) offers a branch.
-    expect(screen.getAllByRole("button", { name: "Branch from here" })).toHaveLength(1);
-    fireEvent.click(screen.getByRole("button", { name: "Branch from here" }));
+    expect(screen.getAllByRole("button", { name: "Play on from here" })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Play on from here" }));
     await waitFor(() => { expect(branch).toHaveBeenCalledWith("S", "S-A2", "S-A3", "S-A3"); });
-    expect(await screen.findByLabelText("Current card DK-001")).toBeTruthy();
+    expect(await screen.findByLabelText(`Current card ${kurdish.ruleset.cards["DK-001"]?.title ?? ""}`)).toBeTruthy();
   });
 });
 
 describe("Play rule text (P4-08)", () => {
   it("looks up the research text of a Last action line for the session", async () => {
     const h = head("S-A3", "DK-012", "state");
-    const entry = { entry_id: "E1", action_id: "S-A3", n: 1, kind: "ControlChanged", state_seq: 1, rule_ref: "06 s3.2", assumption_ref: null, data: JSON.stringify({ space: "sirnak", before: null, after: "pkk" }), text: "", cause: null, cardTitle: null };
+    const entry = { entry_id: "E1", action_id: "S-A3", n: 1, kind: "ControlChanged", state_seq: 1, rule_ref: "06 s3.2", assumption_ref: null, data: JSON.stringify({ space: "sirnak", before: null, after: "pkk" }), text: "", cause: null, cardTitle: null, rule: { key: "4.2.2", label: "Rule 4.2.2 (Cross-Border)" }, testRule: null, note: null };
     const item = { action: { action_id: "S-A3", summary: "Pass by pkk", status: "committed", faction: "pkk", box: "pass", phase: "card" }, entries: [entry], notes: 0 } as never;
-    const rule = vi.fn(() => Promise.resolve({ ref: "06 s3.2", sections: [{ cite: "06 s3.2", file: "06.md", section: "3.2", heading: "Cross-Border", text: "Pay 2 Resources.", subsections: [] }], missing: [], other: [] }));
+    const rule = vi.fn(() => Promise.resolve({ label: "Rule 4.2.2 (Cross-Border)", text: "Pay 2 Resources." }));
     const api = mockApi({ session: vi.fn(() => Promise.resolve({ session: { name: "t", status: "active" } as SessionRow, head: h })), legal: vi.fn(() => Promise.resolve(legalFor("state"))), history: vi.fn(() => Promise.resolve([item])), rule });
     render(<Play api={api} sessionId="S" />);
     const last = await screen.findByLabelText<HTMLDetailsElement>("Last action");
@@ -95,9 +95,9 @@ describe("Play rule text (P4-08)", () => {
     if (summary === null) throw new Error("Last action summary missing");
     fireEvent.click(summary);
     expect(last.open).toBe(true);
-    fireEvent.click(await screen.findByRole("button", { name: "Rule text for 06 s3.2" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Rule text for Rule 4.2.2 (Cross-Border)" }));
     expect(await screen.findByText("Pay 2 Resources.")).toBeTruthy();
-    expect(rule).toHaveBeenCalledWith("S", "06 s3.2");
+    expect(rule).toHaveBeenCalledWith("S", "4.2.2");
   });
 });
 
@@ -127,7 +127,7 @@ describe("Play map space (UC-4)", () => {
     const h = head("S-A3", "DK-012", "state");
     const api = mockApi({ session: vi.fn(() => Promise.resolve({ session: { name: "t", status: "active" } as SessionRow, head: h })), legal: vi.fn(() => Promise.resolve(legalFor("state"))) });
     render(<Play api={api} sessionId="S" />);
-    await screen.findByLabelText("Current card DK-012");
+    await screen.findByLabelText(`Current card ${kurdish.ruleset.cards["DK-012"]?.title ?? ""}`);
   };
 
   it("Key shows and hides the legend", async () => {
@@ -144,7 +144,7 @@ describe("Play map space (UC-4)", () => {
     render(<Play api={mockApi({ session: () => Promise.resolve({ session: { name: "t", status: "active" } as SessionRow, head: h }), legal: () => Promise.resolve(legalFor("state")) })} sessionId="S" screens={[{ label: "Home", onSelect: onHome }]} />);
     const status = await screen.findByLabelText("Status");
     expect(status.closest('[role="menubar"]')).not.toBeNull();
-    expect(status.textContent).toMatch(/Card \d+ · DK-012/);
+    expect(status.textContent).toMatch(/Card \d+ · /);
     menu("Game", "Home");
     expect(onHome).toHaveBeenCalledOnce();
     for (const top of ["Game", "View", "Map", "Help"]) expect(screen.getByRole("menuitem", { name: top })).toBeTruthy();
@@ -275,7 +275,7 @@ describe("Play hidden markers (P4-07)", () => {
     const h: Head = { actionId: "S-A3", stateHash: "S-A3", state, derived: null as never, view: boardView(kurdish.ruleset, kurdish.data, state) };
     const api = mockApi({ session: vi.fn(() => Promise.resolve({ session: { name: "t", status: "active" } as SessionRow, head: h })), legal: vi.fn(() => Promise.resolve(legalFor("state"))) });
     render(<Play api={api} sessionId="S" />);
-    await screen.findByLabelText("Current card DK-012");
+    await screen.findByLabelText(`Current card ${kurdish.ruleset.cards["DK-012"]?.title ?? ""}`);
     menu("View", "Key");
     menu("View", "Map navigation");
     fireEvent.change(screen.getByLabelText("Find space"), { target: { value: "sirnak" } });
@@ -332,9 +332,9 @@ describe("Play first card and Undo (UI simplification)", () => {
     const branch = vi.fn(() => { n = 2; return Promise.resolve({ branchId: "B2", head: setupHead() }); });
     vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<Play api={mockApi({ session, legal, submit: submit as never, branch, history: () => Promise.resolve([setupItem("S-A1"), setupItem("S-A2")]) })} sessionId="S" />);
-    await screen.findByLabelText("Current card DK-012");
+    await screen.findByLabelText(`Current card ${kurdish.ruleset.cards["DK-012"]?.title ?? ""}`);
     menu("Game", "History");
-    fireEvent.click(screen.getByRole("button", { name: "Branch from here" }));
+    fireEvent.click(screen.getByRole("button", { name: "Play on from here" }));
     await waitFor(() => { expect(branch).toHaveBeenCalled(); });
     await waitFor(() => { expect(submit).toHaveBeenCalledTimes(2); });
   });
@@ -342,7 +342,7 @@ describe("Play first card and Undo (UI simplification)", () => {
   it("does not reveal outside setup", async () => {
     const submit = vi.fn();
     render(<Play api={mockApi({ session: () => Promise.resolve({ session: { name: "t", status: "active" } as SessionRow, head: head("S-A3", "DK-012", "state") }), legal: () => Promise.resolve({ ...legalFor("state"), advance: true }), submit })} sessionId="S" />);
-    await screen.findByLabelText("Current card DK-012");
+    await screen.findByLabelText(`Current card ${kurdish.ruleset.cards["DK-012"]?.title ?? ""}`);
     expect(submit).not.toHaveBeenCalled();
   });
 
@@ -362,7 +362,7 @@ describe("Play theme", () => {
   it("uses the COIN play theme and the COIN menu bar", async () => {
     const session = vi.fn(() => Promise.resolve({ session: { name: "t", status: "active" } as SessionRow, head: head("S-A3", "DK-012", "state") }));
     render(<Play api={mockApi({ session, legal: vi.fn(() => Promise.resolve(legalFor("state"))), history: played })} sessionId="S" />);
-    await screen.findByLabelText("Current card DK-012");
+    await screen.findByLabelText(`Current card ${kurdish.ruleset.cards["DK-012"]?.title ?? ""}`);
     expect(document.querySelector(".play-screen")?.classList.contains("coin-play")).toBe(true);
     expect(screen.getByRole("menubar").classList.contains("menubar-coin")).toBe(true);
   });
