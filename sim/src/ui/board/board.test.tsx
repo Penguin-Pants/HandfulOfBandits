@@ -290,7 +290,7 @@ describe("map tooltip", () => {
     fireEvent.contextMenu(space("Şırnak"));
     expect(screen.getByRole("tooltip").textContent).toContain("Candidate target.");
     fireEvent.contextMenu(space("Hakkari"));
-    expect(screen.getByRole("tooltip").textContent).toContain("Not a standalone target.");
+    expect(screen.getByRole("tooltip").textContent).toContain("This space is not legal for this choice now. For an Operation or Special Activity, click the space to see the rule and the reason.");
   });
 });
 

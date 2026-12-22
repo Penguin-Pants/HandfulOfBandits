@@ -4,6 +4,7 @@
 import { useState } from "react";
 import type { AnyCommand, BoardView, LegalChoices } from "../api.ts";
 import { words } from "../common/names.ts";
+import { RuleLinks } from "../common/RuleLinks.tsx";
 import { Stepper } from "../common/Stepper.tsx";
 import { AgitationSpend } from "./AgitationSpend.tsx";
 import { LegalPoliticsForm } from "./LegalPoliticsForm.tsx";
@@ -60,7 +61,7 @@ export function PropagandaPanel({ view, legal, selected, onCommit, human = null,
       </div>
       {legal.violations?.map((v, i) => (
         <p key={i} className="bad">
-          {v.message}
+          <RuleLinks text={v.message} />
         </p>
       ))}
       {statePart !== null && <p aria-label="State bot part">{statePartText(phase, statePart, name)} Add your PKK part, or Advance for none.</p>}

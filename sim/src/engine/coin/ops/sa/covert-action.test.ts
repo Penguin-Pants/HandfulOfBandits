@@ -39,7 +39,7 @@ describe("Covert Action conditions (06 s3.5)", () => {
   it("needs Legitimacy 4 or more", () => {
     expect(codes(setTrack(c3(), "legitimacy", 4), covert())).toEqual([]);
     expect(codes(setTrack(c3(), "legitimacy", 3), covert())).toEqual(["covertLegitimacy"]);
-    expect(engine.validate(ruleset, setTrack(c3(), "legitimacy", 3), covert()).violations[0]?.message).toBe("Covert Action needs Legitimacy 4 or more. Legitimacy is 3.");
+    expect(engine.validate(ruleset, setTrack(c3(), "legitimacy", 3), covert()).violations[0]?.message).toBe("Legitimacy is 3. Rule 4.2.5 (Covert Action): Covert Action needs Legitimacy 4 or more. Choose another Special Activity.");
   });
 
   it("targets exactly 1 space with State Control, Police and an Underground Guerrilla", () => {

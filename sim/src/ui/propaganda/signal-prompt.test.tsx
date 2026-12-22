@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { turnOf } from "../../../test/board.ts";
 import { kurdish } from "../../../test/kurdish-package.ts";
 import { boardView } from "../../server/view.ts";
-import type { Api } from "../api.ts";
+import { ApiError, type Api } from "../api.ts";
 import { SignalPrompt, SIGNAL_SETTING, signalEnabled } from "./SignalPrompt.tsx";
 
 // Propaganda prompt (P4-14; 07 s4.4): asks once per round, stores a `legal-politics-signal` note.
@@ -45,6 +45,18 @@ it("does not ask again when this round already has an answer, but asks for anoth
   cleanup();
   render_([note(view.status.propagandaRound + 1, ["legal-politics-signal"]), note(view.status.propagandaRound, ["balance"])]);
   expect(await screen.findByRole("button", { name: "Yes" })).toBeTruthy();
+});
+
+it("says that an answer was not saved and keeps the question, or that the earlier answer did not load", async () => {
+  const down = () => Promise.reject(new ApiError(0, "The app cannot reach its server.", null));
+  const show = (api: Partial<Api>) => render(<SignalPrompt api={api as Api} sessionId="s" view={view} headActionId="a1" pathIds={["a0", "a1"]} focus={focus} />);
+  show({ annotations: () => Promise.resolve([]), annotate: down });
+  fireEvent.click(await screen.findByRole("button", { name: "Yes" }));
+  expect((await screen.findByRole("alert")).textContent).toBe("Your answer was not saved. The app cannot reach its server. Select Yes or No again.");
+  expect(screen.getByRole("button", { name: "Yes" })).toBeTruthy();
+  cleanup();
+  show({ annotations: down });
+  expect((await screen.findByRole("alert")).textContent).toBe("Your earlier answer did not load. The app cannot reach its server.");
 });
 
 it("asks again after a fork when the earlier answer is on another branch", async () => {

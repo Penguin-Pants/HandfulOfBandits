@@ -79,21 +79,21 @@ describe("Setup editor", () => {
   });
 
   it("shows each issue in its row and blocks Save on errors", async () => {
-    const checkVariant = vi.fn(() => Promise.resolve(result({ scenario: "short" }, [issue("spaces.camp.pieces", "camp", "1 of police exceed the limit of 0"), issue("", "police", "7 on the map + 0 out of play = 7, but pieces.yaml has 5.")])));
+    const checkVariant = vi.fn(() => Promise.resolve(result({ scenario: "short" }, [issue("spaces.camp.pieces", "camp", "This space has 1 Police. The stacking limit here is 0. Remove some."), issue("", "police", "The setup uses 7 Police (7 on the map, 0 Out of Play), but the game has 5.")])));
     renderSetup(checkVariant);
     const camp = (await screen.findByText("Camp")).closest("tr");
     if (camp === null) throw new Error("no row");
-    expect(within(camp).getByText(/exceed the limit of 0/)).toBeTruthy();
+    expect(within(camp).getByText(/The stacking limit here is 0/)).toBeTruthy();
     const totals = screen.getByText(/^Police: /).closest("tr");
     if (totals === null) throw new Error("no totals row");
-    expect(within(totals).getByText(/pieces.yaml has 5/)).toBeTruthy();
+    expect(within(totals).getByText(/but the game has 5/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Variant name"), { target: { value: "mine" } });
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save variant" }).disabled).toBe(true);
   });
 
   it("saves, offers Replace when the name exists, and resets", async () => {
     const saveVariant = vi.fn()
-      .mockRejectedValueOnce(new ApiError(409, "Variant \"mine\" exists. Replace it or choose another name.", null))
+      .mockRejectedValueOnce(new ApiError(409, "A variant with the name \"mine\" exists. Replace it or choose another name.", null))
       .mockResolvedValueOnce({ name: "mine", ok: true, hash: "d".repeat(64), issues: [] });
     const { checkVariant } = renderSetup(undefined, saveVariant);
     fireEvent.change(await screen.findByLabelText("Town Police"), { target: { value: "3" } });
@@ -108,13 +108,13 @@ describe("Setup editor", () => {
   });
 
   it("keeps an imported file that fails the schema out of the editor (PR #130 review)", async () => {
-    const bad = { overlay: { scenario: "short", spaces: { town: null } }, yaml: null, ok: false, hash: null, issues: [{ level: "error" as const, code: "V-SCHEMA" as const, file: "variants/draft.yaml", path: "spaces.town", id: "draft", message: "Invalid input: expected object, received null" }], changes: [], setup: null };
+    const bad = { overlay: { scenario: "short", spaces: { town: null } }, yaml: null, ok: false, hash: null, issues: [{ level: "error" as const, code: "V-SCHEMA" as const, file: "variants/draft.yaml", path: "spaces.town", id: "draft", message: "The value is missing or has the wrong type. Enter a group of fields." }], changes: [], setup: null };
     const checkVariant = vi.fn((body: { overlay?: unknown; text?: string }) => Promise.resolve(body.text === undefined ? result(body.overlay) : bad));
     renderSetup(checkVariant);
     await screen.findByLabelText("Town Police");
     fireEvent.change(screen.getByLabelText("Import YAML"), { target: { files: [new File(["x"], "bad.yaml")] } });
-    await screen.findByText(/does not match the variant schema/);
-    expect(screen.getByText(/spaces.town: Invalid input/)).toBeTruthy();
+    await screen.findByText(/The file is not a valid variant/);
+    expect(screen.getByText(/Field spaces.town: The value is missing/)).toBeTruthy();
     expect(screen.getByText("Police: 2 on map + 3 Available + 0 Out of Play = 5 of 5")).toBeTruthy();
   });
 

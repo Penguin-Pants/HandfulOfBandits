@@ -8,8 +8,9 @@ import type { CommandHandler, Effect, FactionId, GameState, Ruleset, Violation }
 import type { ActionPart } from "./ops/action.ts";
 import { adjustEurope, space } from "./ops/common.ts";
 import { BINGOL_TUNCELI, FACTION, LEGACY_BINGOL_MUS, TRACK } from "./ops/ids.ts";
-import { activeFaction, BOX, legalBoxes, placeCylinder, sequenceViolations } from "./sequence/ct.ts";
+import { activeFaction, BOX, firstChoice, legalBoxes, placeCylinder, sequenceViolations } from "./sequence/ct.ts";
 import { availableFrom, SWITCH } from "./switches.ts";
+import { boxName, cite, listed } from "./say.ts";
 
 const ruleRef = "07 s7.2";
 /** The `ruleRef` of every restraint effect. The no-effect rule skips them (DEC-95). */
@@ -39,13 +40,13 @@ export function restraintEffect(ruleset: Ruleset, state: GameState, faction: Fac
   return faction === FACTION.state && !restraint ? "marker" : "breach";
 }
 
-/** The approved warning for a ceasefire effect (docs/prototype/30 s2.2). */
+/** The approved warning for a ceasefire effect (docs/prototype/30 s2.2), after its rule number. */
 function warning(faction: FactionId, effect: "none" | "marker" | "breach"): Violation[] {
   const text = effect === "none" ? null
     : faction === FACTION.pkk ? "This breaks the ceasefire: PKK Restraint Broken, Ceasefire to None, Europe -1."
     : effect === "marker" ? "This places the State Restraint Broken marker. The State can no longer accept this ceasefire."
     : "This breaks the ceasefire: State Restraint Broken, Ceasefire to None, Legitimacy -2.";
-  return text === null ? [] : [{ code: "ceasefireBreach", message: text, ruleRef, location: null }];
+  return text === null ? [] : [{ code: "ceasefireBreach", message: `${cite("8.6")}: ${text}`, ruleRef, location: null }];
 }
 
 /** Breach warnings for validation (05 s4 item 6). */
@@ -90,13 +91,13 @@ export const declareCeasefireHandler: CommandHandler = {
   ruleRef: "07 s7.1",
   check(ruleset, state, command) {
     const v = (code: string, message: string): Violation[] => [{ code, message, ruleRef: "07 s7.1", location: null }];
-    if (command["faction"] !== FACTION.pkk) return [...v("ceasefireFaction", "Only the PKK declares a ceasefire (07 s7.1)."), ...sequenceViolations(ruleset, state, command["faction"], BOX.limitedOp)];
+    if (command["faction"] !== FACTION.pkk) return [...v("ceasefireFaction", `The State cannot declare a ceasefire. ${cite("8.6")}: only the PKK declares one. The State may accept it in the Legal Politics step. Choose another action.`), ...sequenceViolations(ruleset, state, command["faction"], BOX.limitedOp)];
     const active = activeFaction(state);
-    if (active === FACTION.pkk && !legalBoxes(ruleset, state, active).includes(BOX.limitedOp)) return v("ceasefireBox", "Declare Ceasefire uses the Limited Op box.");
+    if (active === FACTION.pkk && !legalBoxes(ruleset, state, active).includes(BOX.limitedOp)) return v("ceasefireBox", `${firstChoice(state)}The Limited Op box is not open to the PKK. ${cite("8.6")}: Declare Ceasefire uses that box. Choose ${listed(legalBoxes(ruleset, state, active).map(boxName), "or")}.`);
     const seq = sequenceViolations(ruleset, state, command["faction"], BOX.limitedOp);
     if (seq.length > 0) return seq;
-    if (state.flags[SWITCH.declareCeasefire] !== true) return v("ceasefireCampaign", `Declare Ceasefire is ${availableFrom(ruleset, SWITCH.declareCeasefire)}.`);
-    if (state.tracks[CEASEFIRE] !== "none") return v("ceasefireActive", "A ceasefire is already in force.");
+    if (state.flags[SWITCH.declareCeasefire] !== true) return v("ceasefireCampaign", `The Campaign is ${state.turn.campaign ?? "not set"}. ${cite("8.6")}: Declare Ceasefire is ${availableFrom(ruleset, SWITCH.declareCeasefire)}. Choose another action.`);
+    if (state.tracks[CEASEFIRE] !== "none") return v("ceasefireActive", `Ceasefire is at ${state.tracks[CEASEFIRE] === "declared" ? "Declared" : "Reciprocal Restraint"}. ${cite("8.6")}: the PKK may declare one only when Ceasefire is at None. Choose another action.`);
     return [];
   },
   execute(ctx) {

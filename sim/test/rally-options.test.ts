@@ -6,8 +6,8 @@ import { rallyOptions, type RallyOptionsResult } from "../src/engine/coin/ops/pk
 import type { AnyCommand, GameState } from "../src/engine/core/types.ts";
 import { engine, op, ruleset, setMarkers, setPieces, setTrack, turnOf, withRoll } from "./board.ts";
 
-const NO_BASE = "No PKK Base is Available.";
-const NO_GUERRILLA = "No Guerrilla is Available.";
+const NO_BASE = "The plan needs 1 PKK Base. Available has no PKK Bases. Rule 1.4.2 (Finite supply): a Rally cannot place more than Available holds. When none is Available, take one from another location. Choose a source or another option.";
+const NO_GUERRILLA = "Available has no Guerrillas. Rule 1.4.2 (Finite supply): when none is Available, take a Guerrilla from another location. Choose a source or another option.";
 const ROLL_NOTE = "Depends on the Host Pressure roll. Checked at Commit.";
 
 const query = (state: GameState, command: AnyCommand): RallyOptionsResult => {
@@ -38,14 +38,14 @@ describe("Rally options: SA timing and Resources", () => {
     expect(r.planWide).toEqual([]);
     expect(flag(r, "sirnak", "place")).toEqual(legal);
     expect(flag(r, "sirnak", "flip")).toEqual(legal);
-    expect(flag(r, "sirnak", "base")).toMatchObject({ legal: false, reason: "A Base replaces 2 Guerrillas." });
+    expect(flag(r, "sirnak", "base")).toMatchObject({ legal: false, reason: "Şırnak has 1 Guerrilla. Rule 3.3.1 (Rally): a new PKK Base replaces 2 Guerrillas in the same location. Choose another option or location." });
     expect(r.spaces["sirnak"]?.limit).toBe(2);
     expect(r.strip).toEqual({ now: 0, sa: { id: "pkk.extort", timing: "before", cost: 0, counted: true, rolls: false }, afterSa: 1, rallyCost: 1, left: 0 });
   });
 
   it("no Extort, one Underground Guerrilla: flip is illegal with the no-effect reason", () => {
     const r = query(lone, rally({ sirnak: { option: "place" } }));
-    expect(flag(r, "sirnak", "flip")).toMatchObject({ legal: false, reason: expect.stringContaining("Nothing would happen in sirnak") as unknown });
+    expect(flag(r, "sirnak", "flip")).toMatchObject({ legal: false, reason: expect.stringContaining("This Rally changes nothing in Şırnak.") as unknown });
   });
 
   it("Extort after with 0 Resources: cannotPay once, flip legal, base illegal", () => {
@@ -99,7 +99,7 @@ describe("Rally options: rolling SA (Host Pressure)", () => {
     const empty = setPieces(setPieces(lone, "kdp-zone", "guerrilla", 0), "kdp-zone", "pkkBase", 0);
     for (const timing of ["before", "after"] as const) {
       const r = query(empty, rally({ sirnak: { option: "flip" } }, pressure("kdp-zone", timing)));
-      expect(flag(r, "sirnak", "flip")).toMatchObject({ legal: false, reason: expect.stringContaining("Nothing would happen in sirnak") as unknown });
+      expect(flag(r, "sirnak", "flip")).toMatchObject({ legal: false, reason: expect.stringContaining("This Rally changes nothing in Şırnak.") as unknown });
       expect(r.strip.sa).toMatchObject({ counted: false, rolls: false });
     }
   });
@@ -137,7 +137,7 @@ describe("Rally options: invalid parts are dropped from the probe (D6 as revised
     const started = Date.now();
     const r = query(lone, command);
     expect(Date.now() - started).toBeLessThan(1000);
-    expect(flag(r, "sirnak", "place")).toMatchObject({ legal: false, reason: "Not that many Coercion markers here." });
+    expect(flag(r, "sirnak", "place")).toMatchObject({ legal: false, reason: "You planned to remove 5000000 Coercion markers from Şırnak. It has no Coercion markers. Rule 3.6.2 (Agitation): Agitation removes only markers in the space. Enter 0." });
   });
 
   it("a location named like an inherited object key is refused, not thrown (PR 190 review)", () => {
@@ -155,7 +155,7 @@ describe("Rally options: invalid parts are dropped from the probe (D6 as revised
     const command = rally({ nowhere: { option: "place" }, sirnak: { option: "place" } });
     const r = query(setTrack(lone, "ceasefire", "reciprocalRestraint"), command);
     expect(flag(r, "nowhere", "place")?.legal).toBe(false);
-    expect(flag(r, "sirnak", "base")).toMatchObject({ legal: false, reason: "A Base replaces 2 Guerrillas." });
+    expect(flag(r, "sirnak", "base")).toMatchObject({ legal: false, reason: "Şırnak has 1 Guerrilla. Rule 3.3.1 (Rally): a new PKK Base replaces 2 Guerrillas in the same location. Choose another option or location." });
   });
 
   it("an unknown space with Agitation and an after SA does not stop the query", () => {
@@ -212,7 +212,7 @@ describe("Rally options: supply per pool (step 5a)", () => {
     const board = bare(pool(guerrillas(guerrillas(start, "mardin", 2), "elazig", 2), "pkkBase", 1), "pkkBase");
     const r = query(board, rally({ mardin: { option: "base" }, elazig: { option: "base" } }));
     expect(flag(r, "mardin", "base")).toEqual(legal);
-    expect(flag(r, "elazig", "base")).toMatchObject({ legal: false, reason: NO_BASE });
+    expect(flag(r, "elazig", "base")).toMatchObject({ legal: false, reason: NO_BASE.replace("needs 1 PKK Base. Available has no PKK Bases", "needs 2 PKK Bases. Available has 1 PKK Base") });
   });
 
   it("no Guerrilla Available, base in A before place in B: B places the returned Guerrillas", () => {
@@ -230,7 +230,7 @@ describe("Rally options: supply per pool (step 5a)", () => {
   it("1 PKK Base Available, A (1 Guerrilla) and B (2 Guerrillas) both base: A is dropped, so B's base is legal", () => {
     const board = pool(guerrillas(guerrillas(start, "mardin", 1), "elazig", 2), "pkkBase", 1);
     const r = query(board, rally({ mardin: { option: "base" }, elazig: { option: "base" } }));
-    expect(flag(r, "mardin", "base")).toMatchObject({ legal: false, reason: "A Base replaces 2 Guerrillas." });
+    expect(flag(r, "mardin", "base")).toMatchObject({ legal: false, reason: "Mardin has 1 Guerrilla. Rule 3.3.1 (Rally): a new PKK Base replaces 2 Guerrillas in the same location. Choose another option or location." });
     expect(flag(r, "elazig", "base")).toEqual(legal);
   });
 

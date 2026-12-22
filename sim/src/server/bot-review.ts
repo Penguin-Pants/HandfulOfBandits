@@ -6,6 +6,7 @@ import type { LogEntryRow } from "../store/repos/log-entries.ts";
 import { cardTitle, causeOf } from "./cause.ts";
 import { actionForms } from "./forms.ts";
 import type { HistoryEntry } from "./service.ts";
+import { promptText } from "./text.ts";
 import { boardView, type BoardView } from "./view.ts";
 
 export interface BotReviewStep {
@@ -54,7 +55,7 @@ export function reviewSteps(
     const side = command.type === "ChooseEvent" ? command["side"] : null;
     const label = title === null ? actionForms.find(f => f.id === step.name)?.label : typeof side === "string" ? `${title} (${side})` : title;
     const pending = command.type === "ChooseOperation" && index === parts.length - 1 ? root.after.pending : null;
-    const notice = pending?.prompt ?? step.notice ?? (step.name === "pkk.ambush" && step.locations !== undefined ? "Ambush resolved before the Attack roll in each affected space." : undefined);
+    const notice = (pending === null ? undefined : promptText(pending.prompt)) ?? step.notice ?? (step.name === "pkk.ambush" && step.locations !== undefined ? "Ambush resolved before the Attack roll in each affected space." : undefined);
     return {
       name: step.name, ...(label === undefined ? {} : { label }), faction,
       locations: step.locations ?? [],

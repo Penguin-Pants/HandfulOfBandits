@@ -4,8 +4,9 @@
 import { Tip } from "../common/Tip.tsx";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { confirmWarnings } from "../common/confirm.ts";
-import type { Api, AnyCommand, BoardView, CommandValidation, LegalChoices, RallyOptionFlag } from "../api.ts";
+import { errorText, type Api, type AnyCommand, type BoardView, type CommandValidation, type LegalChoices, type RallyOptionFlag } from "../api.ts";
 import { words } from "../common/names.ts";
+import { RuleLinks } from "../common/RuleLinks.tsx";
 import { FactionMark } from "../common/FactionMark.tsx";
 import { previewLine } from "../log/plain.ts";
 import { EligibilityTrack } from "./EligibilityTrack.tsx";
@@ -64,6 +65,9 @@ export function FactionPanel({ onTargets, api, sessionId, view, legal, plan, dis
   const targetIds = plan.target === "sa" ? saForm?.locations : form?.locations;
   useEffect(() => { onTargets?.(targetIds ?? null); return () => {onTargets?.(null);}; }, [targetIds, onTargets]);
   const locations = plan.op.locations;
+  /** A failed check of the plan: its text, and the count that starts it again. */
+  const [checkError, setCheckError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const rallyKey = JSON.stringify([box, op, plan.op, sa, saTiming, plan.sa]);
   const rallyControls = validation?.rallyKey === rallyKey ? validation.result.rallyAgitation : undefined;
   // DEC-97: Agitate is offered only in spaces the server marks eligible, so a stale pick drops out.
@@ -104,10 +108,11 @@ export function FactionPanel({ onTargets, api, sessionId, view, legal, plan, dis
       return;
     }
     let live = true;
-    void api.validate(sessionId, command).then((r) => { if (live) setValidation({ key, rallyKey, op, result: r }); });
+    setCheckError(null);
+    api.validate(sessionId, command).then((r) => { if (live) setValidation({ key, rallyKey, op, result: r }); }, (e: unknown) => { if (live) setCheckError(errorText(e)); });
     return () => { live = false; };
-    // The command is rebuilt each render; `key` is its stable identity, so it is the only dependency.
-  }, [key]);
+    // The command is rebuilt each render; `key` is its stable identity. `attempt` checks it again.
+  }, [key, attempt]);
 
   // R22 (plan 48 Phase 3 step 6): a fresh result that marks the chosen option illegal sets it back
   // to the field default (place). Never on an uncertain flag; never when the default is chosen, so
@@ -204,12 +209,12 @@ export function FactionPanel({ onTargets, api, sessionId, view, legal, plan, dis
         <ul className="operation-list" aria-label="Operations">
           {actions.filter((a) => a.kind === "op").map((a) => (
             <li key={a.id}>
-              <OpTip action={a} disabled={!a.ok && box !== "opSa"} text={a.ok || box !== "opSa" ? a.summary : `${a.summary} No legal standalone plan; a preceding SA may make one.`}>
+              <OpTip action={a} disabled={!a.ok && box !== "opSa"} text={a.ok || box !== "opSa" ? a.summary : `${a.summary} No location is legal for it alone. A Special Activity before it can change that.`}>
                 <button type="button" disabled={!a.ok && box !== "opSa"} aria-pressed={op === a.id} onClick={() => { setOp(a.id); }}>
                   {a.label}
                 </button>
               </OpTip>{" "}
-              <span className="muted">{a.cost}</span> {a.ok ? <Tip text={a.locations.map(spaceName).join(", ")}><span tabIndex={0}>OK{a.locations.length === 0 ? "" : ` in ${where(a.locations)}`}</span></Tip> : <span className="bad">{a.reason}</span>}
+              <span className="muted">{a.cost}</span> {a.ok ? <Tip text={a.locations.map(spaceName).join(", ")}><span tabIndex={0}>OK{a.locations.length === 0 ? "" : ` in ${where(a.locations)}`}</span></Tip> : <span className="bad"><RuleLinks text={a.reason ?? ""} /></span>}
             </li>
           ))}
         </ul>
@@ -244,7 +249,7 @@ export function FactionPanel({ onTargets, api, sessionId, view, legal, plan, dis
             <div className="row" role="group" aria-label="Sub-action">
               <span className="stepper-label">{words(form.subAction.id)} in</span>
               {agitating && rallyControls === undefined && <p className="hint">Agitation options appear after Rally placement is valid.</p>}
-              {agitating && rallyControls !== undefined && pickable.length === 0 && <p className="hint">No selected space can Agitate.</p>}
+              {agitating && rallyControls !== undefined && pickable.length === 0 && <p className="hint"><RuleLinks text="No selected space can Agitate. Rule 3.6.2 (Agitation): Agitation needs a domestic space with a PKK Base or PKK Control. During a Rally, ERNK also permits a City with a Guerrilla. Select another space to Agitate." /></p>}
               {pickable.map((loc) => (
                 <button key={loc} type="button" aria-pressed={subSpaces.includes(loc)} onClick={() => { setSubSpaces(subSpaces.includes(loc) ? subSpaces.filter(s => s !== loc) : (form.subAction?.maxSpaces ?? 1) === 1 ? [loc] : [...subSpaces, loc].slice(-(form.subAction?.maxSpaces ?? 1))); }}>
                   {view.spaces.find((s) => s.id === loc)?.name ?? words(loc)}
@@ -260,17 +265,17 @@ export function FactionPanel({ onTargets, api, sessionId, view, legal, plan, dis
           )}
         </>
       )}
+      {checkError !== null && command !== null && <div className="row"><p className="bad" role="alert">The app could not check this plan. {checkError}</p><button type="button" onClick={() => { setAttempt(attempt + 1); }}>Check again</button></div>}
       {result !== null && (
         <div aria-label="Validation">
           {/* With Rally options, plan-wide errors show once in the header (R21 f). */}
           {result.violations.filter((v) => result.rallyOptions === undefined || v.location !== null).map((v, i) => (
             <p key={i} className="bad">
-              {v.location === null ? "" : `${spaceName(v.location)}: `}
-              {v.message} {v.ruleRef === null ? "" : `(${v.ruleRef})`}
+              <RuleLinks text={v.message} />
             </p>
           ))}
           {result.warnings.map((w, i) => (
-            <p key={`w${String(i)}`} className="warn" role="alert">{w.message} {w.ruleRef === null ? "" : `(${w.ruleRef})`}</p>
+            <p key={`w${String(i)}`} className="warn" role="alert"><RuleLinks text={w.message} /></p>
           ))}
           {result.ok && (
             <ul aria-label="Preview">

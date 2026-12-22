@@ -14,7 +14,7 @@ import { asObject, asString } from "../plan.ts";
 import { actionHandlers } from "../registry.ts";
 import { mapSupply } from "../take.ts";
 import { readAgitation } from "./agitation.ts";
-import { agitateViolations, baseShort, guerrillaShort, NO_BASE_AVAILABLE, NO_GUERRILLA_AVAILABLE, rally, RALLY_OPTIONS, rallyDemand, rallyPlaceLimit, rallyPlacement, rallySpaceViolations, type RallyOption } from "./rally.ts";
+import { agitateViolations, baseShort, guerrillaShort, NO_GUERRILLA_AVAILABLE, noBaseAvailable, rally, RALLY_OPTIONS, rallyDemand, rallyPlaceLimit, rallyPlacement, rallySpaceViolations, type RallyOption } from "./rally.ts";
 
 /** One option of one space. `uncertain`: enabled, but only Commit can judge it. */
 export interface RallyOptionFlag {
@@ -162,7 +162,7 @@ export function rallyOptions(ruleset: Ruleset, original: GameState, command: Any
       if (rallyDemand(ruleset, board, part, l).bases === 0) continue;
       // DEC-107: an empty pool stays open while the map holds a piece to take; Commit judges the draft.
       if (baseShort(board, basing + 1, mapSupply(ruleset, board, PIECE.pkkBase, l))) {
-        if (l === target) return grey(NO_BASE_AVAILABLE);
+        if (l === target) return grey(noBaseAvailable(board, basing + 1));
         part = only(part, part.locations.filter((x) => x !== l));
       } else {
         basing += 1;

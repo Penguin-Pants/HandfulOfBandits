@@ -7,8 +7,9 @@ import type { GameState, JsonObject, Ruleset, Violation } from "../../core/types
 import { resources } from "../ops/common.ts";
 import { FACTION, TRACK } from "../ops/ids.ts";
 import { asObject } from "../ops/plan.ts";
-import { agitationCost, agitationExecute, agitationViolations, canAgitate, readAgitation } from "../ops/pkk/agitation.ts";
-import { civicCost, civicExecute, civicViolations, readCivic } from "../ops/state/civic-action.ts";
+import { agitateWhereMessage, agitationCost, agitationExecute, agitationViolations, badSpendMessage, canAgitate, readAgitation } from "../ops/pkk/agitation.ts";
+import { badCivicSpend, civicCost, civicExecute, civicViolations, readCivic } from "../ops/state/civic-action.ts";
+import { APP_FAULT, cannotPayMessage, cite } from "../say.ts";
 import { violation, type PropagandaPhase } from "./phase.ts";
 
 function entries(choice: JsonObject | null): [string, JsonObject][] | null {
@@ -28,21 +29,21 @@ export const civicActionPhase: PropagandaPhase = {
   ruleRef: "05 s6.6",
   check(ruleset: Ruleset, state: GameState, choice) {
     const list = entries(choice);
-    if (list === null) return [violation("badChoice", "spaces must map spaces to Civic Action spends.", "05 s6.6")];
+    if (list === null) return [violation("badChoice", `The app sent an incomplete Civic Action choice. ${APP_FAULT}`, "05 s6.6")];
     const out: Violation[] = [];
     let spent = 0;
     for (const [space, params] of list) {
       const spend = readCivic(params);
       if (spend === null) {
-        out.push(violation("civicBadSpend", "Civic Action spend is not well formed.", "07 s1.3", space));
+        out.push(violation("civicBadSpend", badCivicSpend(ruleset, space), "07 s1.3", space));
         continue;
       }
       out.push(...civicViolations(ruleset, state, space, spend, true));
       spent += civicCost(ruleset, spend);
     }
     const cap = Math.floor(Number(state.tracks[TRACK.legitimacy]) / param(ruleset, "civicAction.capDivisor", "number"));
-    if (spent > cap) out.push(violation("civicCap", `State spending in this phase is capped at ${String(cap)} (Legitimacy / 2).`, "05 s6.6"));
-    if (spent > resources(ruleset, state, FACTION.state)) out.push(violation("cannotPay", `Civic Action costs ${String(spent)}; the State cannot pay.`, "05 s6.6"));
+    if (spent > cap) out.push(violation("civicCap", `The plan spends ${String(spent)} Resources on Civic Action. Legitimacy is ${String(state.tracks[TRACK.legitimacy])}. ${cite("6.6")}: total spending cannot exceed half of Legitimacy, rounded down. Spend ${String(cap)} or less.`, "05 s6.6"));
+    if (spent > resources(ruleset, state, FACTION.state)) out.push(violation("cannotPay", cannotPayMessage(FACTION.state, "This Civic Action", spent, resources(ruleset, state, FACTION.state), "Plan fewer steps."), "05 s6.6"));
     return out;
   },
   run(ctx, choice) {
@@ -58,20 +59,20 @@ export const agitationPhase: PropagandaPhase = {
   ruleRef: "05 s6.6",
   check(ruleset, state, choice) {
     const list = entries(choice);
-    if (list === null) return [violation("badChoice", "spaces must map spaces to Agitation spends.", "05 s6.6")];
+    if (list === null) return [violation("badChoice", `The app sent an incomplete Agitation choice. ${APP_FAULT}`, "05 s6.6")];
     const out: Violation[] = [];
     let spent = 0;
     for (const [space, params] of list) {
       const spend = readAgitation(params);
       if (spend === null) {
-        out.push(violation("agitateBadSpend", "Agitation spend is not well formed.", "07 s1.3", space));
+        out.push(violation("agitateBadSpend", badSpendMessage(ruleset, space), "07 s1.3", space));
         continue;
       }
-      if (!canAgitate(ruleset, state, space, { rally: false })) out.push(violation("agitateWhere", "Agitation needs a domestic space with a PKK Base or PKK Control (rules 3.6.2).", "07 s1.3", space));
+      if (!canAgitate(ruleset, state, space, { rally: false })) out.push(violation("agitateWhere", agitateWhereMessage(ruleset, space), "07 s1.3", space));
       out.push(...agitationViolations(ruleset, state, space, spend));
       spent += agitationCost(ruleset, state, space, spend);
     }
-    if (spent > resources(ruleset, state, FACTION.pkk)) out.push(violation("cannotPay", `Agitation costs ${String(spent)}; the PKK cannot pay.`, "05 s6.6"));
+    if (spent > resources(ruleset, state, FACTION.pkk)) out.push(violation("cannotPay", cannotPayMessage(FACTION.pkk, "This Agitation", spent, resources(ruleset, state, FACTION.pkk), "Plan fewer steps."), "05 s6.6"));
     return out;
   },
   run(ctx, choice) {

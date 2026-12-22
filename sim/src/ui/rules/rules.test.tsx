@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { RulesBook } from "../api.ts";
+import { ApiError, type RulesBook } from "../api.ts";
 import { mockApi } from "../../../test/ui/mock-api.ts";
 import { App } from "../App.tsx";
 import { Rules } from "./Rules.tsx";
@@ -65,7 +65,7 @@ describe("Rules", () => {
   });
 
   it("reports a load failure", async () => {
-    render(<Rules api={mockApi({ rulesBook: () => Promise.reject(new Error("down")) })} />);
+    render(<Rules api={mockApi({ rulesBook: () => Promise.reject(new ApiError(0, "down", null)) })} />);
     await waitFor(() => { expect(screen.getByRole("alert").textContent).toContain("down"); });
   });
 });

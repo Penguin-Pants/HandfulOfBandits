@@ -10,6 +10,7 @@ import { ceasefireStep } from "./ceasefire-step.ts";
 import { adjustEurope, controlOf, markers, space } from "../ops/common.ts";
 import { FACTION, MARKER, TRACK } from "../ops/ids.ts";
 import { violation, type PropagandaPhase } from "./phase.ts";
+import { cite } from "../say.ts";
 
 const ruleRef = "07 s6.4";
 const LEGAL = "legalSpace";
@@ -47,9 +48,10 @@ function legalPartyActive(state: GameState): boolean {
 /** Violations for a State closure filing (07 s6.3). */
 export function closureViolations(ruleset: Ruleset, state: GameState): Violation[] {
   const ref = "07 s6.3";
-  if (!legalPartyActive(state)) return [violation("closureSpace", "A closure case needs Legal Space Open or Prosecuted.", ref)];
-  if (officeSpaces(ruleset, state).length === 0) return [violation("closureOffice", "A closure case needs at least 1 Office on the map.", ref)];
-  if (state.flags[CASE] === true) return [violation("closurePending", "A Closure Case marker is already on the track.", ref)];
+  const rule = `${cite("8.5")}: the State may file a case only if Legal Space is Open or Prosecuted. A case also needs an Office on the map and no Closure Case marker on the track. Continue without a filing.`;
+  if (!legalPartyActive(state)) return [violation("closureSpace", `Legal Space is ${state.tracks[LEGAL] === "banned" ? "Banned" : "Absent"}. ${rule}`, ref)];
+  if (officeSpaces(ruleset, state).length === 0) return [violation("closureOffice", `No Office is on the map. ${rule}`, ref)];
+  if (state.flags[CASE] === true) return [violation("closurePending", `A Closure Case marker is already on the track. ${rule}`, ref)];
   return [];
 }
 

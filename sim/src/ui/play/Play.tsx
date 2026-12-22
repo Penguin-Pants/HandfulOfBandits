@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
 import { MenuBar, type Menu } from "../common/MenuBar.tsx";
 import type { AnyCommand, Api, BoardView, BotReview, BotReviewStep, CategoryRow, HistoryItem, LegalChoices, RuleLookup, SessionRow } from "../api.ts";
-import { ApiError } from "../api.ts";
+import { errorText, mayHaveRun } from "../api.ts";
 import { createFocusStore } from "../focus-store.ts";
 import { Help } from "../help/Help.tsx";
 import { HistoryDrawer } from "../history/HistoryDrawer.tsx";
@@ -16,6 +16,7 @@ import { Legend, SpaceDetail } from "../board/Board.tsx";
 import { MAP_MODES, MapCanvas, type MapControls, type MapMode } from "../board/MapCanvas.tsx";
 import { withoutHidden } from "../board/markers.tsx";
 import { words } from "../common/names.ts";
+import { RuleLinks } from "../common/RuleLinks.tsx";
 import { ActiveCards } from "../cards/ActiveCards.tsx";
 import { CardFace, EventPanel } from "../event/EventPanel.tsx";
 import { PivotalPanel } from "../pivotal/PivotalPanel.tsx";
@@ -224,7 +225,7 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
       setCategories(c);
       return true;
     } catch (e) {
-      if (version === loadVersion.current) setLoadError(e instanceof Error ? e.message : String(e));
+      if (version === loadVersion.current) setLoadError(errorText(e));
       return false;
     }
   }, [api, sessionId]);
@@ -272,8 +273,8 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
         }
       }).catch((e: unknown) => {
         if (!current()) return;
-        if (reviewMode && pacing === speedVersion.current && (!(e instanceof ApiError) || e.status >= 500)) uncertain.current = { source: data, faction: botToAct };
-        setBotError(e instanceof Error ? e.message : String(e));
+        if (reviewMode && pacing === speedVersion.current && mayHaveRun(e)) uncertain.current = { source: data, faction: botToAct };
+        setBotError(errorText(e));
       }).finally(() => {
         if (reviewMode && version === requestVersion.current) setRequestPending(false);
       });
@@ -324,11 +325,11 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
       await load();
     } catch (e) {
       if (!current()) return;
-      const message = e instanceof Error ? e.message : String(e);
+      const message = errorText(e);
       if (jointFaction === null) setError(message);
       else {
         retryJoint.current = { at: boardKey(data), command };
-        if (pacing === speedVersion.current && (!(e instanceof ApiError) || e.status >= 500)) uncertain.current = { source: data, faction: jointFaction };
+        if (pacing === speedVersion.current && mayHaveRun(e)) uncertain.current = { source: data, faction: jointFaction };
         setBotError(message);
       }
     } finally {
@@ -380,7 +381,7 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
   // The session start and the first card reveal are both setup actions: nothing before play to undo.
   const undoable = history.some((h) => h.action.status !== "undone" && h.action.phase !== "setup");
   const pathIds = useMemo(() => history.filter((h) => h.action.status !== "undone").map((h) => h.action.action_id), [history]);
-  const loadFailure = loadError === null ? null : <div><p role="alert">Could not load session: {loadError}</p><button type="button" onClick={() => void (botError === null ? load() : retryBot())}>Retry</button><button type="button" onClick={onExit}>Home</button></div>;
+  const loadFailure = loadError === null ? null : <div className="panel"><p role="alert" className="bad">The game did not load. {loadError}</p><button type="button" onClick={() => void (botError === null ? load() : retryBot())}>Retry</button><button type="button" onClick={onExit}>Home</button></div>;
   if (data === null || legal === null) return <div className="screen">{loadFailure ?? <p>Loading…</p>}</div>;
   const view = reviewStep?.view ?? data.head.view;
   const lastItem = history.filter((h) => h.action.status !== "undone").at(-1);
@@ -426,14 +427,14 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
       let at = { actionId: data.head.actionId, stateHash: data.head.stateHash };
       for (let i = 0; i < steps; i++) {
         const result = await api.undo(sessionId, at.actionId, at.stateHash);
-        if (result.undoneAfterRandom) setError(`Undid ${result.undone}. It used a random result; the undo is flagged.`);
+        if (result.undoneAfterRandom) setError("The last action is undone. It used a random result, so the game log marks this undo.");
         const head = result.state;
         if (head === undefined) break;
         at = { actionId: head.actionId, stateHash: head.stateHash };
       }
       last.current = { id: null, at: null };
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
     } finally {
       rewinding.current = false;
       stepped.current = null;
@@ -450,7 +451,7 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
       await api.branch(sessionId, actionId, data.head.actionId, data.head.stateHash);
       last.current = { id: null, at: null };
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
     } finally {
       rewinding.current = false;
       // A branch can return to a head the bot already stepped from, or to the setup head the UI
@@ -461,7 +462,12 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
     }
   };
   const end = async (debrief: string | null): Promise<void> => {
-    await api.endSession(sessionId, debrief);
+    try {
+      await api.endSession(sessionId, debrief);
+    } catch (e) {
+      setError(`The session did not end. ${errorText(e)}`);
+      return;
+    }
     setEnding(false);
     onExit?.();
   };
@@ -470,7 +476,8 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
   const botTurn = botToAct !== null && statePart === null;
   const board = hideCovert ? withoutHidden(view) : view;
   const detail = board.spaces.find((s) => s.id === focused);
-  const eventOpen = legal.boxes?.some((b) => b.box === "event" && b.allowed) ?? false;
+  const eventBox = legal.boxes?.find((b) => b.box === "event");
+  const eventOpen = eventBox?.allowed ?? false;
   const selectSpeed = (choice: BotSpeedChoice): void => {
     if (choice === speed) return;
     clearTimeout(botTimer.current);
@@ -538,7 +545,8 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
       <div className="play">
         <div className="play-main">
           {loadFailure}
-          {error !== null && <p className="bad">{error}</p>}
+          {/* A card, because the table behind it is dark: red text on it is not readable. */}
+          {error !== null && !ending && <div className="panel"><p className="bad" role="alert"><RuleLinks text={error} /></p></div>}
           {review !== null && reviewStep !== undefined && cues !== undefined && <BotReviewPanel step={reviewStep} cues={cues} index={review.index} total={review.steps.length} onNext={advanceReview} onLocate={id => { mapControls.current?.frame([id]); }} />}
           <div className="panel map-panel">
             <div className="map-body">
@@ -567,7 +575,7 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
               <p>{words(botToAct)} bot ({seats[botToAct] ?? ""}) is choosing…</p>
             </section>
           )}
-          {botError !== null && <section className="panel" aria-label="Bot error"><p role="alert" className="bad">{botError}</p>{loadError === null && <button type="button" onClick={() => void retryBot()}>Retry</button>}</section>}
+          {botError !== null && <section className="panel" aria-label="Bot error"><p role="alert" className="bad"><RuleLinks text={botError} /></p>{loadError === null && <button type="button" onClick={() => void retryBot()}>Retry</button>}</section>}
           {!botTurn && legal.faction !== null && <FactionPanel onTargets={setFactionTargets} api={api} sessionId={sessionId} view={view} legal={legal} plan={plans.faction} dispatch={toFaction} onCommit={(c) => void commit(c)} onDraft={(c) => { draft.current = c; }} />}
           {(botTurn || view.status.phase === "pivotal" || view.status.phase === "propaganda") && <CardFace view={view} />}
           {botTurn ? null : view.status.phase === "pivotal" ? <PivotalPanel key={view.status.pending?.id} view={view} onCommit={c => void commit(c)} api={api} sessionId={sessionId} forms={legal.forms ?? []} plan={plans.event} dispatch={toEvent} onTargets={setEventTargets} onFreeAction={(open) => { dispatch({ type: "activate", owner: open ? "event" : "faction" }); }} /> : view.status.phase === "propaganda" ? (
@@ -576,7 +584,7 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
               <PropagandaPanel view={view} legal={legal} selected={plans.faction.op.locations} onCommit={(c) => void commit(c)} human={human} statePart={statePart} pkkOptions={pkkOptions} />
             </>
           ) : (
-            <EventPanel onTargets={setEventTargets} api={api} sessionId={sessionId} view={view} faction={legal.faction} eventOpen={eventOpen} onCommit={(c) => void commit(c)} forms={legal.forms ?? []} plan={plans.event} dispatch={toEvent} onFreeAction={(open) => { dispatch({ type: "activate", owner: open ? "event" : "faction" }); }} />
+            <EventPanel onTargets={setEventTargets} api={api} sessionId={sessionId} view={view} faction={legal.faction} eventOpen={eventOpen} closedReason={eventBox?.reason ?? null} onCommit={(c) => void commit(c)} forms={legal.forms ?? []} plan={plans.event} dispatch={toEvent} onFreeAction={(open) => { dispatch({ type: "activate", owner: open ? "event" : "faction" }); }} />
           )}
           <ActiveCards view={view} />
           <LastAction item={lastItem} view={view} onRule={onRule} />
@@ -585,6 +593,7 @@ function SessionPlay({ api, sessionId, screens = [], onExit, onOpenState }: Play
       </div>
       {ending && (
         <div className="overlay">
+          {error !== null && <div className="panel"><p className="bad" role="alert">{error}</p></div>}
           <EndSession onEnd={(d) => void end(d)} onCancel={() => { setEnding(false); }} />
         </div>
       )}

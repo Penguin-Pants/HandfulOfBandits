@@ -30,14 +30,14 @@ describe("Declare Ceasefire (07 s7.1)", () => {
     expect(codes(at(turnOf("pkk"), "declared"), declare())).toEqual(["ceasefireActive"]);
     expect(codes(c3(turnOf("state")), declare("state"))).toContain("ceasefireFaction");
     const second = { ...c3(turnOf("state")), initiative: { ...c3(turnOf("state")).initiative, boxes: { ...c3(turnOf("state")).initiative.boxes, state: "limitedOp" }, actedThisCard: ["state"] } };
-    expect(engine.validate(ruleset, second, declare()).violations.map((v) => v.message)).toEqual(["Declare Ceasefire uses the Limited Op box."]);
+    expect(engine.validate(ruleset, second, declare()).violations.map((v) => v.message)).toEqual(["The State chose Limited Op. The Limited Op box is not open to the PKK. Rule 8.6 (Ceasefire): Declare Ceasefire uses that box. Choose Op Only, Op + SA or Pass."]);
   });
 });
 
 describe("Ceasefire restrictions and breach (07 s7.2)", () => {
   it("PKK Attack while Declared breaks it: PKK Restraint Broken, Ceasefire None, Europe -1, with a warning first", () => {
     const board = setTrack(withRoll(at(turnOf("pkk"), "declared"), 6), "europe", 2);
-    expect(warnings(board, attack)).toEqual(["This breaks the ceasefire: PKK Restraint Broken, Ceasefire to None, Europe -1."]);
+    expect(warnings(board, attack)).toEqual(["Rule 8.6 (Ceasefire): This breaks the ceasefire: PKK Restraint Broken, Ceasefire to None, Europe -1."]);
     const { state } = play(board, attack);
     expect([state.tracks["ceasefire"], state.tracks["europe"], rb(state, "pkk")]).toEqual(["none", 1, 1]);
   });
@@ -52,11 +52,11 @@ describe("Ceasefire restrictions and breach (07 s7.2)", () => {
 
   it("State Assault while Declared places the State marker only; from Reciprocal Restraint it breaks it, Legitimacy -2", () => {
     const declared = activeBotan(at(turnOf("state"), "declared"));
-    expect(warnings(declared, assault)).toEqual(["This places the State Restraint Broken marker. The State can no longer accept this ceasefire."]);
+    expect(warnings(declared, assault)).toEqual(["Rule 8.6 (Ceasefire): This places the State Restraint Broken marker. The State can no longer accept this ceasefire."]);
     const one = play(declared, assault).state;
     expect([one.tracks["ceasefire"], one.tracks["legitimacy"], rb(one, "state")]).toEqual(["declared", 10, 1]);
     const restraint = activeBotan(at(turnOf("state"), "reciprocalRestraint"));
-    expect(warnings(restraint, assault)).toEqual(["This breaks the ceasefire: State Restraint Broken, Ceasefire to None, Legitimacy -2."]);
+    expect(warnings(restraint, assault)).toEqual(["Rule 8.6 (Ceasefire): This breaks the ceasefire: State Restraint Broken, Ceasefire to None, Legitimacy -2."]);
     const two = play(restraint, assault).state;
     expect([two.tracks["ceasefire"], two.tracks["legitimacy"], rb(two, "state")]).toEqual(["none", 8, 1]);
   });
@@ -87,7 +87,7 @@ describe("Ceasefire restrictions and breach (07 s7.2)", () => {
     const event = { type: "ChooseEvent", faction: "pkk", side: "shaded", answers: [answer] };
     // DK-002 targets Siirt (DD-22); the 1984 setup leaves it empty, so give the Ambush a State piece to remove.
     const board = setPieces(withCard(at(turnOf("pkk"), "declared"), "DK-002"), "siirt", "troops", 2);
-    expect(engine.validate(ruleset, board, event).warnings.map((w) => w.message)).toEqual(["This breaks the ceasefire: PKK Restraint Broken, Ceasefire to None, Europe -1."]);
+    expect(engine.validate(ruleset, board, event).warnings.map((w) => w.message)).toEqual(["Rule 8.6 (Ceasefire): This breaks the ceasefire: PKK Restraint Broken, Ceasefire to None, Europe -1."]);
     expect(engine.validate(ruleset, withCard(c3(turnOf("pkk")), "DK-002"), event).warnings).toEqual([]);
   });
 });

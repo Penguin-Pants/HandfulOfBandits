@@ -40,7 +40,7 @@ describe("Pivotal window (05 s4; doc 31 s1)", () => {
     const state = { ...open, pending: open.pending === null ? null : { ...open.pending, faction: "state" } };
     expect(codes(state, pivotal("state", "DK-076"))).toEqual(["pivotalCampaign"]);
     const c5 = inCampaign(ruleset, state, "C5");
-    expect(engineMessage(c5, pivotal("state", "DK-098"))).toBe("Coercive Diplomacy on Syria needs: Syria posture is Tolerant or Restricted, and Legitimacy is 5 or more.");
+    expect(engineMessage(c5, pivotal("state", "DK-098"))).toBe("The board does not meet the condition of Coercive Diplomacy on Syria. Rule 5.3 (Pivotal Events): the card needs this condition: Syria posture is Tolerant or Restricted, and Legitimacy is 5 or more. Decline the window to keep the card.");
   });
 });
 
@@ -102,6 +102,12 @@ describe("Area Domination (DK-076)", () => {
     const { state } = play(board, pivotal("state", "DK-076", [sweep(clearance), { locations: ["sirnak"], perLocation: {} }]));
     expect(state.tracks["resources.state"]).toBe(Number(board.tracks["resources.state"]) - 2);
     expect(codes(setTrack(board, "resources.state", 1), pivotal("state", "DK-076", [sweep(clearance), { locations: ["sirnak"], perLocation: {} }]))).toEqual(["cannotPay"]);
+  });
+
+  it("refuses the Assault when the Sweep was skipped, because no Sweep space is left for it", () => {
+    const command = pivotal("state", "DK-076", [null, { locations: ["sirnak"], perLocation: {} }]);
+    expect(codes(open(), command)).toEqual(["eventConstraint"]);
+    expect(engine.validate(ruleset, open(), command).violations[0]?.message).toBe("The free Assault has no permitted space. Rule 5.1 (Executing Events): this card lets it use only the spaces of the action before it, and that action selected none. Skip this action.");
   });
 
   it("Village Clearance may be left out", () => {

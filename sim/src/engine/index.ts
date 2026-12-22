@@ -3,6 +3,7 @@
 // never ships in production (11 P1-10). Production handlers: coin/handlers.ts.
 import { control } from "./coin/derive.ts";
 import { AnswerNeeded } from "./coin/events.ts";
+import { APP_FAULT } from "./coin/say.ts";
 import { startState } from "./coin/setup.ts";
 import { afterCommand } from "./coin/turn.ts";
 import { canonicalHash } from "./core/canonical.ts";
@@ -84,7 +85,7 @@ export function createEngine(handlers: Readonly<Record<string, CommandHandler>>)
   function validate(ruleset: Ruleset, state: GameState, command: AnyCommand): ValidationResult {
     const handler = handlerFor(command.type);
     if (handler === undefined) {
-      const violation = { code: "unknownCommand", message: `No handler for command "${command.type}".`, ruleRef: null, location: null };
+      const violation = { code: "unknownCommand", message: `The app sent an action that the game does not have. ${APP_FAULT}`, ruleRef: null, location: null };
       return { ok: false, violations: [violation], warnings: [], preview: { effects: [] } };
     }
     const violations = handler.check(ruleset, state, command);

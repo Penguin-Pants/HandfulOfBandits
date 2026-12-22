@@ -13,6 +13,7 @@ import { FACE, PIECE } from "./ops/ids.ts";
 import { asList, asObject } from "./ops/plan.ts";
 import { readTakes, sourcesFor, takeProjectionViolations, takeViolations } from "./ops/take.ts";
 import { BOX, placeCylinder } from "./sequence/ct.ts";
+import { APP_FAULT, cite, factionName } from "./say.ts";
 import { notePassOnly } from "./stop-rules.ts";
 const ruleRef = "05 s4";
 const ARGK = "DK-015";
@@ -31,9 +32,9 @@ function preconditionMet(r: Ruleset, s: GameState, card: CardId): boolean {
 function refusal(r: Ruleset, s: GameState, faction: string, card: CardId): Violation[] {
   const data = r.cards[card];
   const fail = (code: string, message: string): Violation[] => [{ code, message, ruleRef, location: null }];
-  if (data?.type !== "pivotal" || !data.encoded || !(s.hands[faction] ?? []).includes(card)) return fail("pivotalPriority", "Only the faction in the open Pivotal window may play its eligible card.");
-  if (!campaignReached(r, s, card)) return fail("pivotalCampaign", `${data.title} is playable from Campaign ${data.campaign}.`);
-  if (!preconditionMet(r, s, card)) return fail("pivotalPrecondition", `${data.title} needs: ${data.precondition?.text ?? ""}.`);
+  if (data?.type !== "pivotal" || !data.encoded || !(s.hands[faction] ?? []).includes(card)) return fail("pivotalPriority", `${data === undefined ? "This card" : data.title} is not a Pivotal Event that ${factionName(faction)} holds. ${cite("5.3")}: each faction plays only its own two Pivotal Events, one time each. Choose a card from that hand.`);
+  if (!campaignReached(r, s, card)) return fail("pivotalCampaign", `The Campaign is ${s.turn.campaign ?? "not set"}. ${cite("5.3")}: ${data.title} is playable from Campaign ${data.campaign}. Decline the window to keep the card.`);
+  if (!preconditionMet(r, s, card)) return fail("pivotalPrecondition", `The board does not meet the condition of ${data.title}. ${cite("5.3")}: the card needs this condition: ${data.precondition?.text ?? "none"}. Decline the window to keep the card.`);
   return [];
 }
 
@@ -94,13 +95,13 @@ export const playPivotalHandler: CommandHandler = {
   ruleRef,
   check(r, s, c) {
     const faction = String(c["faction"]);
-    if (s.turn.phase !== "pivotal" || faction !== s.pending?.faction) return [{code: "pivotalPriority", message: "Only the faction in the open Pivotal window may play its eligible card.", ruleRef, location: null}];
+    if (s.turn.phase !== "pivotal" || faction !== s.pending?.faction) return [{code: "pivotalPriority", message: `${factionName(faction, true)} has no open Pivotal window. ${cite("5.3")}: play a Pivotal Event after a card is revealed and before First Eligible chooses. Second Eligible has priority. Wait for the next window.`, ruleRef, location: null}];
     const card = String(c["card"]);
     const refused = refusal(r, s, faction, card);
     if (refused.length > 0) return refused;
     if (card === ARGK) {
       const placements = asObject(c["placements"]);
-      if (placements === null || Object.entries(placements).some(([id, n]) => typeof n !== "number" || !Number.isSafeInteger(n) || n < 0 || count(s, id, PIECE.pkkBase) === 0) || Object.values(placements).reduce<number>((n, v) => n + Number(v), 0) > param(r, "argk.maxPlace", "number")) return [{code: "pivotalPlacements", message: "Allocate up to the ARGK limit among spaces with PKK Bases.", ruleRef, location: null}];
+      if (placements === null || Object.entries(placements).some(([id, n]) => typeof n !== "number" || !Number.isSafeInteger(n) || n < 0 || count(s, id, PIECE.pkkBase) === 0) || Object.values(placements).reduce<number>((n, v) => n + Number(v), 0) > param(r, "argk.maxPlace", "number")) return [{code: "pivotalPlacements", message: `The Guerrilla placement for ARGK Formed is not valid. ${cite("5.3")}: place up to ${String(param(r, "argk.maxPlace", "number"))} Guerrillas in total among spaces with PKK Bases. Correct the numbers.`, ruleRef, location: null}];
       // DEC-107: map takes, checked as written and on a dry run of the placements.
       const take = asObject(c["take"]) ?? {};
       const part = {locations: Object.keys(take), perLocation: Object.fromEntries(Object.entries(take).map(([id, list]) => [id, {take: list}]))};
@@ -110,7 +111,7 @@ export const playPivotalHandler: CommandHandler = {
       argk(run, c);
       return takeProjectionViolations(part, run.entries);
     }
-    if (c["answers"] !== undefined && !Array.isArray(c["answers"])) return [{code: "badAnswer", message: "Answers must be a list.", ruleRef, location: null}];
+    if (c["answers"] !== undefined && !Array.isArray(c["answers"])) return [{code: "badAnswer", message: `The app sent incomplete choices for the card. ${APP_FAULT}`, ruleRef, location: null}];
     return dryRun(r, s, c).violations;
   },
   execute,
@@ -120,7 +121,7 @@ export const playPivotalHandler: CommandHandler = {
 
 export const pivotalDecisionHandler: CommandHandler = {
   ruleRef,
-  check: (_r, s, c) => s.turn.phase === "pivotal" && c["decisionId"] === s.pending?.id && c["answer"] === "decline" ? [] : [{code: "pivotalAnswer", message: "Decline the current Pivotal window, or play its card.", ruleRef, location: null}],
+  check: (_r, s, c) => s.turn.phase === "pivotal" && c["decisionId"] === s.pending?.id && c["answer"] === "decline" ? [] : [{code: "pivotalAnswer", message: `No open Pivotal window matches this choice. ${cite("5.3")}: the faction with the window plays an eligible card or declines. Use the buttons of the open window.`, ruleRef, location: null}],
   execute(ctx) {
     const pending = ctx.state.pending;
     if (pending === null) throw new Error("No Pivotal decision");

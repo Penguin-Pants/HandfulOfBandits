@@ -139,10 +139,9 @@ function skipped(d: Data, n: ReturnType<typeof namer>, why: string | null): stri
       return "No card left to reveal.";
     case "always":
       return `The Always line of "${str(d["card"])}" needs a choice and was skipped.`;
-    case "specialActivity": {
-      const reasons = str(d["reason"]).split(",").filter((r) => r !== "").map(words);
-      return `The ${words(str(d["action"]).split(".").pop() ?? "")} Special Activity was not carried out${reasons.length === 0 ? "" : `: ${reasons.join(", ")}`}.`;
-    }
+    case "specialActivity":
+      // A log from before `why` has only the violation codes, which mean nothing to a player.
+      return `The ${words(str(d["action"]).split(".").pop() ?? "")} Special Activity did not happen. ${str(d["why"]) || "It was not legal when its turn came."}`;
     case "coerceShift":
       return `Coerce could not shift ${n.space(d["space"])}: a marker blocks it.`;
     case "assault":

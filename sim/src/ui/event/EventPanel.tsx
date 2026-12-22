@@ -2,6 +2,7 @@
 // validates, then asks each open question inline (Decisions, 08 s3.3, `decision.tsx`) until the
 // command is legal. The Event box of the eligibility track focuses this panel.
 import type { ActionForm, Api, AnyCommand, BoardView } from "../api.ts";
+import { RuleLinks } from "../common/RuleLinks.tsx";
 
 type Card = NonNullable<BoardView["status"]["card"]>;
 
@@ -43,6 +44,8 @@ export interface EventPanelProps {
   readonly view: BoardView;
   readonly faction: string | null;
   readonly eventOpen: boolean;
+  /** Why the Event box is closed, from the server. */
+  readonly closedReason?: string | null;
   readonly onCommit: (command: AnyCommand) => void;
   /** Plan forms for a free action's plan. */
   readonly forms: readonly ActionForm[];
@@ -53,10 +56,12 @@ export interface EventPanelProps {
   readonly onFreeAction?: (open: boolean) => void;
 }
 
-export function EventPanel({ onTargets, api, sessionId, view, faction, eventOpen, onCommit, forms, plan, dispatch, onFreeAction }: EventPanelProps) {
+export function EventPanel({ onTargets, api, sessionId, view, faction, eventOpen, closedReason = null, onCommit, forms, plan, dispatch, onFreeAction }: EventPanelProps) {
   const card = view.status.card;
   const { pending, run, answer } = useDecisionFlow({ api, sessionId, onCommit, onTargets, onFreeAction, forms, dispatch, build: (side, answers) => (faction === null ? null : { type: "ChooseEvent", faction, side, answers, chooseMoveFaces: true }) });
   if (card === null) return null;
+  const blocked = !card.encoded ? "The app cannot run this card yet. This is a limit of the app, not a rule. Choose another box."
+    : eventOpen ? null : closedReason ?? "The game waits for another choice, so the Event box is not open now.";
 
   return (
     <section id="event-panel" className="panel card-face" aria-label="Event panel" tabIndex={-1}>
@@ -67,13 +72,13 @@ export function EventPanel({ onTargets, api, sessionId, view, faction, eventOpen
         return (
           <div key={side} className={`event-side ${side}`} data-owner={s.owner ?? "either"}>
             {sideText(side, s)}
-            <button type="button" disabled={!eventOpen || !card.encoded} title={!card.encoded ? "Not encoded." : eventOpen ? "" : "The Event box is not open."} onClick={() => void run(side, [])}>
+            <button type="button" disabled={blocked !== null} title={blocked ?? ""} onClick={() => void run(side, [])}>
               Execute {side}
             </button>
           </div>
         );
       })}
-      {(!eventOpen || !card.encoded) && <p className="hint">{!card.encoded ? "Event unavailable: this card is not encoded." : "Event unavailable: the Event box is closed for the acting faction."}</p>}
+      {blocked !== null && <p className="hint"><RuleLinks text={blocked} /></p>}
       <DecisionView pending={pending} view={view} faction={faction} forms={forms} plan={plan} dispatch={dispatch} answer={answer} />
     </section>
   );

@@ -10,8 +10,8 @@ const ruleset: Ruleset = {
   factions: [{ id: "blue", kind: "player", resourcesTrack: null }],
   pieces: [],
   spaces: [
-    { id: "city", hasSupportScale: true, kind: "domestic", terrain: "city", pop: 2, tags: [] },
-    { id: "box", hasSupportScale: false, kind: "external", terrain: null, pop: 3, tags: [] },
+    { id: "city", name: "city", hasSupportScale: true, kind: "domestic", terrain: "city", pop: 2, tags: [] },
+    { id: "box", name: "box", hasSupportScale: false, kind: "external", terrain: null, pop: 3, tags: [] },
   ],
   tracks: [
     { id: "cash", kind: "numeric", min: 0, max: 9, overflow: null },

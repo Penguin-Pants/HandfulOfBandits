@@ -45,7 +45,7 @@ describe("derived Available (audit Plan 4 V1)", () => {
     hakkari.pieces["troops"] = 17;
     const result = loadPackage({ files, issues: [] });
     expect(result.ok).toBe(false);
-    expect(result.issues).toContainEqual(expect.objectContaining({ level: "error", code: "V-PIECES", id: "troops", message: "31 on the map + 0 out of play = 31, but pieces.yaml has 30." }));
+    expect(result.issues).toContainEqual(expect.objectContaining({ level: "error", code: "V-PIECES", id: "troops", message: "The setup uses 31 Troops (31 on the map, 0 Out of Play), but the game has 30. Remove some or increase the total." }));
   });
 });
 

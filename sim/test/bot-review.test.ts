@@ -100,7 +100,7 @@ describe("committed bot review", () => {
       op: "pkk.attack", locations, sa: { action: "pkk.extort", locations: ["hakkari"], timing: "after" },
     }), "pkk");
     expect(steps.map(s => s.name)).toEqual(["pkk.attack", "pkk.extort"]);
-    expect(steps[1]?.notice).toMatch(/Extort needs an Underground Guerrilla/);
+    expect(steps[1]?.notice).toBe("Extort did not happen. Hakkari has 2 Active Guerrillas and none Underground. Rule 4.3.2 (Extort): Extort activates one Underground Guerrilla in each location.");
     expect(steps[1]?.locations).toEqual([]);
     expect(steps[1]?.entries.map(e => e.kind)).toEqual(["EffectSkipped"]);
   });

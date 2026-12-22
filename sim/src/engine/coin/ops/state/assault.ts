@@ -8,6 +8,7 @@ import { at, type ActionHandler } from "../action.ts";
 import { count, isTerrain, pay, space, terrainRate } from "../common.ts";
 import { postureOf } from "../common-pkk.ts";
 import { FACE, FACTION, MARKER, PIECE, POSTURE, TERRAIN } from "../ids.ts";
+import { amount, cite, listed, placeName } from "../../say.ts";
 
 const ruleRef = "06 s2.4";
 
@@ -27,6 +28,11 @@ function targets(state: GameState, loc: string): number {
   return active > 0 ? active : count(state, loc, PIECE.guerrilla) === 0 ? count(state, loc, PIECE.pkkBase) : 0;
 }
 
+/** "no Active Guerrillas, 2 Underground Guerrillas and 1 PKK Base". */
+export function pkkPieces(state: GameState, loc: string): string {
+  return listed([amount(count(state, loc, PIECE.guerrilla, FACE.active), PIECE.guerrilla, "Active"), amount(count(state, loc, PIECE.guerrilla, FACE.underground), PIECE.guerrilla, "Underground"), amount(count(state, loc, PIECE.pkkBase), PIECE.pkkBase)]);
+}
+
 export const assault: ActionHandler = {
   id: "state.assault",
   faction: FACTION.state,
@@ -36,9 +42,9 @@ export const assault: ActionHandler = {
   check(ruleset, state, part, options) {
     const out: Violation[] = [];
     for (const loc of part.locations) {
-      if (space(ruleset, loc)?.kind !== "domestic" && !(options.sa === "state.cross-border" && options.saLocations.includes(loc) && ["kdp-zone", "puk-zone"].includes(loc))) out.push(at(loc, "assaultWhere", "Assault selects domestic spaces or its Cross-Border zone.", ruleRef));
-      else if (count(state, loc, PIECE.troops) === 0 && assaultRemovals(ruleset, state, loc) === 0) out.push(at(loc, "assaultTroops", "Assault needs Troops (Police count in a City).", ruleRef));
-      else if (targets(state, loc) === 0) out.push(at(loc, "assaultTargets", "No Active PKK piece is here. Underground Guerrillas protect Bases.", ruleRef));
+      if (space(ruleset, loc)?.kind !== "domestic" && !(options.sa === "state.cross-border" && options.saLocations.includes(loc) && ["kdp-zone", "puk-zone"].includes(loc))) out.push(at(loc, "assaultWhere", `The State cannot Assault in ${placeName(ruleset, loc)}. ${cite("3.2.4")}: Assault selects domestic spaces. KDP Zone and PUK Zone also need Cross-Border. Choose another space.`, ruleRef));
+      else if (count(state, loc, PIECE.troops) === 0 && assaultRemovals(ruleset, state, loc) === 0) out.push(at(loc, "assaultTroops", `${placeName(ruleset, loc)} has no Troops${isTerrain(ruleset, loc, TERRAIN.city) ? " and no Police" : ""}. ${cite("3.2.4")}: Assault uses Troops to remove PKK pieces. In a City, Police count as Troops. Choose another space.`, ruleRef));
+      else if (targets(state, loc) === 0) out.push(at(loc, "assaultTargets", `${placeName(ruleset, loc)} has ${pkkPieces(state, loc)}. ${cite("3.2.4")}: Assault removes Active Guerrillas first. It removes a PKK Base only when no Guerrilla is there. Activate Guerrillas first or choose another space.`, ruleRef));
     }
     return out;
   },

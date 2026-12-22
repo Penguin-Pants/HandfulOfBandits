@@ -10,10 +10,11 @@ import type { GameState, Ruleset, Violation } from "../../../core/types.ts";
 import { at, type ActionHandler, type ActionOptions, type ActionPart } from "../action.ts";
 import { adjustEurope, count, europeCap, hasTag, isTerrain, markers, pay, space } from "../common.ts";
 import { rallyBaseOpen, rallyGuerrillasOpen } from "../common-pkk.ts";
-import { EUROPE_SPACE, FACE, FACTION, MARKER, PIECE, TAG, TERRAIN, TRACK } from "../ids.ts";
+import { amount, APP_FAULT, cite, entered, levelName, placeName, postureName } from "../../say.ts";
+import { EUROPE_SPACE, FACE, FACTION, IRAN_BOX, MARKER, PIECE, SYRIA_BOX, TAG, TERRAIN, TRACK } from "../ids.ts";
 import { asCount, asString } from "../plan.ts";
 import { draftsTakes, readTakes, remainingSources, sourcesFor, takenTotal, takeRun, takeViolations } from "../take.ts";
-import { agitationCost, agitationExecute, agitationViolations, canAgitate, readAgitation, type AgitationSpend } from "./agitation.ts";
+import { agitateWhereMessage, agitationCost, agitationExecute, agitationViolations, badSpendMessage, canAgitate, readAgitation, type AgitationSpend } from "./agitation.ts";
 
 const ruleRef = "06 s4.1";
 const AGITATE = "agitate";
@@ -39,12 +40,16 @@ export function rallyPlaceLimit(ruleset: Ruleset, state: GameState, loc: string)
   return space(ruleset, loc) === undefined ? limit : Math.min(limit, stackingRoom(ruleset, state, loc, PIECE.guerrilla));
 }
 
+/** Pop for the place limit; an external box counts as `rally.externalPop`. */
+function rallyPop(ruleset: Ruleset, loc: string): number {
+  const s = space(ruleset, loc);
+  return s?.kind === "external" ? param(ruleset, "rally.externalPop", "number") : (s?.pop ?? 0);
+}
+
 function baseLimit(ruleset: Ruleset, state: GameState, loc: string): number {
   const bases = count(state, loc, PIECE.pkkBase);
   if (bases === 0) return 1;
-  const s = space(ruleset, loc);
-  const pop = s?.kind === "external" ? param(ruleset, "rally.externalPop", "number") : (s?.pop ?? 0);
-  const limit = pop + bases;
+  const limit = rallyPop(ruleset, loc) + bases;
   return isTerrain(ruleset, loc, TERRAIN.mountain) ? Math.max(1, limit - modifierLimit(state, MOD.rivals, "reduction", 0)) : limit;
 }
 
@@ -56,9 +61,17 @@ function placeCount(ruleset: Ruleset, state: GameState, part: ActionPart, loc: s
 }
 
 /** The one message for a `place` count outside 1 to the limit (DEC-96). */
-function placeCountMessage(limit: number): string {
-  if (limit < 1) return "No room for another Guerrilla here (stacking limit, 03 s5; doc 56 IR-16).";
-  return `Place 1 to ${String(limit)} Guerrillas here (1 with no PKK Base; with a Base, Pop + PKK Bases).`;
+function placeCountMessage(ruleset: Ruleset, state: GameState, part: ActionPart, loc: string): string {
+  const name = placeName(ruleset, loc);
+  const limit = rallyPlaceLimit(ruleset, state, loc);
+  const fix = limit < 1 ? "Choose another option or location." : limit === 1 ? "Place 1." : `Place 1 to ${String(limit)}.`;
+  const here = count(state, loc, PIECE.guerrilla);
+  if (limit < baseLimit(ruleset, state, loc)) return `${name} has ${amount(here, PIECE.guerrilla)} and can hold ${String(here + limit)}. ${cite("1.4.3")}: a Rally cannot go above the Guerrilla limit of a box. ${fix}`;
+  const planned = `You planned ${entered(asCount(part.perLocation[loc]?.["count"], limit))} Guerrillas in ${name}.`;
+  const bases = count(state, loc, PIECE.pkkBase);
+  if (bases === 0) return `${planned} It has no PKK Base. ${cite("3.3.1")}: place 1 Guerrilla in a location with no PKK Base. ${fix}`;
+  const rivals = isTerrain(ruleset, loc, TERRAIN.mountain) && modifierLimit(state, MOD.rivals, "reduction", 0) > 0 ? " Rivals lowers this limit in a Mountain." : "";
+  return `${planned} It has Pop ${String(rallyPop(ruleset, loc))} and ${amount(bases, PIECE.pkkBase)}. ${cite("3.3.1")}: at a PKK Base, place up to Pop plus PKK Bases.${rivals} ${fix}`;
 }
 
 function agitations(options: ActionOptions): { space: string; spend: AgitationSpend | null }[] {
@@ -83,39 +96,45 @@ export function rallySpaceViolations(ruleset: Ruleset, state: GameState, part: A
   const out: Violation[] = [];
   const v = (code: string, message: string): void => { out.push(at(loc, code, message, ruleRef)); };
   const s = space(ruleset, loc);
+  const name = placeName(ruleset, loc);
   if (loc === EUROPE_SPACE) {
     const cap = europeCap(ruleset, state);
-    if (Number(state.tracks[TRACK.europe]) >= cap) v("rallyEuropeCap", `The Europe Ban marker caps Europe at ${String(cap)} (04 s3.6).`);
+    if (Number(state.tracks[TRACK.europe]) >= cap) v("rallyEuropeCap", `Europe is at ${String(state.tracks[TRACK.europe])} and the Europe Ban marker is on the map. ${cite("3.3.1")}: with that marker, a Rally cannot raise Europe above ${String(cap)}. Remove Europe from this Rally.`);
     return out;
   }
   if (s === undefined || hasTag(ruleset, loc, TAG.noPieces) || hasTag(ruleset, loc, TAG.eventsOnly)) {
-    v("rallyWhere", "Rally selects a domestic space, a host box or the Europe track.");
+    v("rallyWhere", `The PKK cannot Rally in ${name}. ${cite("3.3.1")}: Rally uses domestic spaces, host boxes that permit it and Europe. Choose one of those.`);
     return out;
   }
   if (s.kind === "domestic") {
-    if (markers(state, loc, MARKER.displacement) > 0) v("rallyDisplaced", "No Rally in a space with a Displacement marker (06 s3.4).");
+    if (markers(state, loc, MARKER.displacement) > 0) v("rallyDisplaced", `${name} has a Displacement marker. ${cite("3.3.1")}: the PKK cannot Rally in a domestic space with that marker. Choose another space.`);
     const level = state.spaces[loc]?.level ?? 0;
-    if (isTerrain(ruleset, loc, TERRAIN.city) && level > 0 && !hasTag(ruleset, loc, TAG.rallyAtSupport)) v("rallyCity", "A City at Support cannot Rally (03 s2.1).");
+    if (isTerrain(ruleset, loc, TERRAIN.city) && level > 0 && !hasTag(ruleset, loc, TAG.rallyAtSupport)) v("rallyCity", `${name} is a City at ${levelName(state, loc)}. ${cite("3.3.1")}: a City must be at Neutral or Opposition. Only Western Cities also permits Rally at Support. Choose another space.`);
   } else if (!rallyGuerrillasOpen(state, loc)) {
-    v("rallyHost", "The host posture closes Rally in this box (07 s5.1).");
+    v("rallyHost", `The host posture in ${name} is ${postureName(state, loc)}. ${cite("8.1")}: Rally in a host box needs the posture Host or Tolerant. Choose another location.`);
   }
   const extra = asCount(part.perLocation[loc]?.["extra"]);
-  const extraMax = loc === "syria-bekaa" && rallyGuerrillasOpen(state, loc) ? modifierLimit(state, MOD.academy, "extra", 0) : 0;
-  if (extra === null || extra > extraMax) v("rallyExtra", `Choose 0 to ${String(extraMax)} extra Guerrillas.`);
+  const extraMax = loc === SYRIA_BOX && rallyGuerrillasOpen(state, loc) ? modifierLimit(state, MOD.academy, "extra", 0) : 0;
+  if (extra === null || extra > extraMax) v("rallyExtra", `You planned ${entered(extra)} extra Guerrillas in ${name}. The limit there is ${String(extraMax)}. ${cite("5.2")}: only Academy permits extra Guerrillas, in Syria-Bekaa at Host or Tolerant. Enter ${extraMax === 0 ? "0" : `0 to ${String(extraMax)}`}.`);
   const choice = option(part, loc);
   if (choice === null) {
-    v("rallyOption", "Choose option place, base or flip.");
+    v("rallyOption", `No Rally option is selected for ${name}. ${cite("3.3.1")}: choose one option for each location. Place Guerrillas, build a PKK Base or flip Guerrillas Underground.`);
   } else if (choice === "place") {
     // DEC-96: one count check.
-    if (placeCount(ruleset, state, part, loc) === null) v("rallyPlaceCount", placeCountMessage(rallyPlaceLimit(ruleset, state, loc)));
+    if (placeCount(ruleset, state, part, loc) === null) v("rallyPlaceCount", placeCountMessage(ruleset, state, part, loc));
   } else if (choice === "base") {
     const need = param(ruleset, "rally.baseFromGuerrillas", "number");
-    if (count(state, loc, PIECE.guerrilla) < need) v("rallyBaseGuerrillas", `A Base replaces ${String(need)} Guerrillas.`);
-    if (stackingRoom(ruleset, state, loc, PIECE.pkkBase) < 1) v("rallyBaseStacking", "PKK Base stacking limit (03 s5).");
-    if (s.kind === "external" && !rallyBaseOpen(state, loc)) v("rallyBaseHost", "The host posture does not allow a Base here (07 s5.1).");
+    const here = count(state, loc, PIECE.guerrilla);
+    if (here < need) v("rallyBaseGuerrillas", `${name} has ${amount(here, PIECE.guerrilla)}. ${cite("3.3.1")}: a new PKK Base replaces ${String(need)} Guerrillas in the same location. Choose another option or location.`);
+    const bases = count(state, loc, PIECE.pkkBase);
+    if (stackingRoom(ruleset, state, loc, PIECE.pkkBase) < 1) v("rallyBaseStacking", `${name} has ${amount(bases, PIECE.pkkBase)} and no room for another. ${cite("1.4.3")}: each location has a limit for PKK Bases. The limit here is ${String(bases)}. Choose another option or location.`);
+    if (s.kind === "external" && !rallyBaseOpen(state, loc)) {
+      v("rallyBaseHost", loc === IRAN_BOX ? `The plan builds a PKK Base in ${name}. ${cite("3.3.1")}: a Rally never builds a PKK Base in Iran. Choose another option or location.`
+        : `The host posture in ${name} is ${postureName(state, loc)}. ${cite("8.1")}: a Rally builds a PKK Base only at Host. After Northern Iraq Vacuum, KDP and PUK also permit it at Tolerant. Choose another option or location.`);
+    }
   } else if (count(state, loc, PIECE.guerrilla) === 0) {
     // flip
-    v("rallyFlipGuerrilla", "Flipping needs a Guerrilla here.");
+    v("rallyFlipGuerrilla", `${name} has no Guerrillas to flip. ${cite("3.3.1")}: this option flips the Guerrillas in the location Underground. Choose another option or location.`);
   }
   // DEC-107: pieces this option places may come from the map when none is Available.
   const placed = [...(choice === "place" || (extra ?? 0) > 0 ? [PIECE.guerrilla] : []), ...(choice === "base" ? [PIECE.pkkBase] : [])];
@@ -131,8 +150,11 @@ export function rallyDemand(ruleset: Ruleset, state: GameState, part: ActionPart
   return { guerrillas: extra + (choice === "place" ? placeCount(ruleset, state, part, loc) ?? 0 : 0), bases: choice === "base" ? 1 : 0 };
 }
 
-export const NO_BASE_AVAILABLE = "No PKK Base is Available.";
-export const NO_GUERRILLA_AVAILABLE = "No Guerrilla is Available.";
+/** The plan builds `basing` Bases, more than the pool and the drafted takes cover. */
+export function noBaseAvailable(state: GameState, basing: number): string {
+  return `The plan needs ${amount(basing, PIECE.pkkBase)}. Available has ${amount(state.pools[PIECE.pkkBase]?.available ?? 0, PIECE.pkkBase)}. ${cite("1.4.2")}: a Rally cannot place more than Available holds. When none is Available, take one from another location. Choose a source or another option.`;
+}
+export const NO_GUERRILLA_AVAILABLE = `Available has no Guerrillas. ${cite("1.4.2")}: when none is Available, take a Guerrilla from another location. Choose a source or another option.`;
 
 /** The Base pool is short when the `base` choices need more Bases than are Available plus `fromMap` (DEC-107). */
 export function baseShort(state: GameState, basing: number, fromMap = 0): boolean {
@@ -149,7 +171,7 @@ export function guerrillaShort(state: GameState, placing: number, basing: number
 
 function supplyViolations(state: GameState, part: ActionPart, placing: number, basing: number): Violation[] {
   return [
-    ...(baseShort(state, basing, takenTotal(part, PIECE.pkkBase)) ? [at(null, "rallySupply", NO_BASE_AVAILABLE, ruleRef)] : []),
+    ...(baseShort(state, basing, takenTotal(part, PIECE.pkkBase)) ? [at(null, "rallySupply", noBaseAvailable(state, basing), ruleRef)] : []),
     ...(guerrillaShort(state, placing, basing, takenTotal(part, PIECE.guerrilla)) ? [at(null, "rallySupply", NO_GUERRILLA_AVAILABLE, ruleRef)] : []),
   ];
 }
@@ -160,9 +182,9 @@ function supplyViolations(state: GameState, part: ActionPart, placing: number, b
  */
 export function agitateViolations(ruleset: Ruleset, placed: GameState, part: ActionPart, a: { readonly space: string; readonly spend: AgitationSpend | null }): Violation[] {
   const out: Violation[] = [];
-  if (!part.locations.includes(a.space)) out.push(at(a.space, "agitateNotSelected", "Agitate must be in a Rally space.", ruleRef));
-  if (!canAgitate(ruleset, placed, a.space, { rally: true })) out.push(at(a.space, "agitateWhere", "Agitate needs a domestic space with a PKK Base or PKK Control.", ruleRef));
-  if (a.spend === null) out.push(at(a.space, "agitateBadSpend", "Agitate spend is not well formed.", "07 s1.3"));
+  if (!part.locations.includes(a.space)) out.push(at(a.space, "agitateNotSelected", `${placeName(ruleset, a.space)} is not a location of this Rally. ${cite("3.3.1")}: a Rally may Agitate only in a space that it selects. Add the space to the Rally or Agitate in another one.`, ruleRef));
+  if (!canAgitate(ruleset, placed, a.space, { rally: true })) out.push(at(a.space, "agitateWhere", agitateWhereMessage(ruleset, a.space), ruleRef));
+  if (a.spend === null) out.push(at(a.space, "agitateBadSpend", badSpendMessage(ruleset, a.space), "07 s1.3"));
   else out.push(...agitationViolations(ruleset, placed, a.space, a.spend));
   return out;
 }
@@ -196,7 +218,10 @@ export const rally: ActionHandler = {
     // DEC-107: with drafted takes, each later space is checked again on the board earlier takes leave.
     if (out.length === 0 && draftsTakes(part)) out.push(...takeRun(ruleset, state, part, (board, loc) => rallySpaceViolations(ruleset, board, part, loc), (ctx, loc) => { placeAll(ctx, { locations: [loc], perLocation: part.perLocation }, { ...options, free: true }); }).violations);
     const agits = agitations(options);
-    if (agits.length > modifierLimit(state, MOD.extraAgitate, "maxSpaces", 1) || new Set(agits.map(a => a.space)).size !== agits.length || options.subActions.length > agits.length) out.push(at(null, "rallySubAction", "Choose different Agitate spaces within the current limit.", ruleRef));
+    const most = modifierLimit(state, MOD.extraAgitate, "maxSpaces", 1);
+    if (options.subActions.length > agits.length) out.push(at(null, "rallySubAction", `The app added an action that Rally does not have. ${APP_FAULT}`, ruleRef));
+    else if (agits.length > most) out.push(at(null, "rallySubAction", `The plan Agitates in ${String(agits.length)} spaces. The limit now is ${String(most)}. ${cite("3.3.1")}: a Rally may Agitate in one selected space. Extra Agitate permits one more. Remove a space.`, ruleRef));
+    else if (new Set(agits.map(a => a.space)).size !== agits.length) out.push(at(null, "rallySubAction", `The plan Agitates twice in the same space. ${cite("5.2")}: the extra Agitate must use a different space. Choose two spaces.`, ruleRef));
     // Agitate runs after the placements, so check it on that board (only when the spaces pass).
     const placed = agits.length > 0 && out.length === 0 ? rallyPlacement(ruleset, state, part, options) : state;
     for (const a of agits) out.push(...agitateViolations(ruleset, placed, part, a));

@@ -3,8 +3,9 @@
 // (UC-9), and a free action's plan built on the map (UC-5). Shared by the Event and Pivotal panels.
 import { useEffect, useState } from "react";
 import { confirmWarnings } from "../common/confirm.ts";
-import type { ActionForm, Api, AnyCommand, BoardView, Question } from "../api.ts";
+import { errorText, type ActionForm, type Api, type AnyCommand, type BoardView, type Question } from "../api.ts";
 import { words } from "../common/names.ts";
+import { RuleLinks } from "../common/RuleLinks.tsx";
 import { PlanForm } from "../faction/PlanForm.tsx";
 import { dragMode, partOf, type PlanEvent, type PlanState } from "../faction/plan.ts";
 
@@ -40,7 +41,13 @@ export function useDecisionFlow({ api, sessionId, onCommit, onTargets, onFreeAct
   const run = async (key: string, answers: unknown[]): Promise<void> => {
     const command = build(key, answers);
     if (command === null) return;
-    const result = await api.validate(sessionId, command);
+    let result;
+    try {
+      result = await api.validate(sessionId, command);
+    } catch (e) {
+      refuse(key, answers, errorText(e));
+      return;
+    }
     if (result.ok) {
       if (!confirmWarnings(result.warnings)) return;
       setPending(null);
@@ -50,8 +57,20 @@ export function useDecisionFlow({ api, sessionId, onCommit, onTargets, onFreeAct
     }
     const v = result.violations[0];
     const question = v?.question ?? null;
-    setPending({ key, answers, question, error: question === null ? (v?.message ?? "Not legal.") : null });
+    if (question === null) {
+      refuse(key, answers, v?.message ?? "This choice is not legal now. Reload the page and select it again.");
+      return;
+    }
+    setPending({ key, answers, question, error: null });
     handOff(question);
+  };
+  /** Show why `answers` failed. A refused answer keeps its question open, so the player can answer it again. */
+  const refuse = (key: string, answers: unknown[], error: string): void => {
+    if (pending !== null && pending.key === key && pending.question !== null && answers.length === pending.answers.length + 1) setPending({ ...pending, error });
+    else {
+      setPending({ key, answers, question: null, error });
+      handOff(null);
+    }
   };
   /** Hand the map to a free-action plan in the same step that shows its question, so no map
    * click can land between the two. The same question asked again keeps its draft. */
@@ -88,9 +107,10 @@ export interface DecisionViewProps {
 
 export function DecisionView({ pending, view, faction, forms, plan, dispatch, answer }: DecisionViewProps) {
   if (pending === null) return null;
-  if (pending.question === null) return pending.error === null ? null : <p className="bad">{pending.error}</p>;
+  if (pending.question === null) return pending.error === null ? null : <p className="bad" role="alert"><RuleLinks text={pending.error} /></p>;
   return (
     <div aria-label="Decision">
+      {pending.error !== null && <p className="bad" role="alert"><RuleLinks text={pending.error} /></p>}
       <p>
         {words(faction ?? "")} decides: {pending.question.space === undefined ? "" : `${view.spaces.find((s) => s.id === pending.question?.space)?.name ?? words(pending.question.space)}: `}{pending.question.kind === "plan" && pending.question.action !== undefined ? `Plan the free ${formOf(forms, pending.question.action).label}, or skip it.` : pending.question.prompt} <span className="muted">(PA-01)</span>
       </p>

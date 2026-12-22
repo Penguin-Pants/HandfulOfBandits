@@ -68,7 +68,7 @@ describe("validate", () => {
   it("rejects a command type with no handler", () => {
     const result = engine.validate(ruleset, state, { type: "Advance" });
     expect(result.ok).toBe(false);
-    expect(result.violations).toEqual([{ code: "unknownCommand", message: 'No handler for command "Advance".', ruleRef: null, location: null }]);
+    expect(result.violations).toEqual([{ code: "unknownCommand", message: "The app sent an action that the game does not have. This is an app problem, not a rule. Select the action again. If the message returns, report it with a note.", ruleRef: null, location: null }]);
     expect(result.preview.effects).toEqual([]);
   });
 

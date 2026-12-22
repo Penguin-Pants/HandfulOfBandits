@@ -1,7 +1,9 @@
 // Host posture helpers for PKK actions in external boxes (research 07 s5.1, 06 s4).
 import { stackingRoom } from "../../core/effects/common.ts";
-import type { GameState, Ruleset } from "../../core/types.ts";
+import type { GameState, Ruleset, Violation } from "../../core/types.ts";
+import { at } from "./action.ts";
 import { count, space } from "./common.ts";
+import { amount, cite, noUnderground, placeName } from "../say.ts";
 import { FACTION, FLAG_VACUUM, HOST_OF, IRAN_BOX, OPTION, PIECE, POSTURE, SYRIA_BOX } from "./ids.ts";
 
 /** Host posture of an external box, or null for a box with no host. */
@@ -35,7 +37,12 @@ export function guerrillas(state: GameState, space: string): number {
  */
 export function guerrillaStacking(ruleset: Ruleset, state: GameState, dest: string, arriving: number): string | null {
   const room = stackingRoom(ruleset, state, dest, PIECE.guerrilla);
-  return arriving <= room ? null : `${dest === IRAN_BOX ? "Iran" : "This space"} holds at most ${String(guerrillas(state, dest) + room)} Guerrillas.`;
+  return arriving <= room ? null : `The plan brings ${amount(arriving, PIECE.guerrilla)} into ${placeName(ruleset, dest)}, which has ${String(guerrillas(state, dest))}. ${cite("1.4.3")}: it can hold at most ${String(guerrillas(state, dest) + room)}. Move ${room === 0 ? "none" : `${String(room)} or less`} there.`;
+}
+
+/** Refusal of an Ambush in a space with no Underground Guerrilla. The Attack checks it again after map takes. */
+export function ambushGuerrilla(ruleset: Ruleset, state: GameState, loc: string): Violation {
+  return at(loc, "ambushGuerrilla", `${noUnderground(ruleset, state, loc)} ${cite("4.3.1")}: Ambush activates an Underground Guerrilla in each selected space. Choose another Attack space.`, "06 s5.1");
 }
 
 /** State pieces in a space. */

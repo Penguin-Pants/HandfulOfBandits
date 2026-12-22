@@ -4,13 +4,14 @@ import { resetEligibility } from "../sequence/ct.ts";
 import { enterCampaign } from "../switches.ts";
 import type { PropagandaPhase } from "./phase.ts";
 import { violation } from "./phase.ts";
+import { cite } from "../say.ts";
 const ruleRef = "05 s6.8";
 export const resetPhase: PropagandaPhase = {
   id: "reset", ruleRef,
   check(ruleset, state) {
     const campaigns = ruleset.scenarios[state.meta.scenarioId]?.campaigns ?? [];
     return campaigns.indexOf(state.turn.campaign ?? "") < 0 || campaigns[campaigns.indexOf(state.turn.campaign ?? "") + 1] === undefined
-      ? [violation("noNextCampaign", "The final round ends before Reset. There is no next Campaign.", ruleRef)] : [];
+      ? [violation("noNextCampaign", `This is the final Campaign, so Reset cannot run. ${cite("6.7")}: the final round ends after Agitation, with final scoring. Open the final scores.`, ruleRef)] : [];
   },
   run(ctx) {
     for (const s of ctx.ruleset.spaces) {

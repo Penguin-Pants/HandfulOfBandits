@@ -5,7 +5,7 @@ import { turnOf } from "../../../test/board.ts";
 import { kurdish } from "../../../test/kurdish-package.ts";
 import { causeOf } from "../../server/cause.ts";
 import { boardView } from "../../server/view.ts";
-import type { HistoryEntry, HistoryItem, ValidationResult } from "../api.ts";
+import { ApiError, type HistoryEntry, type HistoryItem, type ValidationResult } from "../api.ts";
 import { Tip } from "../common/Tip.tsx";
 import { LogLines } from "./LogLines.tsx";
 import { actionTitle, plainLines, previewLine } from "./plain.ts";
@@ -64,7 +64,8 @@ describe("plain sentences per effect", () => {
     [entry("EffectApplied", { effect: "transferPool", piece: "guards", from: "outOfPlay", to: "available", count: 16 }), "16 Village Guards moved from Out of Play to Available."],
     [entry("EffectSkipped", { effect: "freeAction", action: "pkk.attack", reason: "declined" }), "The free Attack was declined."],
     [entry("EffectSkipped", { effect: "legalPolitics", reason: "legalSpaceAbsent" }), "Legal Politics skipped: Legal Space is Absent."],
-    [entry("EffectSkipped", { effect: "specialActivity", action: "pkk.ambush", reason: "ambushNotAttack,ambushGuerrilla" }), "The Ambush Special Activity was not carried out: Ambush Not Attack, Ambush Guerrilla."],
+    [entry("EffectSkipped", { effect: "specialActivity", action: "pkk.ambush", reason: "ambushNotAttack,ambushGuerrilla" }), "The Ambush Special Activity did not happen. It was not legal when its turn came."],
+    [entry("EffectSkipped", { effect: "specialActivity", action: "pkk.extort", reason: "extortGuerrilla", why: "Hakkari has no Underground Guerrillas." }), "The Extort Special Activity did not happen. Hakkari has no Underground Guerrillas."],
     [entry("EffectSkipped", { effect: "coerceShift", space: "sirnak", reason: "block" }), "Coerce could not shift Şırnak: a marker blocks it."],
   ])("%#", (e, text) => {
     expect(one(e)).toBe(text);
@@ -147,14 +148,14 @@ describe("Rule text in a log line (P4-08)", () => {
     expect(lookup).toHaveBeenCalledWith("06 s3.2");
     expect(screen.getByText("06 s3.2 Cross-Border (06-operations.md)")).toBeTruthy();
     expect(screen.getByText("Subsections: 3.2.1 Access")).toBeTruthy();
-    expect(screen.getByText("Not in the research files: 06 s9.9")).toBeTruthy();
-    expect(screen.getByText("No research section cited: DD-19.4")).toBeTruthy();
+    expect(screen.getByText("The research files have no text for: 06 s9.9.")).toBeTruthy();
+    expect(screen.getByText("These references are not research sections, so they have no text here: DD-19.4.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Rule text for 06 s3.2" }));
     expect(screen.queryByText("Pay 2 Resources.")).toBeNull();
   });
 
   it("shows the failure when the lookup fails and offers no button without a lookup", async () => {
-    render(<LogLines item={item} view={view} playerOnly onRule={() => Promise.reject(new Error("offline"))} />);
+    render(<LogLines item={item} view={view} playerOnly onRule={() => Promise.reject(new ApiError(0, "offline", null))} />);
     fireEvent.click(screen.getByRole("button", { name: "Rule text for 06 s3.2" }));
     await waitFor(() => { expect(screen.getByRole("alert").textContent).toContain("offline"); });
     cleanup();

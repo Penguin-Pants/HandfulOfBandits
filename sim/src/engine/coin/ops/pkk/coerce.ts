@@ -7,6 +7,7 @@ import type { GameState, Ruleset, Violation } from "../../../core/types.ts";
 import { at, type ActionHandler } from "../action.ts";
 import { activate, count, markers, pay, space } from "../common.ts";
 import { FACE, FACTION, MARKER, PIECE } from "../ids.ts";
+import { cite, levelName, noUnderground, placeName } from "../../say.ts";
 
 const ruleRef = "06 s4.4";
 
@@ -25,9 +26,10 @@ export const coerce: ActionHandler = {
     const out: Violation[] = [];
     for (const loc of part.locations) {
       const level = state.spaces[loc]?.level ?? null;
-      if (level === null || level < 0) out.push(at(loc, "coerceLevel", "Coerce needs a Neutral or Support space.", ruleRef));
-      if (count(state, loc, PIECE.guerrilla, FACE.underground) === 0) out.push(at(loc, "coerceGuerrilla", "Coerce needs an Underground Guerrilla.", ruleRef));
-      if (markers(state, loc, MARKER.displacement) > 0) out.push(at(loc, "coerceDisplaced", "No Coerce in a space with a Displacement marker (06 s3.4).", ruleRef));
+      const name = placeName(ruleset, loc);
+      if (level === null || level < 0) out.push(at(loc, "coerceLevel", `${name} ${level === null ? "is not a domestic space" : `is at ${levelName(state, loc)}`}. ${cite("3.3.4")}: Coerce needs a domestic space at Neutral or Support. Choose another space.`, ruleRef));
+      if (count(state, loc, PIECE.guerrilla, FACE.underground) === 0) out.push(at(loc, "coerceGuerrilla", `${noUnderground(ruleset, state, loc)} ${cite("3.3.4")}: Coerce flips one Underground Guerrilla Active in each space. Choose another space.`, ruleRef));
+      if (markers(state, loc, MARKER.displacement) > 0) out.push(at(loc, "coerceDisplaced", `${name} has a Displacement marker. ${cite("3.3.4")}: the PKK cannot Coerce in a space with that marker. Choose another space.`, ruleRef));
     }
     return out;
   },

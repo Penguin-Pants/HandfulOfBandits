@@ -58,7 +58,7 @@ describe("HTTP API (P2-11)", () => {
 
   it("refuses a blocked scenario and creates a short session", async () => {
     const refused = await call<{ error: string }>("POST", "/api/sessions", { dir: blockedDir, scenarioId: "s0", seed: 7, name: "x" });
-    expect([refused.status, refused.body.error]).toEqual([422, 'Scenario "s0" cannot start.']);
+    expect([refused.status, refused.body.error]).toEqual([422, "This scenario is not ready to play. Select another scenario."]);
     const created = await call<{ sessionId: string; head: HeadView }>("POST", "/api/sessions", { dir: fixture.dir, scenarioId: SHORT, seed: 7, name: "API test" });
     expect(created.status).toBe(201);
     sessionId = created.body.sessionId;

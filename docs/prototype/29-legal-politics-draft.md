@@ -28,6 +28,8 @@ Acceptance (plan): two runs of the table on the same board give identical Office
 
 ### 2.2 Violation messages
 
+Rule content approved. The app shows it as: the problem in this move, `Rule N.N.N (Title)` with the rule in plain words, then a way forward. Current text by code: [error-messages.csv](../audit/error-messages.csv).
+
 | Code | Text |
 |---|---|
 | `closureSpace` | A closure case needs Legal Space Open or Prosecuted. |

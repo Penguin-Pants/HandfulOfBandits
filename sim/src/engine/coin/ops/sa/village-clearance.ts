@@ -12,15 +12,10 @@ import { activate, controlOf, count, hasTag, isTerrain, markers, pay, space } fr
 import { EMERGENCY, FACE, FACTION, MARKER, PIECE, TAG, TERRAIN, TRACK } from "../ids.ts";
 import { asString } from "../plan.ts";
 import { availableFrom, SWITCH } from "../../switches.ts";
+import { cite, era, lacks, levelName, listed, noControl, placeName, terrainName } from "../../say.ts";
 
 const ruleRef = "06 s3.4";
 const steps: readonly string[] = [EMERGENCY.ohal, EMERGENCY.ohalExtendedPowers];
-
-/** Display name of a refused step: only Martial Law and Normalizing reach the message. */
-function stepName(step: string): string {
-  const spaced = step.replace(/([a-z])([A-Z])/g, "$1 $2");
-  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
-}
 
 /** Legitimacy the clearance costs at once (effect 2): per-Pop cost x Pop of the target, plus the
  * Customs Union Momentum (DK-072). Condition 4 needs this plus 1 (DEC-74). */
@@ -42,21 +37,25 @@ export const villageClearance: ActionHandler = {
   check(ruleset, state, part, options) {
     const out: Violation[] = [];
     const step = String(state.tracks[TRACK.emergencyRule]);
-    if (!steps.includes(step)) out.push(at(null, "clearanceStep", `Village Clearance: Emergency Rule is ${stepName(step)}. Needs OHAL or OHAL Extended Powers (06 s3.4 condition 1).`, ruleRef));
-    if (!powersReady(state)) out.push(at(null, "clearancePowers", `Village Clearance is ${availableFrom(ruleset, SWITCH.villageClearance)} (06 s3.4 condition 2).`, ruleRef));
-    if (part.locations.length !== 1) return [...out, at(null, "clearanceSpaces", "Select exactly 1 space for Village Clearance.", ruleRef)];
+    if (!steps.includes(step)) out.push(at(null, "clearanceStep", `${era(state)} ${cite("4.2.4")}: Village Clearance needs OHAL or OHAL Extended Powers. Choose another Special Activity.`, ruleRef));
+    if (!powersReady(state)) out.push(at(null, "clearancePowers", `${era(state)} ${cite("4.2.4")}: Village Clearance is ${availableFrom(ruleset, SWITCH.villageClearance)}. Choose another Special Activity.`, ruleRef));
+    if (part.locations.length !== 1) return [...out, at(null, "clearanceSpaces", `You selected ${part.locations.length === 0 ? "no" : String(part.locations.length)} Village Clearance spaces. ${cite("4.2.4")}: Village Clearance uses one space. Select one space.`, ruleRef)];
     const loc = part.locations[0] ?? "";
+    const name = placeName(ruleset, loc);
     const fail = (code: string, message: string): Violation[] => [...out, at(loc, code, message, ruleRef)];
-    if (!options.opLocations.includes(loc)) return fail("clearanceOpSpace", "Village Clearance must target a space that the Sweep or Garrison selected.");
-    if (space(ruleset, loc)?.kind !== "domestic" || !isTerrain(ruleset, loc, TERRAIN.mountain, TERRAIN.plain)) return fail("clearanceTerrain", "Village Clearance targets a Mountain or Plain space only.");
-    if (controlOf(ruleset, state, loc) !== FACTION.state || count(state, loc, PIECE.troops) === 0 || count(state, loc, PIECE.police) === 0) return fail("clearanceWhere", "Village Clearance needs State Control, Troops and Police in the space.");
-    if ((state.spaces[loc]?.level ?? 0) > 0) return fail("clearanceLevel", "Village Clearance needs a Neutral or Opposition space.");
-    if (markers(state, loc, MARKER.displacement) > 0) return fail("clearanceDisplaced", "This space already has a Displacement marker.");
+    if (!options.opLocations.includes(loc)) return fail("clearanceOpSpace", `${name} is not a space of this Operation. ${cite("4.2.4")}: the target must be a space that the Sweep or Garrison selects. Choose one of those spaces.`);
+    if (space(ruleset, loc)?.kind !== "domestic" || !isTerrain(ruleset, loc, TERRAIN.mountain, TERRAIN.plain)) return fail("clearanceTerrain", `${name} is ${terrainName(ruleset, loc)}. ${cite("4.2.4")}: the target must be a Mountain or Plain. Choose another space.`);
+    const noState = controlOf(ruleset, state, loc) !== FACTION.state;
+    const noTroops = count(state, loc, PIECE.troops) === 0;
+    const noPolice = count(state, loc, PIECE.police) === 0;
+    if (noState || noTroops || noPolice) return fail("clearanceWhere", `${lacks(ruleset, loc, [noState && noControl(ruleset, state, loc, FACTION.state), noTroops && "no Troops", noPolice && "no Police"])} ${cite("4.2.4")}: the target needs State Control, at least 1 Troop and at least 1 Police. Choose another space.`);
+    if ((state.spaces[loc]?.level ?? 0) > 0) return fail("clearanceLevel", `${name} is at ${levelName(state, loc)}. ${cite("4.2.4")}: the target must be at Neutral or Opposition. Choose another space.`);
+    if (markers(state, loc, MARKER.displacement) > 0) return fail("clearanceDisplaced", `${name} has a Displacement marker. ${cite("4.2.4")}: the target must have no Displacement marker. Choose another space.`);
     const need = popCost(ruleset, state, loc) + 1;
     const legitimacy = Number(state.tracks[TRACK.legitimacy]);
-    if (legitimacy < need) return fail("clearanceLegitimacy", `Village Clearance needs Legitimacy ${String(need)} or more. Legitimacy is ${String(legitimacy)}.`);
+    if (legitimacy < need) return fail("clearanceLegitimacy", `Legitimacy is ${String(legitimacy)}. ${name} has Pop ${String(space(ruleset, loc)?.pop ?? 0)}, so it needs Legitimacy ${String(need)}. ${cite("4.2.4")}: Village Clearance needs Legitimacy of at least 2 x Pop + 1. Customs Union adds 1. Choose a space with lower Pop.`);
     const reception = asString(part.perLocation[loc]?.["reception"]);
-    if ((state.markerPools[MARKER.reception] ?? 0) > 0 && (reception === null || !hasTag(ruleset, reception, TAG.receptionTarget))) return fail("clearanceReception", "Place Reception in Diyarbakır City or Western Cities.");
+    if ((state.markerPools[MARKER.reception] ?? 0) > 0 && (reception === null || !hasTag(ruleset, reception, TAG.receptionTarget))) return fail("clearanceReception", `${reception === null ? "No space is selected for the Reception marker" : `${placeName(ruleset, reception)} cannot receive the Reception marker`}. ${cite("4.2.4")}: place it in ${listed(ruleset.spaces.filter((s) => s.tags.includes(TAG.receptionTarget)).map((s) => s.name), "or")}. Select one of those Cities.`);
     return out;
   },
   // US Lending Conditions (DK-074). An action a card makes free skips it (DEC-69 point 9).

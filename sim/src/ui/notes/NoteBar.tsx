@@ -3,7 +3,7 @@
 // focused, so plan entry keeps its keys (11 P2-16 risk). Closed, it shows only save status; the
 // Game menu opens it through `handle`.
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
-import type { CategoryRow, FeedbackReply, NoteInput } from "../api.ts";
+import { errorText, type CategoryRow, type FeedbackReply, type NoteInput } from "../api.ts";
 import { hashCategories, type defaultAnchor } from "./anchor.ts";
 
 const ANCHORS: readonly NoteInput["anchor"][] = ["executed", "proposed", "state", "session"];
@@ -99,7 +99,7 @@ export function NoteBar({ categories, anchor, focus, onSave, onReport, handle }:
       setTimeout(() => { setSaved(null); }, 2000);
     } catch (e) {
       failedReport.current = report;
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorText(e));
     } finally {
       pending.current = false;
       setSaving(false);
@@ -132,7 +132,7 @@ export function NoteBar({ categories, anchor, focus, onSave, onReport, handle }:
         <div className="overlay-bar"><h2>Prompt for Claude Code</h2></div>
         <textarea readOnly aria-label="Prompt" rows={16} style={{ width: "100%" }} value={prompt.prompt} />
         <div className="row">
-          <button type="button" onClick={() => { navigator.clipboard.writeText(prompt.prompt).then(() => { setCopied("Copied."); }, () => { setCopied("Copy failed. Select the text and copy it."); }); }}>Copy</button>
+          <button type="button" onClick={() => { navigator.clipboard.writeText(prompt.prompt).then(() => { setCopied("Copied."); }, () => { setCopied("The browser did not permit the copy. Select the text and copy it."); }); }}>Copy</button>
           <a href={`data:text/markdown;charset=utf-8,${encodeURIComponent(prompt.prompt)}`} download={`feedback-${prompt.annotationId}.md`}>Download .md</a>
           {prompt.replay !== undefined && <a href={`data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(prompt.replay.record))}`} download={prompt.replay.file}>Download replay .json</a>}
           <button type="button" onClick={() => { setPrompt(null); setCopied(null); }}>Close</button>
@@ -149,7 +149,7 @@ export function NoteBar({ categories, anchor, focus, onSave, onReport, handle }:
       <footer className="note-closed" aria-label="Note bar">
         {saved !== null && <strong role="status">{saved}</strong>}
         {saving && <p role="status">Saving note…</p>}
-        {error !== null && <p role="alert">Note not saved: {error}</p>}
+        {error !== null && <p role="alert">The note was not saved. {error}</p>}
       </footer>
       </>
     );
@@ -160,7 +160,7 @@ export function NoteBar({ categories, anchor, focus, onSave, onReport, handle }:
     <footer className="panel" aria-label="Note bar" aria-busy={saving}>
       {saving && <p role="status">Saving note…</p>}
       {saved !== null && <strong role="status">{saved}</strong>}
-      {error !== null && <p role="alert">Note not saved: {error}. Press Enter to retry{failedReport.current ? " the report" : ""}.</p>}
+      {error !== null && <p role="alert">The note was not saved. {error} Press Enter to send the {failedReport.current ? "report" : "note"} again.</p>}
       <div className="row">
         <span className="muted">{`Note on: ${open.anchor.anchor}${open.anchor.actionId === null ? "" : ` (${open.anchor.actionId})`}`}</span>
         {picked.map((c) => (

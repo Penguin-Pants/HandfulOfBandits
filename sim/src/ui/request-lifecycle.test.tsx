@@ -6,7 +6,7 @@ import { kurdish } from "../../test/kurdish-package.ts";
 import { mockApi } from "../../test/ui/mock-api.ts";
 import { menu } from "../../test/ui/menu.ts";
 import { boardView } from "../server/view.ts";
-import type { BoardView, Head, NoteInput, ReviewRow, SessionRow } from "./api.ts";
+import { ApiError, type BoardView, type Head, type NoteInput, type ReviewRow, type SessionRow } from "./api.ts";
 import { NoteBar } from "./notes/NoteBar.tsx";
 import { Play } from "./play/Play.tsx";
 import { Review } from "./review/Review.tsx";
@@ -41,6 +41,7 @@ it("preserves edits during a note save and refuses overlapping submissions", asy
   expect(onSave).toHaveBeenCalledTimes(1);
   await act(async () => { pending.resolve("N1"); await pending.promise; });
   expect(screen.getByLabelText<HTMLTextAreaElement>("Note text").value).toBe("new draft");
+  expect(screen.getByText("Previous draft saved. Current edits are not saved.")).toBeTruthy();
 });
 
 it("does not clear a reopened note when an earlier save completes", async () => {
@@ -58,7 +59,7 @@ it("does not clear a reopened note when an earlier save completes", async () => 
 });
 
 it("shows a note save error, retains the draft and permits retry", async () => {
-  const onSave = vi.fn().mockRejectedValueOnce(new Error("save unavailable")).mockResolvedValue("N1");
+  const onSave = vi.fn().mockRejectedValueOnce(new ApiError(0, "save unavailable", null)).mockResolvedValue("N1");
   render(<NoteBar categories={[]} anchor={anchor} focus={focus} onSave={onSave} />);
   fireEvent.keyDown(window, { key: "n" });
   const box = screen.getByLabelText<HTMLTextAreaElement>("Note text");
@@ -72,7 +73,7 @@ it("shows a note save error, retains the draft and permits retry", async () => {
 });
 
 it.each(["legal", "categories"] as const)("recovers a failed %s load and offers Home", async (method) => {
-  const failing = vi.fn().mockRejectedValueOnce(new Error("load unavailable")).mockImplementation(method === "legal" ? legal : () => Promise.resolve([]));
+  const failing = vi.fn().mockRejectedValueOnce(new ApiError(0, "load unavailable", null)).mockImplementation(method === "legal" ? legal : () => Promise.resolve([]));
   const onExit = vi.fn();
   render(<Play api={mockApi({ session, legal, [method]: failing })} sessionId="S" onExit={onExit} />);
   expect((await screen.findByRole("alert")).textContent).toContain("load unavailable");
@@ -102,7 +103,7 @@ it("ignores old review responses and removes stale bulk selections during loadin
 });
 
 it("shows review failures and retries the current filter", async () => {
-  const review = vi.fn().mockRejectedValueOnce(new Error("review unavailable")).mockResolvedValue([row]);
+  const review = vi.fn().mockRejectedValueOnce(new ApiError(0, "review unavailable", null)).mockResolvedValue([row]);
   render(<Review api={mockApi({ review })} onOpenState={vi.fn()} />);
   expect((await screen.findByRole("alert")).textContent).toContain("review unavailable");
   fireEvent.click(screen.getByRole("button", { name: "Retry" }));
@@ -121,7 +122,7 @@ it("never shows an old board under the current state hash", async () => {
 });
 
 it("can retry a failed state view", async () => {
-  const stateView = vi.fn().mockRejectedValueOnce(new Error("view unavailable")).mockResolvedValue(view);
+  const stateView = vi.fn().mockRejectedValueOnce(new ApiError(0, "view unavailable", null)).mockResolvedValue(view);
   render(<StateViewer api={mockApi({ stateView })} sessionId="S" before={null} after="after" onBack={vi.fn()} />);
   expect((await screen.findByRole("alert")).textContent).toContain("view unavailable");
   fireEvent.click(screen.getByRole("button", { name: "Retry" }));
@@ -130,7 +131,7 @@ it("can retry a failed state view", async () => {
 
 it("keeps a new note draft when the post-save refresh fails", async () => {
   const saved = deferred<{ annotationId: string }>();
-  const history = vi.fn().mockResolvedValueOnce([]).mockRejectedValue(new Error("refresh unavailable"));
+  const history = vi.fn().mockResolvedValueOnce([]).mockRejectedValue(new ApiError(0, "refresh unavailable", null));
   render(<Play api={mockApi({ session, legal, history, annotate: () => saved.promise })} sessionId="S" />);
   await screen.findByRole("menuitem", { name: "Game" });
     menu("Game", "Note");

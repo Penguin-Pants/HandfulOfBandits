@@ -83,13 +83,13 @@ describe("Village Clearance conditions (06 s3.4)", () => {
     expect(codes(setTrack(ready(), "emergencyRule", "martialLaw"), clear())).toEqual(["clearanceStep"]);
     expect(codes(setTrack(ready(), "emergencyRule", "normalizing"), clear())).toEqual(["clearanceStep"]);
     expect(codes(setTrack(ready(), "emergencyRule", "ohalExtendedPowers"), clear())).toEqual([]);
-    expect(engine.validate(ruleset, setTrack(ready(), "emergencyRule", "martialLaw"), clear()).violations[0]?.message).toBe("Village Clearance: Emergency Rule is Martial Law. Needs OHAL or OHAL Extended Powers (06 s3.4 condition 1).");
+    expect(engine.validate(ruleset, setTrack(ready(), "emergencyRule", "martialLaw"), clear()).violations[0]?.message).toBe("Emergency Rule is Martial Law. The Campaign is C3. Rule 4.2.4 (Village Clearance): Village Clearance needs OHAL or OHAL Extended Powers. Choose another Special Activity.");
   });
 
   it("needs the C3 switch (DEC-68; 10 s6.2)", () => {
     const c2 = inCampaign(ruleset, ready(), "C2");
     expect(codes(c2, clear())).toEqual(["clearancePowers"]);
-    expect(engine.validate(ruleset, c2, clear()).violations[0]?.message).toBe("Village Clearance is available from Campaign C3 (06 s3.4 condition 2).");
+    expect(engine.validate(ruleset, c2, clear()).violations[0]?.message).toBe("Emergency Rule is OHAL. The Campaign is C2. Rule 4.2.4 (Village Clearance): Village Clearance is available from Campaign C3. Choose another Special Activity.");
     expect(codes(ready(), clear())).toEqual([]);
   });
 

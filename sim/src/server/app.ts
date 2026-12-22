@@ -14,7 +14,7 @@ import { exportMarkdown } from "../export/markdown.ts";
 import { metricsTable } from "../export/metrics.ts";
 import { codeFingerprint, git } from "../package/fingerprint.ts";
 import { rulesBook } from "./rules-book.ts";
-import { APP_VERSION, ServiceError, type SessionService } from "./service.ts";
+import { APP_VERSION, badRequest, NO_GAME, ServiceError, UNEXPECTED, type SessionService } from "./service.ts";
 
 interface Id {
   readonly id: string;
@@ -34,7 +34,7 @@ function clientErrors(value: unknown): ClientError[] {
 }
 
 function command(value: unknown): AnyCommand {
-  if (typeof value !== "object" || value === null || typeof (value as { type?: unknown }).type !== "string") throw new ServiceError(400, "command must be an object with a type.");
+  if (typeof value !== "object" || value === null || typeof (value as { type?: unknown }).type !== "string") throw badRequest("command must be an object with a type.");
   return value as AnyCommand;
 }
 
@@ -43,8 +43,8 @@ const TYPES: Readonly<Record<string, string>> = { ".html": "text/html", ".js": "
 /** Serve the built UI (`npm run build`) from `uiDir`; unknown paths get index.html. */
 function serveUi(app: FastifyInstance, uiDir: string): void {
   app.get("/*", (request, reply) => {
-    const missing = () => reply.status(404).send({ error: "UI file not found.", detail: null });
-    if (!existsSync(uiDir)) return reply.status(404).send({ error: "UI not built. Run npm run build.", detail: null });
+    const missing = () => reply.status(404).send({ error: "This page does not exist. Open the Home page.", detail: null });
+    if (!existsSync(uiDir)) return reply.status(404).send({ error: "The app pages are not built. Run npm run build in the sim folder, then reload this page.", detail: null });
     const root = realpathSync(uiDir);
     const inside = (file: string): boolean => {
       const path = relative(root, file);
@@ -72,27 +72,34 @@ export function buildApp(service: SessionService, uiDir: string | null = null): 
 
   app.setErrorHandler((error, _request, reply) => {
     if (error instanceof ServiceError) return reply.status(error.status).send({ error: error.message, detail: error.detail });
-    return reply.status(500).send({ error: error instanceof Error ? error.message : String(error), detail: null });
+    // Fastify refuses a body that is too large or is not JSON. `detail` carries the cause to the feedback report; no screen shows it.
+    const cause = error instanceof Error ? error.message : String(error);
+    const status = (error as { statusCode?: unknown }).statusCode;
+    if (status === 413) return reply.status(413).send({ error: "The text or file is too large. Use a smaller one, then try again.", detail: cause });
+    if (typeof status === "number" && status >= 400 && status < 500) return reply.status(status).send({ error: badRequest(cause).message, detail: cause });
+    console.error("Unexpected server error", error);
+    return reply.status(500).send({ error: UNEXPECTED, detail: cause });
   });
+  app.setNotFoundHandler((_request, reply) => reply.status(404).send({ error: "The server does not have this function. Restart the server, then reload the page.", detail: null }));
 
   app.get("/api/rules-book", () => rulesBook());
   app.get("/api/packages", () => service.listPackages());
   app.post("/api/packages/validate", (request) => {
     const { dir } = body<{ dir: string }>(request.body);
-    if (typeof dir !== "string") throw new ServiceError(400, "dir is required.");
+    if (typeof dir !== "string") throw badRequest("dir is required.");
     return service.validate(dir);
   });
 
   // Setup editor (audit Plan 4 V2): check one overlay, save it as a variant of its package.
   app.post("/api/variants/check", (request) => {
     const b = body<{ dir: string; name: string; overlay: unknown; text: string }>(request.body);
-    if (typeof b.dir !== "string") throw new ServiceError(400, "dir is required.");
-    if ((b.name !== undefined && typeof b.name !== "string") || (b.text !== undefined && typeof b.text !== "string")) throw new ServiceError(400, "name and text must be strings.");
+    if (typeof b.dir !== "string") throw badRequest("dir is required.");
+    if ((b.name !== undefined && typeof b.name !== "string") || (b.text !== undefined && typeof b.text !== "string")) throw badRequest("name and text must be strings.");
     return service.checkVariant({ dir: b.dir, ...(b.name === undefined ? {} : { name: b.name }), ...(b.overlay === undefined ? {} : { overlay: b.overlay }), ...(b.text === undefined ? {} : { text: b.text }) });
   });
   app.post("/api/variants", (request, reply) => {
     const b = body<{ dir: string; name: string; overlay: unknown; replace: boolean }>(request.body);
-    if (typeof b.dir !== "string" || typeof b.name !== "string" || b.overlay === undefined) throw new ServiceError(400, "dir, name and overlay are required.");
+    if (typeof b.dir !== "string" || typeof b.name !== "string" || b.overlay === undefined) throw badRequest("dir, name and overlay are required.");
     return reply.status(201).send(service.saveVariant({ dir: b.dir, name: b.name, overlay: b.overlay, replace: b.replace === true }));
   });
 
@@ -100,9 +107,9 @@ export function buildApp(service: SessionService, uiDir: string | null = null): 
   app.get("/api/seat-players", () => service.seatPlayers());
   app.post("/api/sessions", (request, reply) => {
     const b = body<{ dir: string; scenarioId: string; seed: number; name: string; options: Record<string, string | number>; seats: unknown; variant: unknown }>(request.body);
-    if (typeof b.dir !== "string" || typeof b.scenarioId !== "string" || typeof b.seed !== "number") throw new ServiceError(400, "dir, scenarioId and seed are required.");
-    if (b.variant !== undefined && typeof b.variant !== "string") throw new ServiceError(400, "variant must be a variant name.");
-    if (b.seats !== undefined && (typeof b.seats !== "object" || b.seats === null || Array.isArray(b.seats))) throw new ServiceError(400, "seats must be an object of faction to player ID.");
+    if (typeof b.dir !== "string" || typeof b.scenarioId !== "string" || typeof b.seed !== "number") throw badRequest("dir, scenarioId and seed are required.");
+    if (b.variant !== undefined && typeof b.variant !== "string") throw badRequest("variant must be a variant name.");
+    if (b.seats !== undefined && (typeof b.seats !== "object" || b.seats === null || Array.isArray(b.seats))) throw badRequest("seats must be an object of faction to player ID.");
     const created = service.createSession({
       dir: b.dir, scenarioId: b.scenarioId, seed: b.seed, name: typeof b.name === "string" && b.name !== "" ? b.name : b.scenarioId,
       ...(b.options === undefined ? {} : { options: b.options }), ...(b.seats === undefined ? {} : { seats: b.seats as Record<string, unknown> }),
@@ -120,21 +127,21 @@ export function buildApp(service: SessionService, uiDir: string | null = null): 
   app.post<{ Params: Id }>("/api/sessions/:id/validate", (request) => service.validateCommand(request.params.id, command(body<{ command: unknown }>(request.body).command)));
   app.post<{ Params: Id }>("/api/sessions/:id/commands", (request) => {
     const b = body<{ command: unknown; headActionId: string; headStateHash?: string; reviewBranchId?: string }>(request.body);
-    if (typeof b.headActionId !== "string") throw new ServiceError(400, "headActionId is required.");
-    if (b.reviewBranchId !== undefined && typeof b.reviewBranchId !== "string") throw new ServiceError(400, "reviewBranchId must be a string.");
+    if (typeof b.headActionId !== "string") throw badRequest("headActionId is required.");
+    if (b.reviewBranchId !== undefined && typeof b.reviewBranchId !== "string") throw badRequest("reviewBranchId must be a string.");
     return service.submit(request.params.id, command(b.command), b.headActionId, b.headStateHash, b.reviewBranchId);
   });
   app.post<{ Params: Id }>("/api/sessions/:id/bot-step", (request) => {
     const b = body<{ headActionId: string; headStateHash?: string; partial?: unknown; reviewBranchId?: string }>(request.body);
-    if (typeof b.headActionId !== "string") throw new ServiceError(400, "headActionId is required.");
+    if (typeof b.headActionId !== "string") throw badRequest("headActionId is required.");
     const partial = b.partial ?? null;
-    if (partial !== null && (typeof partial !== "object" || Array.isArray(partial))) throw new ServiceError(400, "partial must be an object.");
-    if (b.reviewBranchId !== undefined && typeof b.reviewBranchId !== "string") throw new ServiceError(400, "reviewBranchId must be a string.");
+    if (partial !== null && (typeof partial !== "object" || Array.isArray(partial))) throw badRequest("partial must be an object.");
+    if (b.reviewBranchId !== undefined && typeof b.reviewBranchId !== "string") throw badRequest("reviewBranchId must be a string.");
     return service.botStep(request.params.id, b.headActionId, b.headStateHash, partial as JsonObject | null, b.reviewBranchId);
   });
   app.get<{ Params: Id; Querystring: { ref?: string } }>("/api/sessions/:id/rules", (request) => {
     const ref = request.query.ref;
-    if (typeof ref !== "string" || ref.trim() === "") throw new ServiceError(400, "ref is required.");
+    if (typeof ref !== "string" || ref.trim() === "") throw badRequest("ref is required.");
     return service.ruleLookup(request.params.id, ref);
   });
   app.get<{ Params: Id }>("/api/sessions/:id/legal", (request) => service.legalChoices(request.params.id));
@@ -147,12 +154,12 @@ export function buildApp(service: SessionService, uiDir: string | null = null): 
   });
   app.post<{ Params: Id }>("/api/sessions/:id/undo", (request) => {
     const { headActionId, headStateHash } = body<{ headActionId: string; headStateHash?: string }>(request.body);
-    if (typeof headActionId !== "string") throw new ServiceError(400, "headActionId is required.");
+    if (typeof headActionId !== "string") throw badRequest("headActionId is required.");
     return service.undo(request.params.id, headActionId, headStateHash);
   });
   app.post<{ Params: Id }>("/api/sessions/:id/branches", (request, reply) => {
     const { actionId, headActionId, headStateHash } = body<{ actionId: string; headActionId: string; headStateHash?: string }>(request.body);
-    if (typeof actionId !== "string" || typeof headActionId !== "string") throw new ServiceError(400, "actionId and headActionId are required.");
+    if (typeof actionId !== "string" || typeof headActionId !== "string") throw badRequest("actionId and headActionId are required.");
     return reply.status(201).send(service.branch(request.params.id, actionId, headActionId, headStateHash));
   });
   app.get<{ Querystring: Record<string, string> }>("/api/review", (request) => service.review(request.query));
@@ -160,7 +167,7 @@ export function buildApp(service: SessionService, uiDir: string | null = null): 
     const b = body<{ annotationIds: unknown; status: NoteStatus }>(request.body);
     const ids = b.annotationIds;
     if (!Array.isArray(ids) || ids.length === 0 || !ids.every((i) => typeof i === "string") || b.status === undefined || !NOTE_STATUSES.includes(b.status)) {
-      throw new ServiceError(400, `annotationIds (a non-empty list) and status (${NOTE_STATUSES.join(", ")}) are required.`);
+      throw badRequest(`annotationIds (a non-empty list) and status (${NOTE_STATUSES.join(", ")}) are required.`);
     }
     return { updated: service.setNoteStatus(ids, b.status) };
   });
@@ -169,7 +176,7 @@ export function buildApp(service: SessionService, uiDir: string | null = null): 
     service.session(id);
     const data = exportJson(service.db, { sessionIds: [id], withStates, appVersion: APP_VERSION, exportedAt: new Date().toISOString() });
     const broken = validateExport(data);
-    if (broken.length > 0) throw new ServiceError(500, "The export has unresolved references (T-EXP).", broken);
+    if (broken.length > 0) throw new ServiceError(500, "The export is not complete, because some saved records are missing. The saved game did not change. Report this problem with a note.", broken);
     return data;
   };
   app.get<{ Params: Id; Querystring: { states?: string } }>("/api/sessions/:id/export", (request, reply) =>
@@ -178,7 +185,7 @@ export function buildApp(service: SessionService, uiDir: string | null = null): 
     reply.type("text/markdown; charset=utf-8").header("content-disposition", `attachment; filename="session-${request.params.id}.md"`).send(exportMarkdown(sessionExport(request.params.id, false))));
   app.get<{ Params: Id; Querystring: { file?: string } }>("/api/sessions/:id/export.csv", (request, reply) => {
     const file = request.query.file;
-    if (file !== "annotations" && file !== "actions" && file !== "metrics") throw new ServiceError(400, "file must be annotations, actions or metrics.");
+    if (file !== "annotations" && file !== "actions" && file !== "metrics") throw badRequest("file must be annotations, actions or metrics.");
     const data = sessionExport(request.params.id, false);
     return reply.type("text/csv; charset=utf-8").header("content-disposition", `attachment; filename="session-${request.params.id}-${file}.csv"`).send(exportCsv(data)[file]);
   });
@@ -186,7 +193,7 @@ export function buildApp(service: SessionService, uiDir: string | null = null): 
   const metricsExport = (sessions: string | undefined) => {
     const ids = sessions === undefined || sessions === "" ? service.listSessions().map((s) => s.session_id) : sessions.split(",");
     const unknown = ids.find((id) => getSession(service.db, id) === null);
-    if (unknown !== undefined) throw new ServiceError(404, `Unknown session "${unknown}".`);
+    if (unknown !== undefined) throw new ServiceError(404, NO_GAME, unknown);
     return exportJson(service.db, { sessionIds: ids, withStates: false, appVersion: APP_VERSION, exportedAt: new Date().toISOString() });
   };
   app.get<{ Querystring: { sessions?: string } }>("/api/metrics", (request) => metricsTable(metricsExport(request.query.sessions)));
@@ -196,14 +203,14 @@ export function buildApp(service: SessionService, uiDir: string | null = null): 
   app.get<{ Params: Id }>("/api/experiments/:id", (request) => service.experiment(request.params.id));
   app.post<{ Params: { id: string; gameId: string } }>("/api/experiments/:id/games/:gameId/open", (request, reply) => {
     const { decisions } = body<{ decisions: number | null }>(request.body);
-    if (decisions !== undefined && decisions !== null && typeof decisions !== "number") throw new ServiceError(400, "decisions must be a number or null.");
+    if (decisions !== undefined && decisions !== null && typeof decisions !== "number") throw badRequest("decisions must be a number or null.");
     return reply.status(201).send(service.openExperimentGame(request.params.id, request.params.gameId, decisions ?? null));
   });
   app.get("/api/categories", () => service.categories());
   app.get<{ Params: Id }>("/api/sessions/:id/annotations", (request) => service.annotations(request.params.id));
   app.post<{ Params: Id }>("/api/sessions/:id/annotations", (request, reply) => {
     const b = body<{ anchor: Anchor; actionId: string | null; text: string; categoryIds: string[]; focus: UiFocus; proposed: unknown }>(request.body);
-    if (b.anchor === undefined || !ANCHORS.includes(b.anchor) || typeof b.text !== "string") throw new ServiceError(400, `anchor (${ANCHORS.join(", ")}) and text are required.`);
+    if (b.anchor === undefined || !ANCHORS.includes(b.anchor) || typeof b.text !== "string") throw badRequest(`anchor (${ANCHORS.join(", ")}) and text are required.`);
     const id = service.annotate(request.params.id, {
       anchor: b.anchor, actionId: b.actionId ?? null, text: b.text, categoryIds: b.categoryIds ?? [], focus: b.focus ?? NO_FOCUS,
       ...(b.proposed === undefined ? {} : { proposed: command(b.proposed) }),
@@ -214,7 +221,7 @@ export function buildApp(service: SessionService, uiDir: string | null = null): 
   app.post<{ Params: Id }>("/api/sessions/:id/feedback", (request, reply) => {
     const b = body<{ anchor: Anchor; actionId: string | null; text: string; focus: UiFocus; diagnostics: unknown; proposed: unknown }>(request.body);
     const anchor = b.anchor ?? "state";
-    if (!ANCHORS.includes(anchor) || typeof b.text !== "string") throw new ServiceError(400, `text is required; anchor must be one of ${ANCHORS.join(", ")}.`);
+    if (!ANCHORS.includes(anchor) || typeof b.text !== "string") throw badRequest(`text is required; anchor must be one of ${ANCHORS.join(", ")}.`);
     const id = service.annotate(request.params.id, {
       anchor, actionId: b.actionId ?? null, text: b.text, categoryIds: ["feedback"], focus: b.focus ?? NO_FOCUS,
       ...(b.proposed === undefined ? {} : { proposed: command(b.proposed) }),

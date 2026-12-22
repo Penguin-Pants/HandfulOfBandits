@@ -11,6 +11,7 @@ import { asObject } from "../ops/plan.ts";
 import { PHASE } from "../phases.ts";
 import { revealNext } from "../turn.ts";
 import { finalScoring } from "../victory.ts";
+import { APP_FAULT, cite, phaseName } from "../say.ts";
 import { FINAL_AFTER, propagandaPhases } from "./registry.ts";
 
 const ruleRef = "05 s6";
@@ -28,7 +29,7 @@ function currentId(ruleset: Ruleset, state: GameState): string | null {
 export function propagandaViolations(ruleset: Ruleset, state: GameState, choice: JsonObject | null): Violation[] {
   const id = currentId(ruleset, state);
   const phase = id === null ? undefined : propagandaPhases[id];
-  if (state.turn.phase !== PHASE.propaganda || phase === undefined) return [{ code: "notPropaganda", message: "No Propaganda phase is open.", ruleRef, location: null }];
+  if (state.turn.phase !== PHASE.propaganda || phase === undefined) return [{ code: "notPropaganda", message: `No Propaganda step is open. ${cite("6.0")}: these steps run in order after a Propaganda card is revealed. Complete the current card first.`, ruleRef, location: null }];
   return phase.check(ruleset, state, choice);
 }
 
@@ -97,9 +98,9 @@ export const propagandaChoiceHandler: CommandHandler = {
   ruleRef,
   check(ruleset, state, command: AnyCommand) {
     const id = currentId(ruleset, state);
-    if (command["phase"] !== id) return [{ code: "wrongPhase", message: `The open Propaganda phase is ${id ?? "none"}.`, ruleRef, location: null }];
+    if (command["phase"] !== id) return [{ code: "wrongPhase", message: `This choice belongs to the ${phaseName(command["phase"])} step. ${cite("6.0")}: complete the steps in order. ${id === null ? "No step is open" : `The open step is ${phaseName(id)}`}. Complete the open step first.`, ruleRef, location: null }];
     const choice = asObject(command["choice"]);
-    if (choice === null) return [{ code: "badChoice", message: "choice must be an object.", ruleRef, location: null }];
+    if (choice === null) return [{ code: "badChoice", message: `The app sent an incomplete choice for this step. ${APP_FAULT}`, ruleRef, location: null }];
     return propagandaViolations(ruleset, state, choice);
   },
   execute(ctx, command) {

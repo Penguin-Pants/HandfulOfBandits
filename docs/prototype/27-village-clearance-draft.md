@@ -36,6 +36,8 @@ The space keeps its Pop. Existing code already applies the Displacement Rally, E
 
 ### 2.2 Violation messages
 
+Rule content approved. The app shows it as: the problem in this move, `Rule N.N.N (Title)` with the rule in plain words, then a way forward. Current text by code: [error-messages.csv](../audit/error-messages.csv).
+
 | Code | Text |
 |---|---|
 | `clearanceStep` | Village Clearance: Emergency Rule is {step}. Needs OHAL or OHAL Extended Powers (06 s3.4 condition 1). |

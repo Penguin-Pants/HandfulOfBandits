@@ -6,7 +6,7 @@ import { engine, setMarkers, setPieces, setTrack, turnOf, withCard } from "../..
 import { kurdish } from "../../../test/kurdish-package.ts";
 import { mockApi } from "../../../test/ui/mock-api.ts";
 import { boardView } from "../../server/view.ts";
-import type { AnyCommand, Api, LegalChoices, ValidationResult } from "../api.ts";
+import { ApiError, type AnyCommand, type Api, type LegalChoices, type ValidationResult } from "../api.ts";
 import { EventPanel } from "../event/EventPanel.tsx";
 import { PropagandaPanel } from "../propaganda/PropagandaPanel.tsx";
 import { FactionPanel } from "./FactionPanel.tsx";
@@ -216,6 +216,16 @@ describe("FactionPanel", () => {
     expect(screen.queryByRole("button", { name: "KDP Zone" })).toBeNull();
   });
 
+  it("gives the rule when no selected space can Agitate", async () => {
+    const rallyAgitation = { "kdp-zone": { eligible: false, limits: { shifts: 0, coercion: 0, pkkHarm: 0 }, costs: { shifts: 1, coercion: 1, pkkHarm: 2 } } };
+    render(<Faction api={mockApi({ validate: vi.fn(() => Promise.resolve({ ...ok, rallyAgitation })) })} onDraft={vi.fn()} />);
+    click("Op + SA");
+    click("Rally");
+    click("map kdp-zone");
+    const link = await screen.findByRole("link", { name: "Rule 3.6.2" });
+    expect(link.closest("p")?.textContent).toBe("No selected space can Agitate. Rule 3.6.2 (Agitation): Agitation needs a domestic space with a PKK Base or PKK Control. During a Rally, ERNK also permits a City with a Guerrilla. Select another space to Agitate.");
+  });
+
   it("lets the player choose the timing of an SA with no fixed order", async () => {
     const onDraft = vi.fn();
     render(<Faction api={mockApi({ validate: vi.fn(() => Promise.resolve(ok)) })} onDraft={onDraft} />);
@@ -280,18 +290,61 @@ describe("FactionPanel", () => {
     expect(onCommit).toHaveBeenCalledWith(expect.objectContaining({ type: "ChooseOperation", box: "limitedOp" }));
   });
 
-  it("shows violations of an illegal plan with their rule", async () => {
-    const validate = vi.fn(() => Promise.resolve({ ok: false, violations: [{ code: "rallyCity", message: "A City at Support cannot Rally (03 s2.1).", ruleRef: "06 s4.1", location: "sirnak" }], warnings: [], preview: { effects: [] } }));
+  it("shows why a plan is illegal, with a link to the cited rule and no design reference", async () => {
+    const validate = vi.fn(() => Promise.resolve({ ok: false, violations: [{ code: "rallyCity", message: "Şırnak is at Support. Rule 3.3.1 (Rally): Rally is not legal there.", ruleRef: "06 s4.1", location: "sirnak" }], warnings: [], preview: { effects: [] } }));
     render(<Faction api={mockApi({ validate })} />);
     click("Limited Op");
     click("Rally");
     click("map sirnak");
-    await waitFor(() => { expect(screen.getByText(/^Şırnak: A City at Support cannot Rally/)).toBeTruthy(); });
+    const link = await screen.findByRole("link", { name: "Rule 3.3.1" });
+    expect(link.getAttribute("href")).toBe("/#rule-3-3-1");
+    expect(link.parentElement?.textContent).toBe("Şırnak is at Support. Rule 3.3.1 (Rally): Rally is not legal there.");
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Commit (Enter)" }).disabled).toBe(true);
   });
 });
 
+describe("FactionPanel without a server", () => {
+  it("says that the plan was not checked, keeps Commit off and checks it again", async () => {
+    let down = true;
+    const validate = vi.fn(() => (down ? Promise.reject(new ApiError(0, "The app cannot reach its server.", null)) : Promise.resolve(ok)));
+    render(<Faction api={mockApi({ validate })} />);
+    click("Limited Op");
+    click("Rally");
+    click("map sirnak");
+    expect((await screen.findByRole("alert")).textContent).toBe("The app could not check this plan. The app cannot reach its server.");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Commit (Enter)" }).disabled).toBe(true);
+    down = false;
+    click("Check again");
+    await waitFor(() => { expect(screen.getByRole<HTMLButtonElement>("button", { name: "Commit (Enter)" }).disabled).toBe(false); });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
 describe("EventPanel", () => {
+  it("keeps the question open after a refused answer, so the player can answer again", async () => {
+    const view = boardView(kurdish.ruleset, kurdish.data, withCard(turnOf("state"), "DK-001"));
+    const question = { kind: "option" as const, prompt: "Choose: Hakkari or Şırnak", options: ["Hakkari", "Şırnak"], min: 1, max: 1 };
+    const refusal = (message: string, q?: typeof question): ValidationResult => ({ ok: false, violations: [{ code: "x", message, ruleRef: "DK-001", location: null, ...(q === undefined ? {} : { question: q }) }], warnings: [], preview: { effects: [] } });
+    const validate = vi.fn((_id: string, command: AnyCommand) => {
+      const [first] = command["answers"] as string[];
+      return Promise.resolve(first === undefined ? refusal("Choose", question) : first === "Hakkari" ? refusal("Hakkari is full. Rule 1.4.3 (Stacking): at most 2 Bases.") : ok);
+    });
+    const onCommit = vi.fn();
+    render(<EventPanel api={mockApi({ validate })} sessionId="S" view={view} faction="state" eventOpen onCommit={onCommit} forms={[]} plan={emptyPlan} dispatch={vi.fn()} />);
+    click("Execute unshaded");
+    fireEvent.click(await screen.findByRole("button", { name: "1. Hakkari" }));
+    expect((await screen.findByRole("alert")).textContent).toBe("Hakkari is full. Rule 1.4.3 (Stacking): at most 2 Bases.");
+    click("2. Şırnak");
+    await waitFor(() => { expect(onCommit).toHaveBeenCalledWith(expect.objectContaining({ answers: ["Şırnak"] })); });
+  });
+
+  it("says why an Event did not start when the server does not answer", async () => {
+    const view = boardView(kurdish.ruleset, kurdish.data, withCard(turnOf("state"), "DK-001"));
+    render(<EventPanel api={mockApi({ validate: vi.fn().mockRejectedValue(new ApiError(0, "The app cannot reach its server.", null)) })} sessionId="S" view={view} faction="state" eventOpen onCommit={vi.fn()} forms={[]} plan={emptyPlan} dispatch={vi.fn()} />);
+    click("Execute unshaded");
+    expect((await screen.findByRole("alert")).textContent).toBe("The app cannot reach its server.");
+  });
+
   it("chooses source faces through real engine questions for DK-084", async () => {
     const state = setPieces(setTrack(withCard(turnOf("pkk"), "DK-084"), "posture.puk", "hostile"), "kdp-zone", "guerrilla", 2, "active");
     const view = boardView(kurdish.ruleset, kurdish.data, state);
@@ -301,7 +354,7 @@ describe("EventPanel", () => {
     click("Execute shaded");
     fireEvent.click(await screen.findByRole("button", { name: "1. KDP Zone to PUK Zone" }));
     fireEvent.click(await screen.findByRole("button", { name: "2" }));
-    expect(await screen.findByText(/underground.*guerrilla/)).toBeTruthy();
+    expect(await screen.findByText(/How many Underground Guerrillas/)).toBeTruthy();
     click("1");
     fireEvent.click(await screen.findByRole("button", { name: "1. KDP Zone" }));
     await waitFor(() => { expect(onCommit).toHaveBeenCalledWith({ type: "ChooseEvent", faction: "pkk", side: "shaded", chooseMoveFaces: true, answers: ["KDP Zone to PUK Zone", 2, 1, "KDP Zone"] }); });
@@ -389,10 +442,11 @@ describe("EventPanel", () => {
 
   it("greys Execute with a reason when the Event box is closed", () => {
     const view = boardView(kurdish.ruleset, kurdish.data, withCard(turnOf("state"), "DK-014"));
-    render(<EventPanel api={mockApi()} sessionId="S" view={view} faction="state" eventOpen={false} onCommit={vi.fn()} forms={[]} plan={emptyPlan} dispatch={vi.fn()} />);
+    render(<EventPanel api={mockApi()} sessionId="S" view={view} faction="state" eventOpen={false} closedReason="The PKK chose Event. Rule 2.3 (Choices on an Event Card): only one faction can use it." onCommit={vi.fn()} forms={[]} plan={emptyPlan} dispatch={vi.fn()} />);
     const button = screen.getByRole("button", { name: "Execute unshaded" });
     expect((button as HTMLButtonElement).disabled).toBe(true);
-    expect(button.getAttribute("title")).toMatch(/not open/);
+    expect(button.getAttribute("title")).toMatch(/^The PKK chose Event\. Rule 2\.3/);
+    expect(screen.getByRole("link", { name: "Rule 2.3" }).getAttribute("href")).toBe("/#rule-2-3");
   });
 });
 

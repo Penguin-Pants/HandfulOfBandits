@@ -1,7 +1,7 @@
 // Rules area (DEC-89): the rules text, faction sheets and glossary, all read from the committed rules
 // file and the package. Deep links use the URL hash: #rules, #factions, #glossary, #rule-3-3-1.
 import { Fragment, useEffect, useMemo, useState } from "react";
-import type { Api, RulesBook } from "../api.ts";
+import { errorText, type Api, type RulesBook } from "../api.ts";
 import { GOALS } from "../help/Help.tsx";
 import { anchors, glossary, inline, parseRules, ruleId, searchIndex, sections, type Block } from "./markdown.ts";
 
@@ -93,7 +93,7 @@ export function Rules({ api }: { readonly api: Api }) {
   const [query, setQuery] = useState("");
   useEffect(() => {
     let current = true;
-    void api.rulesBook().then((b) => { if (current) setBook(b); }).catch((e: unknown) => { if (current) setError(e instanceof Error ? e.message : String(e)); });
+    void api.rulesBook().then((b) => { if (current) setBook(b); }).catch((e: unknown) => { if (current) setError(errorText(e)); });
     return () => { current = false; };
   }, [api]);
   useEffect(() => {
@@ -133,7 +133,7 @@ export function Rules({ api }: { readonly api: Api }) {
         <input id="rules-search" type="search" value={query} onChange={(e) => { setQuery(e.target.value); }} />
         {q !== "" && <button type="button" onClick={() => { setQuery(""); }}>Clear</button>}
       </div>
-      {error !== null && <p role="alert" className="bad">The rules did not load: {error}</p>}
+      {error !== null && <p role="alert" className="bad">The rules did not load. {error}</p>}
       {book === null && error === null && <p role="status">Loading the rules.</p>}
       {book !== null && q !== "" && tab !== "glossary" && (
         <section className="panel" aria-label="Search results" aria-live="polite">

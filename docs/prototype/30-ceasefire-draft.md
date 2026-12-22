@@ -29,11 +29,13 @@ Status: **approved by the designer 2026-11-04 and built** (P3b-05, [11](11-build
 
 ### 2.2 Breach warnings (shown before confirm)
 
-- PKK: "This breaks the ceasefire: PKK Restraint Broken, Ceasefire to None, Europe -1."
-- State at Declared: "This places the State Restraint Broken marker. The State can no longer accept this ceasefire."
-- State at Reciprocal Restraint or Talks: "This breaks the ceasefire: State Restraint Broken, Ceasefire to None, Legitimacy -2."
+- PKK: "Rule 8.6 (Ceasefire): This breaks the ceasefire: PKK Restraint Broken, Ceasefire to None, Europe -1."
+- State at Declared: "Rule 8.6 (Ceasefire): This places the State Restraint Broken marker. The State can no longer accept this ceasefire."
+- State at Reciprocal Restraint or Talks: "Rule 8.6 (Ceasefire): This breaks the ceasefire: State Restraint Broken, Ceasefire to None, Legitimacy -2."
 
 ### 2.3 Violation messages
+
+Rule content approved. The app shows it as: the problem in this move, `Rule N.N.N (Title)` with the rule in plain words, then a way forward. Current text by code: [error-messages.csv](../audit/error-messages.csv).
 
 | Code | Text |
 |---|---|

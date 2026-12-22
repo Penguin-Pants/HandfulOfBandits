@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { loadPackage, readPackageDir } from "../package/load.ts";
-import { ServiceError } from "./service.ts";
+import { BAD_DATA, ServiceError } from "./service.ts";
 
 const RULES = fileURLToPath(new URL("../../../docs/rules/prototype-rules.md", import.meta.url));
 const PACKAGE = fileURLToPath(new URL("../../../game-packages/kurdish-coin/0.1.0", import.meta.url));
@@ -30,7 +30,7 @@ export interface RulesBook {
 
 export function rulesBook(): RulesBook {
   const loaded = loadPackage(readPackageDir(PACKAGE));
-  if (!loaded.ok) throw new ServiceError(500, "The game package does not load.", loaded.issues);
+  if (!loaded.ok) throw new ServiceError(500, BAD_DATA, loaded.issues);
   return {
     markdown: readFileSync(RULES, "utf8"),
     factions: loaded.data.factions.map((f) => ({

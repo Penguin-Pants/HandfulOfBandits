@@ -53,9 +53,9 @@ describe("undo (06 s6)", () => {
   });
 
   it("rejects an undo with a stale head and an undo of the setup", () => {
-    expect(() => service.undo(sessionId, "old")).toThrow(/moved on/);
+    expect(() => service.undo(sessionId, "old")).toThrow(/changed in another tab/);
     const fresh = service.createSession({ dir: kurdishDir, scenarioId: "full-campaign", seed: 6, name: "x" });
-    expect(() => service.undo(fresh.sessionId, fresh.head.actionId)).toThrow(/Nothing to undo/);
+    expect(() => service.undo(fresh.sessionId, fresh.head.actionId)).toThrow(/no action to undo/);
   });
 });
 

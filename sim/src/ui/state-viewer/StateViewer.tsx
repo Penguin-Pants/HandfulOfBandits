@@ -1,7 +1,7 @@
 // Read-only state viewer (08 s2; 11 P2-17): the board at a state hash, with a before and after
 // toggle for an action.
 import { useEffect, useState } from "react";
-import type { Api, BoardView } from "../api.ts";
+import { errorText, type Api, type BoardView } from "../api.ts";
 import { Board, SpaceDetail } from "../board/Board.tsx";
 import { StatusBar } from "../status/StatusBar.tsx";
 
@@ -27,7 +27,7 @@ export function StateViewer({ api, sessionId, before, after, onBack }: StateView
     void api.stateView(sessionId, hash).then((next) => {
       if (current) setView(next);
     }, (e: unknown) => {
-      if (current) setError(e instanceof Error ? e.message : String(e));
+      if (current) setError(errorText(e));
     });
     return () => { current = false; };
   }, [api, sessionId, hash, reload]);
@@ -51,7 +51,7 @@ export function StateViewer({ api, sessionId, before, after, onBack }: StateView
           </div>
         )}
       </div>
-      {error !== null && <div><p role="alert">Could not load state: {error}</p><button type="button" onClick={() => { setReload((n) => n + 1); }}>Retry</button></div>}
+      {error !== null && <div><p role="alert">The game position did not load. {error}</p><button type="button" onClick={() => { setReload((n) => n + 1); }}>Retry</button></div>}
       {view === null && error === null && <p role="status">Loading state…</p>}
       {view !== null && (
         <>

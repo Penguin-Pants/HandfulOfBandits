@@ -82,6 +82,8 @@ The Always line applies before either side, so after a Capture the unshaded side
 
 ### 6.2 Violation messages
 
+Rule content approved. The app shows it as: the problem in this move, `Rule N.N.N (Title)` with the rule in plain words, then a way forward. Current text by code: [error-messages.csv](../audit/error-messages.csv).
+
 | Code | Text |
 |---|---|
 | `pivotalCampaign` | {Card} is playable from Campaign {Cn}. |
