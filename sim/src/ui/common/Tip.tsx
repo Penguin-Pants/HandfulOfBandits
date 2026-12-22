@@ -20,7 +20,7 @@ export function Tip({ text, heading, children }: { readonly text: string | null;
             {paragraphs.map((p, i) => (
               <p key={`${String(i)}-${p}`}>{p}</p>
             ))}
-            {cite !== null && <span className="tip-cite">Rule {cite}</span>}
+            {cite !== null && <span className="tip-cite">{cite}</span>}
           </Tooltip.Content>
         </Tooltip.Portal>
       </Tooltip.Root>

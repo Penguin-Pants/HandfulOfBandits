@@ -20,12 +20,12 @@ describe("current card", () => {
     render(panel(withCard(turnOf("pkk"), "DK-001")));
     const flavor = kurdish.ruleset.cards["DK-001"]?.flavor ?? "";
     expect(flavor.length).toBeGreaterThan(0);
-    expect(screen.getByLabelText("Current card DK-001").querySelector("p.card-flavor")?.textContent).toBe(flavor);
+    expect(screen.getByLabelText(`Current card ${kurdish.ruleset.cards["DK-001"]?.title ?? ""}`).querySelector("p.card-flavor")?.textContent).toBe(flavor);
   });
 
-  it("shows the current card face up once, with its ID, type, title and both sides", () => {
+  it("shows the current card face up once, with its type, title and both sides", () => {
     render(panel(withCard(turnOf("pkk"), "DK-001")));
-    const face = screen.getByLabelText("Current card DK-001");
+    const face = screen.getByLabelText(`Current card ${kurdish.ruleset.cards["DK-001"]?.title ?? ""}`);
     expect(face.textContent).toContain("Eruh");
     expect(screen.getAllByRole("heading", { name: /Eruh/ })).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Execute unshaded" })).toBeTruthy();

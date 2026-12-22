@@ -13,6 +13,7 @@ import { MARKER } from "../engine/coin/ops/ids.ts";
 import { param } from "../engine/core/params.ts";
 import type { GameState, Ruleset } from "../engine/core/types.ts";
 import type { PackageData } from "../package/validate.ts";
+import { plainText } from "./rulebook.ts";
 import { promptText } from "./text.ts";
 
 export interface PieceView {
@@ -122,7 +123,7 @@ export interface BoardView {
 
 function cardView(ruleset: Ruleset, id: string): CardView {
   const c = ruleset.cards[id];
-  const side = (s: NonNullable<typeof c>["unshaded"] | undefined): CardView["unshaded"] => (s === null || s === undefined ? null : { text: s.text, owner: s.owner, blockOnly: s.blockOnly });
+  const side = (s: NonNullable<typeof c>["unshaded"] | undefined): CardView["unshaded"] => (s === null || s === undefined ? null : { text: plainText(ruleset, s.text), owner: s.owner, blockOnly: s.blockOnly });
   return { id, title: c?.title ?? id, flavor: c?.flavor ?? null, type: c?.type ?? "unknown", encoded: c?.encoded ?? false, unshaded: side(c?.unshaded), shaded: side(c?.shaded) };
 }
 

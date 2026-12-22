@@ -32,8 +32,22 @@ export function words(id: string): string {
     .join(" ");
 }
 
+/**
+ * Text from the package with its space IDs as names: "0 in sirnak, 3 in hakkari" reads "0 in Şırnak, 3 in
+ * Hakkari". The IDs stay in the data, because a saved answer holds the label.
+ */
+export function placeText(text: string, spaces: readonly { readonly id: string; readonly name: string }[]): string {
+  if (text === "Diyarbakir City") return spaces.find((s) => s.id === "diyarbakir-city")?.name ?? text;
+  return text.replace(/[a-z]+(?:-[a-z]+)*/g, (word, at: number) => (/[\p{L}-]/u.test(text[at - 1] ?? "") ? word : spaces.find((s) => s.id === word)?.name ?? word));
+}
+
 /** One piece, where the ID is already plural. */
 const SINGULAR: Readonly<Record<string, string>> = { troops: "Troop" };
+
+/** Pieces on the map for a screen reader: "2 Troops", "3 Guerrillas, Underground". */
+export function piecesLabel(p: { readonly piece: string; readonly face: string; readonly count: number }): string {
+  return `${counted(p.count, p.piece)}${p.face === "default" ? "" : `, ${words(p.face)}`}`;
+}
 
 /** "1 Guerrilla", "2 Guerrillas", "1 Troop", "3 Troops", "2 Police". */
 export function counted(n: number, id: string): string {

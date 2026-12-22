@@ -53,7 +53,7 @@ describe("a screen that does not load", () => {
 });
 
 it("shows that a new note status was not saved", async () => {
-  const row: ReviewRow = { annotationId: "N1", sessionId: "S", sessionName: "Game", createdAt: "2026-11-07", anchor: "session", actionId: null, stateHash: null, categories: [], text: "A note", status: "open", faction: null, cardId: null, version: null, rulesetVersion: null, spaces: [] };
+  const row: ReviewRow = { annotationId: "N1", sessionId: "S", sessionName: "Game", createdAt: "2026-11-07", anchor: "session", actionId: null, stateHash: null, categories: [], text: "A note", status: "open", faction: null, cardId: null, cardTitle: null, spaceNames: [], categoryNames: ["General observation"], version: null, rulesetVersion: null, spaces: [] };
   render(<Review api={mockApi({ review: () => Promise.resolve([row]), setNoteStatus: down })} onOpenState={none} />);
   fireEvent.click((await screen.findAllByRole("checkbox")).at(-1) as HTMLElement);
   const buttons = screen.getAllByRole<HTMLButtonElement>("button").filter((b) => /open|triaged|resolved|done|closed|reviewed/i.test(b.textContent) && !b.disabled);

@@ -169,7 +169,7 @@ function runOne(run: EventRun, cursor: Cursor, e: CardEffect): void {
   switch (e.type) {
     case "choice": {
       const labels = e.options.map((o) => o.label);
-      const value = answer(run, cursor, { kind: "option", prompt: `Choose: ${labels.join(" or ")}`, options: labels, min: 1, max: 1 });
+      const value = answer(run, cursor, { kind: "option", prompt: "Choose one option.", options: labels, min: 1, max: 1 });
       const index = typeof value === "number" ? value : labels.indexOf(asString(value) ?? "");
       const picked = e.options[index];
       if (picked === undefined) ask(run, "badAnswer", `That option is not on the card. ${cite("5.1")}: this card permits ${listed(labels, "or")}. Choose one of them.`);
@@ -189,7 +189,7 @@ function runOne(run: EventRun, cursor: Cursor, e: CardEffect): void {
       const max = Math.min(e.max, open.length);
       let picks = open;
       if (e.all !== true) {
-        const value = answer(run, cursor, { kind: "spaces", prompt: `Pick ${String(min)} to ${String(max)} spaces`, options: open, min, max });
+        const value = answer(run, cursor, { kind: "spaces", prompt: min === max ? `Choose ${String(max)} ${max === 1 ? "space" : "spaces"}.` : `Choose ${String(min)} to ${String(max)} spaces.`, options: open, min, max });
         picks = asList(value).map(String);
         if (!Array.isArray(value) || picks.length < min || picks.length > max || new Set(picks).size !== picks.length || !picks.every((p) => open.includes(p))) {
           ask(run, "badAnswer", `You selected ${String(picks.length)} spaces. ${cite("5.1")}: this card needs ${min === max ? String(min) : `${String(min)} to ${String(max)}`} different spaces. Permitted: ${listed(open.map((id) => placeName(ctx.ruleset, id))) || "none"}. Start the Event again and correct the selection.`);

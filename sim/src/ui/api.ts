@@ -2,6 +2,7 @@
 import type { AnnotationRow } from "../store/repos/annotations.ts";
 import type { CategoryRow } from "../store/repos/categories.ts";
 import type { SessionRow } from "../store/repos/sessions.ts";
+import type { PrintedRule } from "../server/rulebook.ts";
 import type { ExperimentDetail, ExperimentGameRow, ExperimentSummary, Head, HistoryEntry, PackageSummary, SeatPlayer } from "../server/service.ts";
 import type { SetupBase, VariantCheck, VariantSummary } from "../server/variants.ts";
 import type { SetupChange } from "../package/diff.ts";
@@ -12,7 +13,7 @@ import type { Cell as MetricsCell, MetricsTable } from "../export/metrics.ts";
 import type { ActionRow } from "../store/repos/actions.ts";
 import type { LogEntryRow } from "../store/repos/log-entries.ts";
 import type { RulesBook } from "../server/rules-book.ts";
-import type { AnyCommand, CommandValidation, GameState, Question, RallyOption, RallyOptionFlag, RallyOptionsResult, RallySpaceOptions, RallyStrip, RuleLookup, ValidationResult, Violation } from "../server/api-types.ts";
+import type { AnyCommand, CommandValidation, GameState, Question, RallyOption, RallyOptionFlag, RallyOptionsResult, RallySpaceOptions, RallyStrip, ValidationResult, Violation } from "../server/api-types.ts";
 import type { ActionForm, FormField } from "../server/forms.ts";
 import type { UiFocus } from "../annotate/types.ts";
 import type { ClientError, FeedbackReport } from "../export/feedback-prompt.ts";
@@ -21,7 +22,7 @@ export type { ActionForm, AnyCommand, ClientError, CommandValidation, FormField,
 export type { RallyOption, RallyOptionFlag, RallyOptionsResult, RallySpaceOptions, RallyStrip };
 export type { ExperimentDetail, ExperimentGameRow, ExperimentSummary, SeatPlayer };
 export type { SetupBase, SetupChange, VariantCheck, VariantSummary };
-export type { HistoryEntry, MetricsCell, MetricsTable, ReviewRow, RuleLookup };
+export type { HistoryEntry, MetricsCell, MetricsTable, ReviewRow, PrintedRule };
 export type { AnnotationRow, BoardView, CategoryRow, ForceView, Head, PackageSummary, PieceView, SessionRow, SpaceView };
 export type { BotReview, BotReviewStep };
 export type { RulesBook };
@@ -176,6 +177,21 @@ async function call<T>(method: "GET" | "POST" | "DELETE", path: string, body?: u
   throw new ApiError(res.status, err.error ?? BAD_ANSWER, err.detail ?? null);
 }
 
+/** A file to save. A failure reads like every other failed request. */
+export async function fetchFile(href: string): Promise<Response> {
+  let res: Response;
+  try {
+    res = await fetch(href);
+  } catch (e) {
+    recordError({ kind: "request", method: "GET", path: href, status: 0, message: e instanceof Error ? e.message : String(e) });
+    throw new ApiError(0, NO_SERVER, null);
+  }
+  if (res.ok) return res;
+  const err = (await res.json().catch(() => ({}))) as { error?: string };
+  recordError({ kind: "request", method: "GET", path: href, status: res.status, message: err.error ?? res.statusText });
+  throw new ApiError(res.status, err.error ?? BAD_ANSWER, null);
+}
+
 /** Query for `/api/metrics` and `/api/metrics.csv`: a comma list of session IDs, empty for all. */
 export const metricsQuery = (sessionIds: readonly string[]): string => (sessionIds.length === 0 ? "" : `?${new URLSearchParams({ sessions: sessionIds.join(",") }).toString()}`);
 
@@ -216,7 +232,7 @@ export const api = {
   /** Metrics review (P4-03). No session IDs: every session. */
   metrics: (sessionIds: readonly string[]) => call<MetricsTable>("GET", `/metrics${metricsQuery(sessionIds)}`),
   /** Research text a log rule ref cites (P4-08). */
-  rule: (id: string, ref: string) => call<RuleLookup>("GET", `/sessions/${id}/rules?${new URLSearchParams({ ref }).toString()}`),
+  rule: (id: string, ref: string) => call<PrintedRule>("GET", `/sessions/${id}/rules?${new URLSearchParams({ ref }).toString()}`),
   /** Experiment reports (audit Plan 3 A5). */
   experiments: () => call<ExperimentSummary[]>("GET", "/experiments"),
   experiment: (id: string) => call<ExperimentDetail>("GET", `/experiments/${encodeURIComponent(id)}`),

@@ -31,7 +31,7 @@ export interface FactionPanelProps {
 const OP_BOXES = ["limitedOp", "opOnly", "opSa"];
 
 /** Approved Declare Ceasefire text (docs/prototype/30 s2.1). */
-const DECLARE_TEXT = "Declare Ceasefire. From C3, uses the Limited Op box. Ceasefire to Declared and Europe +1. While Declared the PKK may not Attack, Ambush or Strike Collaborators (07 s7.1).";
+const DECLARE_TEXT = "This uses your Limited Op box, from Campaign C3 on. The ceasefire becomes Declared and Europe rises by 1. While it lasts, a PKK Attack, Ambush or Strike Collaborators breaks it (Rule 8.6).";
 
 /**
  * Rule tooltip on an action button. The enabled button is the trigger, so it carries the
@@ -172,7 +172,14 @@ export function FactionPanel({ onTargets, api, sessionId, view, legal, plan, dis
   const pickBox = (b: string): void => {
     if (b === "pass") onCommit({ type: "Pass", faction });
     else if (b === "event") document.getElementById("event-panel")?.focus();
-    else setBox(b);
+    else {
+      setBox(b);
+      // Only the Op + SA box pays for a Special Activity: a choice left from it would block the plan unseen.
+      if (b !== "opSa" && sa !== null) {
+        setSa(null);
+        dispatch({ type: "clear", side: "sa" });
+      }
+    }
   };
 
   const spaceName = (id: string): string => view.spaces.find((s) => s.id === id)?.name ?? words(id);
@@ -222,8 +229,8 @@ export function FactionPanel({ onTargets, api, sessionId, view, legal, plan, dis
       {form !== undefined && (
         <>
           {box === "opSa" && (
-            <div className="row" role="group" aria-label="SA">
-              <span className="stepper-label">SA</span>
+            <div className="row" role="group" aria-label="Special Activity">
+              <span className="stepper-label">Special Activity</span>
               {actions.filter((a) => a.kind === "sa").map((a) => (
                 <Tip key={a.id} heading={a.label} text={a.summary}>
                   <button type="button" aria-pressed={sa === a.id} onClick={() => { setSa(sa === a.id ? null : a.id); dispatch({ type: "clear", side: "sa" }); }}>
@@ -234,13 +241,13 @@ export function FactionPanel({ onTargets, api, sessionId, view, legal, plan, dis
             </div>
           )}
           {saForm !== undefined && saForm.timing === undefined && (
-            <div className="row" role="group" aria-label="SA timing">
-              <span className="stepper-label">SA timing</span>
+            <div className="row" role="group" aria-label="Special Activity timing">
+              <span className="stepper-label">When</span>
               <button type="button" aria-pressed={saTiming === "before"} onClick={() => { setSaTiming("before"); }}>
-                Before the Op
+                Before the Operation
               </button>
               <button type="button" aria-pressed={saTiming === "after"} onClick={() => { setSaTiming("after"); }}>
-                After the Op
+                After the Operation
               </button>
             </div>
           )}

@@ -9,22 +9,21 @@ const summary = (id: string): string => actionForms.find((f) => f.id === id)?.su
 describe("action summaries match the engine", () => {
   it("Attack reuses its die against the Troop count before removals (DD-21)", () => {
     expect(summary("pkk.attack")).toContain("less than or equal to the number of Guerrillas");
-    expect(summary("pkk.attack")).toContain("same die result");
-    expect(summary("pkk.attack")).toContain("Troops present before the Attack");
-    expect(summary("pkk.attack")).toContain("only if Troops are removed");
+    expect(summary("pkk.attack")).toContain("The same roll then decides PKK losses, only if Troops were removed");
+    expect(summary("pkk.attack")).toContain("number of Troops before the Attack");
     expect(summary("pkk.attack")).not.toMatch(/at most|at or below/);
   });
   it("Ambush adds a guaranteed removal before the normal Attack", () => {
-    expect(summary("pkk.ambush")).toMatch(/Activate 1 Underground Guerrilla/);
-    expect(summary("pkk.ambush")).toMatch(/remove 1 State piece/);
-    expect(summary("pkk.ambush")).toMatch(/normal Attack, including its roll and any attrition/);
+    expect(summary("pkk.ambush")).toMatch(/1 Underground Guerrilla becomes Active/);
+    expect(summary("pkk.ambush")).toMatch(/1 State piece is removed, with no roll/);
+    expect(summary("pkk.ambush")).toMatch(/normal Attack then follows, with its roll and any PKK losses/);
   });
   it("Strike Collaborators warns that its PKK Harm blocks Agitation there (agitation.ts, playtest B1)", () => {
     expect(summary("pkk.strike-collaborators")).toMatch(/PKK Harm marker blocks Agitation shifts in that space until the PKK pays 2 to remove it/);
   });
   it("Village Clearance: approved text with the seven effects in order (village-clearance.ts, docs/prototype/27)", () => {
     expect(summary("state.village-clearance")).toMatch(/^Forced evacuation of a village area\./);
-    expect(summary("state.village-clearance")).toMatch(/shift 1 level toward Neutral, Legitimacy -2 x Pop, place Displacement \(New\) and State Harm, place Reception in Diyarbakır City or Western Cities and Activate all Guerrillas\. An Office there costs Legitimacy 1 more/);
+    expect(summary("state.village-clearance")).toMatch(/shifts 1 level toward Neutral\. Legitimacy falls by 2 x Pop\. Place a new Displacement marker and a State Harm marker there\. Place a Reception marker .*All Guerrillas there become Active\. If an Office is there, Legitimacy falls by 1 more/);
   });
   it("Covert Action: approved text (covert-action.ts, docs/prototype/28)", () => {
     expect(summary("state.covert-action")).toMatch(/^Covert Killings\./);
@@ -37,10 +36,10 @@ describe("action summaries match the engine", () => {
     expect(summary("pkk.coerce")).toMatch(/already has a Coercion marker/);
   });
   it("Extort: host boxes other than Iran also pay (extort.ts, DEC-105)", () => {
-    expect(summary("pkk.extort")).toMatch(/external box other than Iran whose host is Host or Tolerant/);
+    expect(summary("pkk.extort")).toMatch(/Host or Tolerant posture\. Iran never qualifies/);
   });
   it("Train: Guards and a new Base need a Mountain or Plain space with State Control (train.ts)", () => {
-    expect(summary("state.train")).toMatch(/Mountain or Plain space with State Control and Police, place up to 2 Village Guards/);
+    expect(summary("state.train")).toMatch(/place up to 2 Village Guards in a Mountain or Plain space with State Control and Police/);
     expect(summary("state.train")).toMatch(/Mountain or Plain space with State Control, replace 2 Police with 1 State Base/);
   });
   it("Strike Collaborators: at most 2 Guards in total (strike-collaborators.ts)", () => {
@@ -52,11 +51,11 @@ describe("action summaries match the engine", () => {
   });
   it("Rally: no Displacement, no City at Support except Western Cities, host must allow (rallyDisplaced, rallyCity, rallyHost)", () => {
     expect(summary("pkk.rally")).toMatch(/without a Displacement marker/);
-    expect(summary("pkk.rally")).toMatch(/City at Support only in Western Cities/);
-    expect(summary("pkk.rally")).toMatch(/host box whose posture allows it/);
+    expect(summary("pkk.rally")).toMatch(/City at Support qualifies only if it is Western Cities/);
+    expect(summary("pkk.rally")).toMatch(/host boxes that allow Rally/);
   });
   it("March: no March into Western Cities or Europe; Iran follows its host posture (marchWhere, marchHost; doc 56 IR-51)", () => {
-    expect(summary("pkk.march")).toMatch(/never into Western Cities or Europe; a host posture, Iran included, can close a box/);
+    expect(summary("pkk.march")).toMatch(/never into Western Cities or Europe\. A host's posture, Iran included, can close its box/);
     expect(summary("pkk.march")).not.toMatch(/or Iran/);
   });
   it("Sweep: never Western Cities (sweepWhere)", () => {
@@ -68,7 +67,7 @@ describe("action summaries match the engine", () => {
   });
   it("Ambush and Attack: where they may go (ambushGuerrilla, attackWhere)", () => {
     expect(summary("pkk.ambush")).toMatch(/each with an Underground Guerrilla/);
-    expect(summary("pkk.attack")).toMatch(/In a space with Guerrillas and State pieces/);
+    expect(summary("pkk.attack")).toMatch(/Choose spaces with Guerrillas and State pieces/);
   });
   it("every action has a summary", () => {
     for (const f of actionForms) expect(f.summary.length).toBeGreaterThan(20);

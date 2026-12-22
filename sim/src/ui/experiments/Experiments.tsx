@@ -2,6 +2,8 @@
 // games as a new session at a chosen decision (the number of recorded commands to replay). The
 // session opens on the Play screen; its History shows every replayed action.
 import { useEffect, useState } from "react";
+import { words } from "../common/names.ts";
+import { botName } from "../common/players.ts";
 import { errorText, type Api, type ExperimentDetail, type ExperimentGameRow, type ExperimentSummary } from "../api.ts";
 
 function GameRow({ api, run, game, onOpen }: { readonly api: Api; readonly run: string; readonly game: ExperimentGameRow; readonly onOpen: (sessionId: string) => void }) {
@@ -19,11 +21,11 @@ function GameRow({ api, run, game, onOpen }: { readonly api: Api; readonly run: 
   return (
     <tr>
       <td>{game.gameId}{game.review ? " (review)" : ""}</td>
-      <td>{game.state}</td>
-      <td>{game.pkk}</td>
+      <td>{botName(game.state, true)}</td>
+      <td>{botName(game.pkk, true)}</td>
       <td>{game.seed}</td>
-      <td>{game.status}</td>
-      <td>{game.winner ?? ""}</td>
+      <td>{words(game.status)}</td>
+      <td>{game.winner === null ? "" : words(game.winner)}</td>
       <td>
         <label>
           Decision <input type="number" min={0} max={game.commands} value={decision} onChange={(e) => { setDecision(e.target.value); }} aria-label={`Decision for ${game.gameId}`} /> of {game.commands}
@@ -55,18 +57,18 @@ export function Experiments({ api, onOpen }: { readonly api: Api; readonly onOpe
       {error !== null && <p className="bad" role="alert">{error}</p>}
       {detail === null ? (
         <>
-          <p className="muted">Runs under the experiment folder (HOB_EXPERIMENTS). Write a report with <code>sim experiment analyze &lt;run&gt;</code>.</p>
+          <p className="muted">A run is a set of games that bots played against each other. A developer makes the runs and their reports. Open a run to replay one of its games.</p>
           <div className="table-scroll">
             <table>
-              <thead><tr><th>Run</th><th>Stage</th><th>State</th><th>Games</th><th>Report</th><th /></tr></thead>
+              <thead><tr><th>Run</th><th>Stage</th><th>Progress</th><th>Games</th><th>Report</th><th /></tr></thead>
               <tbody>
                 {runs.map((r) => (
                   <tr key={r.id}>
                     <td title={r.description}>{r.id}</td>
-                    <td>{r.stage}</td>
-                    <td>{r.state}</td>
+                    <td>{words(r.stage)}</td>
+                    <td>{words(r.state)}</td>
                     <td>{r.scheduled}</td>
-                    <td>{r.hasReport ? "yes" : "no"}</td>
+                    <td>{r.hasReport ? "Yes" : "No"}</td>
                     <td><button type="button" onClick={() => { setError(null); api.experiment(r.id).then(setDetail, failed("The experiment run")); }}>Open {r.id}</button></td>
                   </tr>
                 ))}
@@ -88,7 +90,7 @@ export function Experiments({ api, onOpen }: { readonly api: Api; readonly onOpe
           </label>
           <div className="table-scroll">
             <table>
-              <thead><tr><th>Game</th><th>State</th><th>PKK</th><th>Seed</th><th>Status</th><th>Winner</th><th>Open as a session</th></tr></thead>
+              <thead><tr><th>Game</th><th>State bot</th><th>PKK bot</th><th>Seed</th><th>Status</th><th>Winner</th><th>Open as a session</th></tr></thead>
               <tbody>{games.map((g) => <GameRow key={g.gameId} api={api} run={detail.id} game={g} onOpen={onOpen} />)}</tbody>
             </table>
           </div>

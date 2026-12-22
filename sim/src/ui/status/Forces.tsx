@@ -50,7 +50,7 @@ export function Forces({ view }: { readonly view: BoardView }) {
                 <tr key={p.piece}>
                   <td>
                     <Icon p={p} color={f.color} />{" "}
-                    {p.piece}
+                    {words(p.piece)}
                   </td>
                   <td>{p.onMap}</td>
                   <td>

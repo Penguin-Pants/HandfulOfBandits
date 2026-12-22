@@ -14,6 +14,17 @@ const INTERNAL: readonly (readonly [string, RegExp])[] = [
   ["code punctuation", /[{}"`]|\(\)| {2}/],
 ];
 
+/** Data IDs that are also the plain English word for the thing. */
+const WORDS = /\b(?:displacement|successor|covert)\b/g;
+/** More such words, allowed only in a sentence: a short label with one of them shows an ID. */
+const PROSE = /\b(?:troops|police|guards|unknown)\b/g;
+
+/** Codes and raw names in any text that a player reads; empty when there is none. A title in quotes is allowed. */
+export function plainFaults(text: string): string[] {
+  const read = text.replaceAll('"', "").replace(WORDS, "").replace(text.split(" ").length > 7 ? PROSE : /$^/, "");
+  return [...INTERNAL, ["a raw side name", /\bdefault(?: \d|$)/] as const].filter(([what, re]) => re.test(what === "code punctuation" ? text.replaceAll('"', "") : read)).map(([what]) => `${what} in "${text}"`);
+}
+
 /** What is wrong with the wording of a refusal; empty when nothing is. A question (needsAnswer) needs no rule. */
 export function refusalFaults(v: Violation): string[] {
   const found = INTERNAL.filter(([, re]) => re.test(v.message)).map(([what]) => what);

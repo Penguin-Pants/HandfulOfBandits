@@ -6,6 +6,8 @@ import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "reac
 import { errorText, type CategoryRow, type FeedbackReply, type NoteInput } from "../api.ts";
 import { hashCategories, type defaultAnchor } from "./anchor.ts";
 
+/** What a note is about, in words. The stored value stays the same. */
+const ABOUT: Readonly<Record<NoteInput["anchor"], string>> = { executed: "the last action", proposed: "the plan you are building", decision: "one decision", state: "the board as it is now", session: "the whole game", debrief: "the finished game" };
 const ANCHORS: readonly NoteInput["anchor"][] = ["executed", "proposed", "state", "session"];
 
 export interface NoteBarProps {
@@ -91,7 +93,7 @@ export function NoteBar({ categories, anchor, focus, onSave, onReport, handle }:
       if (report && onReport !== undefined) setPrompt(await onReport(note));
       else await onSave(note);
       if (submitted === revision.current) {
-        setSaved(open.anchor.actionId === null ? `Saved (${open.anchor.anchor})` : `Saved, linked to ${open.anchor.actionId}`);
+        setSaved(`Saved. This note is about ${ABOUT[open.anchor.anchor]}.`);
         close();
       } else {
         setSaved("Previous draft saved. Current edits are not saved.");
@@ -162,7 +164,7 @@ export function NoteBar({ categories, anchor, focus, onSave, onReport, handle }:
       {saved !== null && <strong role="status">{saved}</strong>}
       {error !== null && <p role="alert">The note was not saved. {error} Press Enter to send the {failedReport.current ? "report" : "note"} again.</p>}
       <div className="row">
-        <span className="muted">{`Note on: ${open.anchor.anchor}${open.anchor.actionId === null ? "" : ` (${open.anchor.actionId})`}`}</span>
+        <span className="muted">{`Note about: ${ABOUT[open.anchor.anchor]}`}</span>
         {picked.map((c) => (
           <span key={c}>#{c}</span>
         ))}

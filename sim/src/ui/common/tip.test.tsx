@@ -7,13 +7,13 @@ afterEach(cleanup);
 
 describe("Tip layout", () => {
   it("shows the heading, one paragraph per sentence and the rule cite as a footer", async () => {
-    render(<Tip heading="Train" text="Pick one option per space. Place up to 3 Troops. In one space you may pay for Civic Action (06 s2.1)."><button type="button">Train</button></Tip>);
+    render(<Tip heading="Train" text="Pick one option per space. Place up to 3 Troops. In one space you may pay for Civic Action (Rule 3.2.1)."><button type="button">Train</button></Tip>);
     fireEvent.focus(screen.getByRole("button", { name: "Train" }));
     await waitFor(() => { expect(document.querySelector(".tip")).not.toBeNull(); });
     const tip = document.querySelector(".tip") as HTMLElement;
     expect(tip.querySelector(".tip-heading")?.textContent).toBe("Train");
     expect([...tip.querySelectorAll("p")].map((p) => p.textContent)).toEqual(["Pick one option per space.", "Place up to 3 Troops.", "In one space you may pay for Civic Action."]);
-    expect(tip.querySelector(".tip-cite")?.textContent).toBe("Rule 06 s2.1");
+    expect(tip.querySelector(".tip-cite")?.textContent).toBe("Rule 3.2.1");
   });
 
   it("opens from a span around a disabled button", async () => {

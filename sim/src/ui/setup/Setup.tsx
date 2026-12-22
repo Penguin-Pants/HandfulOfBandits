@@ -169,7 +169,7 @@ export function Setup({ api, pkg, scenarioId, onBack }: SetupProps) {
     setMessage(null);
     api.saveVariant({ dir: pkg.dir, name, overlay, replace }).then((r) => {
       setExists(false);
-      setMessage({ text: `Saved variant ${r.name} (hash ${(r.hash ?? "").slice(0, 12)}). Pick it on Home to start a session.`, bad: false });
+      setMessage({ text: `Saved the test setup ${r.name}. To play it, start a new game and choose it under Starting setup.`, bad: false });
     }).catch((e: unknown) => {
       if (e instanceof ApiError && e.status === 409) setExists(true);
       setMessage({ text: `The variant was not saved. ${errorText(e)}`, bad: true });
@@ -217,7 +217,7 @@ export function Setup({ api, pkg, scenarioId, onBack }: SetupProps) {
           {exists && <button type="button" onClick={() => { save(true); }}>Replace {name}</button>}
         </div>
         {message !== null && <p className={message.bad ? "bad" : "ok"} role="status">{message.text}</p>}
-        <p>{errors === 0 ? "✅ No errors." : `❌ ${String(errors)} errors.`} {check?.hash != null ? `Variant hash ${check.hash.slice(0, 12)}.` : ""}</p>
+        <p>{errors === 0 ? "✅ No errors." : `❌ ${String(errors)} errors.`}</p>
         <Issues list={general} />
       </section>
 

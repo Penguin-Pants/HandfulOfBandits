@@ -54,7 +54,7 @@ export function App({ api }: { readonly api: Api }) {
     { label: "Home", onSelect: home },
     { label: "Rules", onSelect: rules },
     { label: "Feedback review", shortcut: "F", onSelect: review },
-    { label: "Metrics review", onSelect: () => { setScreen({ name: "metrics" }); } },
+    { label: "Scores per round", onSelect: () => { setScreen({ name: "metrics" }); } },
     { label: "Experiment reports", onSelect: () => { setScreen({ name: "experiments" }); } },
   ];
   return (

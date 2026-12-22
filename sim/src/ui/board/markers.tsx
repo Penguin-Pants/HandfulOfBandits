@@ -1,6 +1,7 @@
 // Map markers (GMT COIN style): a square level marker for Support or Opposition, and round
 // chips for space markers. Coercion plays the role of Terror in this design (it blocks shifts).
 import type { BoardView, SpaceView } from "../api.ts";
+import { words } from "../common/names.ts";
 
 /** Short code and color per marker; unknown markers fall back to their first letters. */
 const CHIP: Readonly<Record<string, { code: string; fill: string; name: string }>> = {
@@ -22,7 +23,7 @@ export function withoutHidden(view: BoardView): BoardView {
 }
 
 export function chipOf(marker: string): { code: string; fill: string; name: string } {
-  return CHIP[marker] ?? { code: marker.slice(0, 2).toUpperCase(), fill: "var(--chip-other)", name: marker };
+  return CHIP[marker] ?? { code: marker.slice(0, 2).toUpperCase(), fill: "var(--chip-other)", name: words(marker) };
 }
 
 const LEVEL: Readonly<Record<string, string>> = {
@@ -58,7 +59,7 @@ export function MarkerChips({ markers, x, y }: { readonly markers: SpaceView["ma
       {markers.map((m, i) => {
         const chip = chipOf(m.hidden ? "covert" : m.marker);
         const cx = left + i * (r * 2 + 6);
-        const side = m.side === "default" ? "" : ` ${m.side}`;
+        const side = m.side === "default" ? "" : ` ${words(m.side)}`;
         return (
           <g key={`${m.marker}-${m.side}`} aria-label={`${chip.name}${side} ${String(m.count)}`}>
             <circle cx={cx} cy={y} r={r} fill={chip.fill} stroke="var(--counter-on-color)" strokeWidth={1.5} strokeDasharray={m.side === "old" ? "3 2" : undefined} />
@@ -67,7 +68,7 @@ export function MarkerChips({ markers, x, y }: { readonly markers: SpaceView["ma
             </text>
             {m.side !== "default" && (
               <text x={cx} y={y + r + 9} textAnchor="middle" className="chip-side">
-                {m.side}
+                {words(m.side)}
               </text>
             )}
             {m.count > 1 && (

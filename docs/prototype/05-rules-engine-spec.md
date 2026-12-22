@@ -203,14 +203,16 @@ Core primitives are the only code that writes state.
 | `CostPaid` | Track, amount, per location |
 | `EffectApplied` | Primitive, parameters, before and after values, rule ref, PA ref if any |
 | `EffectSkipped` | Primitive, reason (supply, block, clamp), rule ref. A skipped Special Activity also has `why`, the player text |
-| `DieRolled` | Purpose, raw, modifiers, result |
+| `DieRolled` | Purpose, raw, modifiers, result. An Attack adds the Troops present. Host Pressure adds the target and the success and backfire limits |
 | `DecisionOpened` / `DecisionAnswered` | Decision record |
-| `ControlChanged` | Space, before, after |
+| `ControlChanged` | Space, before, after, pieces that count per faction |
 | `EligibilityChanged` | Factions and boxes |
 | `PhaseStarted` / `PhaseEnded` | Phase ID |
 | `ScoreCheck` | All score terms, thresholds, gates, result |
 | `GameEnded` | Result, labels, record sheet |
 | `StopRuleFlag` | Research stop rule number (12 s9) and evidence. Rule 3: a harmful action raised its user's net score. Rule 4: a faction wins with Harm above its limit (also a test failure). Rule 6 (proxy): a faction's only legal choice was Pass on 3 cards in a row, for the second time in the game. The research rule says "no useful action"; legal but useless actions stay a designer judgment through notes (DEC-34) |
+
+A Diplomacy roll logs `EffectApplied` with its modifier parts and the number needed. Log entries are not part of the state hash.
 
 Every engine entry has its kind, the `stateSeq` it belongs to, rule and PA refs and a data body. The engine never sees action IDs (section 2). The store adds `entryId = <actionId>-E<n>` and the action ID (06 s2, s3.6).
 

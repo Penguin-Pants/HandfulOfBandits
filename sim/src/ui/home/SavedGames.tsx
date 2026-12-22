@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Download } from "../common/Download.tsx";
 import { errorText, type Api, type PackageSummary, type SessionRow } from "../api.ts";
 
 const statusNames: Readonly<Record<SessionRow["status"], string>> = {
@@ -6,8 +7,8 @@ const statusNames: Readonly<Record<SessionRow["status"], string>> = {
 };
 
 const formats = [
-  ["JSON", "/export"], ["Markdown", "/export.md"], ["Notes CSV", "/export.csv?file=annotations"],
-  ["Actions CSV", "/export.csv?file=actions"], ["Metrics CSV", "/export.csv?file=metrics"],
+  ["Your notes (spreadsheet)", "/export.csv?file=annotations"], ["Scores per Propaganda round (spreadsheet)", "/export.csv?file=metrics"],
+  ["Every action (spreadsheet)", "/export.csv?file=actions"], ["Full report for the developer (text)", "/export.md"], ["All game data for the developer (JSON)", "/export"],
 ] as const;
 
 const deleteLabels = { log: "Delete game log", save: "Delete saved game" } as const;
@@ -96,7 +97,7 @@ export function SavedGames({ api, sessions, packages, onOpen, onDeleted }: Props
           </button>
           <details className="campaign-exports"><summary>Export</summary>
             <ul>{formats.map(([label, path]) => <li key={path}>
-              <a href={`/api/sessions/${encodeURIComponent(selected.session_id)}${path}`} download>{label}</a>
+              <Download href={`/api/sessions/${encodeURIComponent(selected.session_id)}${path}`}>{label}</Download>
             </li>)}</ul>
           </details>
         </div>
@@ -118,7 +119,7 @@ export function SavedGames({ api, sessions, packages, onOpen, onDeleted }: Props
       {target !== null && <>
         <h2 id="campaign-delete-title">{deleteLabels[target.kind]} for {target.session.name}?</h2>
         <p id="campaign-delete-description">{target.kind === "log"
-          ? "This clears recorded log entries for all branches. You can still resume the game. Action history, notes and metrics stay available. Play will generate new log entries."
+          ? "This deletes the detailed History lines of every version of this game. You can still resume it. The list of actions, your notes and the scores per round stay. New moves add new lines."
           : "This removes the save, game history, notes and metrics. You cannot resume this game after deletion."}</p>
         <p className="muted">Existing exports and database backups still contain their original data.</p>
         {error !== null && <p className="bad" role="alert">{error}</p>}

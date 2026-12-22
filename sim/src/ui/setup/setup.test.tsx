@@ -101,7 +101,7 @@ describe("Setup editor", () => {
     await waitFor(() => { expect(screen.getByRole<HTMLButtonElement>("button", { name: "Save variant" }).disabled).toBe(false); });
     fireEvent.click(screen.getByRole("button", { name: "Save variant" }));
     fireEvent.click(await screen.findByRole("button", { name: "Replace mine" }));
-    await screen.findByText(/Saved variant mine/);
+    await screen.findByText(/Saved the test setup mine/);
     expect(saveVariant).toHaveBeenLastCalledWith({ dir: pkg.dir, name: "mine", overlay: { scenario: "short", spaces: { town: { level: 1, pieces: { police: 3 } } } }, replace: true });
     fireEvent.click(screen.getByRole("button", { name: "Reset to package setup" }));
     expect(checkVariant).toHaveBeenLastCalledWith({ dir: pkg.dir, overlay: { scenario: "short" } });

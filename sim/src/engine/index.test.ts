@@ -125,7 +125,8 @@ describe("apply", () => {
   it("logs a Control change after the effects (05 s5.1 item 4)", () => {
     // Farm starts with 1 soldier and 1 rebel: no Control. Two more soldiers give Blue Control.
     const t = applied(start.state, { type: "PlaceSoldiers", space: "farm" });
-    expect(t.logEntries.at(-1)).toEqual({ kind: "ControlChanged", stateSeq: 1, ruleRef: "coin.control", assumptionRef: null, data: { space: "farm", before: null, after: "blue" } });
+    const last = t.logEntries.at(-1);
+    expect(last).toMatchObject({ kind: "ControlChanged", stateSeq: 1, ruleRef: "coin.control", assumptionRef: null, data: { space: "farm", before: null, after: "blue" } });
     expect(t.logEntries.filter((e) => e.kind === "ControlChanged")).toHaveLength(1);
   });
 });

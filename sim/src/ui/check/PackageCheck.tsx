@@ -13,8 +13,8 @@ export function PackageCheck({ pkg, onBack }: { readonly pkg: PackageSummary; re
           {pkg.packageId} {pkg.version}
         </strong>
         <span className="muted">{pkg.dir}</span>
-        <span className="muted">hash {pkg.hash?.slice(0, 12) ?? "none"}</span>
       </div>
+      <p>This page checks the data files of the game. It is for the person who edits these files. {pkg.issues.length === 0 ? "The check found no problems." : "You can play a game when no line here says error."}</p>
       <table aria-label="Validation report">
         <thead>
           <tr>

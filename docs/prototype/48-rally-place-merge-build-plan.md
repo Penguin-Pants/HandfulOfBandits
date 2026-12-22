@@ -301,7 +301,7 @@ Each phase is one pull request. A phase passes `make check` and `make test` befo
 - Research rule text. No `grow` option appears there, so `make rules` is not needed.
 - Legal-option grey-out for other Operations.
 - Historical text in `11-build-plan.md`.
-- Deferred (review finding O, F3): the form forces Strike Collaborators "before" (`forms.ts:55`), but the handler has no `timing` (`strike-collaborators.ts:18-24`), so the API and the AI accept "after". Check the rule (06 s5.3) and fix in a separate change.
+- Deferred (review finding O, F3): the form forces Strike Collaborators "before" (`forms.ts:55`), but the handler has no `timing` (`strike-collaborators.ts:18-24`), so the API and the AI accept "after". Check the rule (06 s5.3) and fix in a separate change. Fixed 2026-12-22: printed rules 2.7 and 4.3.3 permit both, so the form offers both.
 
 ## 10. Plan review 2026-12-03
 
@@ -323,7 +323,7 @@ Analysis review against the source (F1 to F4). Every outcome below is applied in
 | L | F2 | Strike before a Europe Rally passes under the activity rule. | D7. Recorded in `DEC-95`. |
 | M | F2 | "+" from blank lowers the count. The first fix disabled "+" at blank, which left no way to select 1, because "−" is also disabled at blank (Codex review of PR 187, commit `285ea23`). | Phase 3 step 4: "−" at blank selects the limit minus 1. Mockup v4 updated. |
 | N | F2 | Text errors, stale blockers, DEC order, AC6 conflict, missing UI tests. | Fixed. `DEC-95` is now the activity rule (built first), `DEC-96` the merge. |
-| O | F3 | Strike Collaborators timing differs between form and engine. | Deferred (section 9). |
+| O | F3 | Strike Collaborators timing differs between form and engine. | Fixed 2026-12-22. The form offers before and after. |
 | P | F4 | Limit, supply, Academy and per-space claims. | Rejected: they match 06 s4.1 and `c1.yaml:343-344`. |
 | Q | F4 | Other rolling SAs or Ops before Rally. | Rejected: only Host Pressure rolls. |
 | R | F2 | Supply violations have no location, so a probe could not grey `base` or `place` for an empty pool (Codex review of PR 187, commit `fba19ae`). A one-space probe also misjudges cross-space supply. | Phase 2 step 5a and three server tests. A second Codex review (commit `9e24b1a`) found that a full-draft check greys every option for one space's `base`. Step 5a now judges supply per pool and per space, with two more tests. A third Codex review (commit `8205202`) found that the no-effect probe ignored supply returned by earlier spaces and that the Academy extra is demand for every option. Step 5 now starts the probe from the step 5a ledger, and step 5a counts the extra, with two more tests. |

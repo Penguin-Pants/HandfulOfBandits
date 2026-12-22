@@ -50,12 +50,12 @@ describe("NoteBar (T-UI-02)", () => {
     render(<NoteBar categories={categories} anchor={() => ({ anchor: "executed", actionId: "S-A3" })} focus={focus} onSave={onSave} />);
     fireEvent.keyDown(window, { key: "n" });
     const box = screen.getByLabelText("Note text");
-    expect(screen.getByText("Note on: executed (S-A3)")).toBeTruthy();
+    expect(screen.getByText("Note about: the last action")).toBeTruthy();
     fireEvent.change(box, { target: { value: "Cheap Rally #balance" } });
     fireEvent.keyDown(box, { key: "2", altKey: true });
     fireEvent.keyDown(box, { key: "Enter" });
     await waitFor(() => { expect(onSave).toHaveBeenCalledWith({ anchor: "executed", actionId: "S-A3", text: "Cheap Rally #balance", categoryIds: ["rule-ambiguity", "balance"], focus: focus() }); });
-    expect(await screen.findByText("Saved, linked to S-A3")).toBeTruthy();
+    expect(await screen.findByText("Saved. This note is about the last action.")).toBeTruthy();
   });
 
   it("N moves focus back to an open note (UC-4)", async () => {
@@ -73,7 +73,7 @@ describe("NoteBar (T-UI-02)", () => {
     fireEvent.keyDown(window, { key: "n" });
     const box = screen.getByLabelText("Note text");
     for (let i = 0; i < 4; i++) fireEvent.keyDown(box, { key: "Tab" });
-    expect(screen.getByText("Note on: executed (S-A3)")).toBeTruthy();
+    expect(screen.getByText("Note about: the last action")).toBeTruthy();
   });
 
   it("Esc cancels without saving; keys typed elsewhere in a field do not open it", () => {
@@ -131,7 +131,7 @@ describe("Report to Claude (feedback prompt Phase 3)", () => {
     const button = screen.queryByRole("button", { name: "Report to Claude" });
     expect(button).not.toBeNull();
     if (button !== null) fireEvent.click(button);
-    expect(await screen.findByText("Saved (state)")).toBeTruthy();
+    expect(await screen.findByText("Saved. This note is about the board as it is now.")).toBeTruthy();
     expect(onReport).toHaveBeenCalledTimes(1);
     expect(onSave).not.toHaveBeenCalled();
     expect(screen.queryByLabelText("Note text")).toBeNull();
@@ -231,20 +231,20 @@ describe("EndSession (T-UI-06)", () => {
 describe("HistoryDrawer", () => {
   it("lists actions with entry text and note counts, undone struck through", () => {
     const action = { action_id: "S-A2", summary: "Pass by pkk", status: "undone", faction: "pkk", box: "pass", phase: "card" } as never;
-    const entry = { entry_id: "S-A2-E2", kind: "EffectApplied", rule_ref: "05 s3.2", assumption_ref: null, data: JSON.stringify({ effect: "adjustTrack", track: "resources.pkk", before: 5, after: 6, lost: 0 }), cause: null, cardTitle: null } as never;
+    const entry = { entry_id: "S-A2-E2", kind: "EffectApplied", rule_ref: "05 s3.2", assumption_ref: null, data: JSON.stringify({ effect: "adjustTrack", track: "resources.pkk", before: 5, after: 6, lost: 0 }), cause: null, cardTitle: null, rule: null, testRule: null, note: null } as never;
     render(<HistoryDrawer items={[{ action, entries: [entry], notes: 2 }]} view={boardView(kurdish.ruleset, kurdish.data, turnOf("pkk"))} />);
     expect(screen.getByText("PKK Resources rose by 1 (5 → 6).")).toBeTruthy();
     expect(screen.getByText(/PKK passed/)).toBeTruthy();
     expect(screen.getByText(/2 notes/)).toBeTruthy();
-    expect(screen.getByText("A2").closest("li")?.getAttribute("style")).toMatch(/line-through/);
+    expect(screen.getByText("2").closest("li")?.getAttribute("style")).toMatch(/line-through/);
   });
 
-  it("shows the short action ID and keeps the full ID in the tooltip", () => {
+  it("shows the number of the action and no ID", () => {
     const action = { action_id: "01ABCDEF-A7", summary: "Pass by pkk", status: "committed", faction: "pkk", box: "pass", phase: "card" } as never;
     render(<HistoryDrawer items={[{ action, entries: [], notes: 0 }]} view={boardView(kurdish.ruleset, kurdish.data, turnOf("pkk"))} />);
-    const button = screen.getByRole("button", { name: "Open action A7" });
-    expect(button.textContent).toBe("A7");
-    expect(button.getAttribute("title")).toBe("01ABCDEF-A7");
+    const button = screen.getByRole("button", { name: "Show the board after action 7" });
+    expect(button.textContent).toBe("7");
+    expect(button.getAttribute("title")).toBe("Show the board after this action");
   });
 
   it("closes with its Close button", () => {

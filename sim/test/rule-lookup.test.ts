@@ -1,4 +1,5 @@
-// P4-08 rule lookup: a log rule ref resolves to the text of the research section it cites.
+// P4-08 rule lookup: a player sees the printed rule behind a log line; notes, exports and the CLI keep the
+// research section that the line cites.
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
@@ -32,14 +33,20 @@ const focus = { panel: "board" as const, selectedSpace: null, selectedPieces: []
 const { sessionId } = service.createSession({ dir: kurdishDir, scenarioId: "full-campaign", seed: 1, name: "rules" });
 
 describe("rule lookup (P4-08)", () => {
-  it("gives the research text for a ref through the service and the API", async () => {
-    const r = service.ruleLookup(sessionId, "06 s3.2 item 3");
-    expect(r.sections).toHaveLength(1);
-    expect(r.sections[0]).toMatchObject({ cite: "06 s3.2", heading: "Cross-Border", file: "06-operations-and-special-activities.md" });
-    expect(r.sections[0]?.text).toContain("Pay 2 Resources in addition to the Op cost");
-    const res = await app.inject({ method: "GET", url: `/api/sessions/${sessionId}/rules?ref=${encodeURIComponent("06 s3.2; DD-19.4")}` });
+  it("gives the printed rule and the printed card text through the service and the API", async () => {
+    const r = service.ruleLookup(sessionId, "4.2.2");
+    expect(r.label).toBe("Rule 4.2.2 (Cross-Border)");
+    expect(r.text).toContain("2 extra Resources");
+    const res = await app.inject({ method: "GET", url: `/api/sessions/${sessionId}/rules?ref=${encodeURIComponent("DK-001 shaded")}` });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toMatchObject({ ref: "06 s3.2; DD-19.4", other: ["DD-19.4"], missing: [] });
+    expect(res.json<{ label: string }>().label).toMatch(/Eruh/);
+    expect(JSON.stringify(res.json())).not.toMatch(/DK-|\d\d s\d/);
+  });
+
+  it("says in plain words that a line has no rulebook text", async () => {
+    const res = await app.inject({ method: "GET", url: `/api/sessions/${sessionId}/rules?ref=99.9` });
+    expect(res.statusCode).toBe(404);
+    expect(res.json()).toMatchObject({ error: "The rulebook has no text for this line. Open Rules from Home to search it." });
   });
 
   it("refuses a request without a ref and an unknown session", async () => {
@@ -48,13 +55,13 @@ describe("rule lookup (P4-08)", () => {
     expect((await app.inject({ method: "GET", url: "/api/sessions/nope/rules?ref=06%20s3.2" })).statusCode).toBe(404);
   });
 
-  it("gives no rule text for a package without rules.yaml, and an empty ruleIndex in its export", () => {
+  it("keeps the printed rules for a package without rules.yaml, and gives an empty ruleIndex in its export", () => {
     const bare = join(dir, "bare", "game-packages");
     cpSync(kurdishDir, join(bare, "kurdish-coin", "0.1.0"), { recursive: true });
     rmSync(join(bare, "kurdish-coin", "0.1.0", "rules.yaml"));
     const lone = new SessionService(db, bare);
     const { sessionId: id } = lone.createSession({ dir: join(bare, "kurdish-coin", "0.1.0"), scenarioId: "full-campaign", seed: 2, name: "bare" });
-    expect(lone.ruleLookup(id, "06 s3.2")).toMatchObject({ sections: [], missing: ["06 s3.2"] });
+    expect(lone.ruleLookup(id, "4.2.2").label).toBe("Rule 4.2.2 (Cross-Border)");
     expect(exportJson(db, { sessionIds: [id], withStates: false, appVersion: "t", exportedAt: "x" }).packages[0]?.["ruleIndex"]).toEqual({});
   });
 

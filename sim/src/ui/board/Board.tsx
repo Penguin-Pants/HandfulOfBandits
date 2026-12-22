@@ -26,6 +26,13 @@ const markerText = (m: SpaceView["markers"][number]): string => `${String(m.coun
 const levelLine = (space: SpaceView): string => `Level: ${space.levelName === null ? "none" : words(space.levelName)} · Control: ${space.control === null ? "none" : words(space.control)}`;
 
 const orNone = (value: string | null): string => value === null ? "None" : words(value);
+/** What a map tag means for the player. A tag with no text here has no rule of its own to show. */
+const TAG_TEXT: Readonly<Record<string, string>> = {
+  receptionTarget: "People displaced by Village Clearance can go here (a Reception marker).",
+  rallyAtSupport: "The PKK may Rally here even at Support.",
+  noLandLinks: "No Garrison, March or Sweep enters or leaves this space. It has no land link.",
+  noPieces: "No piece can be placed here.",
+};
 const TIP_ID = "space-tip";
 const TIP_GAP = 16;
 const TIP_MARGIN = 8;
@@ -58,7 +65,7 @@ function SpaceTip({ space, eligible, tipRef }: { readonly space: SpaceView; read
         <TipList heading="Pieces" items={space.pieces.map(pieceText)} />
         {space.markers.length > 0 && <TipList heading="Markers" items={space.markers.map(markerText)} />}
       </dl>
-      {eligible !== null && <p className="space-tip-note">{eligible ? "Candidate target. Validate the complete plan before you commit." : "This space is not legal for this choice now. For an Operation or Special Activity, click the space to see the rule and the reason."}</p>}
+      {eligible !== null && <p className="space-tip-note">{eligible ? "You can choose this space. The app checks the whole plan before you commit it." : "This space is not legal for this choice now. For an Operation or Special Activity, click the space to see the rule and the reason."}</p>}
       <p>Click: select</p>
       <p>Shift-click: add to selection</p>
       <p>Drag: move pieces to another space</p>
@@ -443,8 +450,8 @@ export function Legend({ view }: { readonly view: BoardView }) {
           <svg width={18} height={18} viewBox="0 0 18 18" aria-hidden="true">
             <PieceIcon piece={{ ...p, count: 0 }} color={color(p.faction)} x={9} y={9} bare />
           </svg>
-          {p.piece}
-          {p.face === "default" ? "" : ` (${p.face})`}
+          {words(p.piece)}
+          {p.face === "default" ? "" : ` (${words(p.face)})`}
         </span>
       ))}
       {view.factions.map((f) => (
@@ -489,8 +496,7 @@ export function SpaceDetail({ space, tracks = [] }: { readonly space: SpaceView;
         {space.markers.map((m) => <li key={`${m.marker}-${m.side}`}>{markerText(m)}</li>)}
       </ul>
       {tracks.filter(t => spaceOfTrack(t.id,[space]) !== undefined).map(t => <p key={t.id}><strong>{t.display}: {words(String(t.value))}</strong> · {t.steps?.map(words).join(" → ") ?? `${String(t.min)} to ${String(t.max)}`}</p>)}
-      {space.tags.length > 0 && <div className="muted">Tags: {space.tags.map(words).join(", ")}</div>}
-      {space.confidence !== null && <div className="muted">Confidence: {space.confidence}</div>}
+      {space.tags.map((tag) => TAG_TEXT[tag] === undefined ? null : <div key={tag} className="muted">{TAG_TEXT[tag]}</div>)}
     </section>
   );
 }

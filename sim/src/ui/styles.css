@@ -535,7 +535,6 @@ body:has(.play-screen) .tip {font-size:16px;}
 .map-zoom output {min-width:3.5em; text-align:center;}
 .map-targets {position:absolute; left:10px; top:10px; z-index:3; padding:4px 10px; background:#fbf5e9e6; color:#2b241a; border:1px solid var(--line); border-radius:6px; font-size:16px;}
 .card-face header {margin-bottom:4px;}
-.card-face .card-id {font-weight:700;}
 .card-face h3 {margin:2px 0 4px; font-size:20px; line-height:1.3;}
 .card-face .card-flavor {margin:2px 0 4px; font-size:14px; line-height:1.4;}
 .card-face:focus {outline:3px solid var(--changed); outline-offset:2px;}
@@ -758,7 +757,6 @@ html:has(.coin-theme), html:has(.coin-play), body:has(.coin-theme), body:has(.co
 .play-screen.coin-play .card-face header { margin: 0; padding: 8px 12px 10px; background: var(--ink); color: var(--bg); border-bottom: 4px solid var(--brass); }
 .play-screen.coin-play .card-face header .muted { color: #d9c9a0; font-family: var(--head); text-transform: uppercase; letter-spacing: .12em; }
 .play-screen.coin-play .card-face header h3 { margin: 4px 0 0; color: #fff; }
-.play-screen.coin-play .card-face .card-id { padding: 0 7px; background: #d9b45f; color: var(--ink); font: 500 16px var(--mono); }
 .play-screen.coin-play .card-face > :not(header):not(.event-side):not(.pivotal-offer):not(ul) { margin-inline: 12px; }
 .play-screen.coin-play .card-face .card-prompt { margin-block: 10px 0; }
 .play-screen.coin-play .pivotal-offer > :not(header) { margin-inline: 12px; }
@@ -767,7 +765,6 @@ html:has(.coin-theme), html:has(.coin-play), body:has(.coin-theme), body:has(.co
 /* Pivotal cards take a brass header with ink text, so they read apart from the face-up card (47 s6, owner 2026-12-02). */
 .play-screen.coin-play .pivotal-offer header { background: var(--brass); color: var(--ink); border-bottom-color: var(--ink); }
 .play-screen.coin-play .pivotal-offer header .muted, .play-screen.coin-play .pivotal-offer header h3 { color: var(--ink); }
-.play-screen.coin-play .pivotal-offer .card-id { background: var(--ink); color: #d9b45f; }
 /* Each side carries a bar in its owner's color. The side label and owner stay as text, so color is never the only cue. */
 .play-screen.coin-play .event-side { margin: 0; padding: 10px 12px; border-top: 0; border-left: 10px solid var(--muted); border-radius: 0; }
 .play-screen.coin-play .event-side[data-owner="state"] { border-left-color: var(--state); }

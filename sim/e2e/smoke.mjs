@@ -244,7 +244,7 @@ try {
   await page.keyboard.press("n");
   await page.getByLabel("Note text").fill("Smoke note on the pass #balance");
   await page.keyboard.press("Enter");
-  await page.getByRole("status").filter({ hasText: /Saved, linked to/ }).waitFor();
+  await page.getByRole("status").filter({ hasText: /Saved\. This note is about/ }).waitFor();
   check(true, "note saved and linked to the action");
   await menu(page, "Game", "Undo");
   await page.getByLabel("Status", { exact: true }).getByText(/^1st: PKK · /).waitFor();
@@ -255,10 +255,10 @@ try {
   // Phase 3a automated flow. IC-3a still requires the designer's own UI playthrough.
   await menu(page, "Game", "Home");
   await page.getByRole("button", {name: "Saved games", exact: true}).click();
-  await page.getByRole("button", {name: new RegExp(sessions[0].name)}).click();
+  await page.getByRole("button", {name: sessions[0].name}).click();
   const record = page.getByRole("region", {name: "Selected saved game"});
   await record.getByText("Export", {exact: true}).click();
-  const links = await Promise.all(["JSON", "Markdown", "Notes CSV", "Actions CSV", "Metrics CSV"].map((name) => record.getByRole("link", {name, exact: true}).getAttribute("href")));
+  const links = await Promise.all(["All game data for the developer (JSON)", "Full report for the developer (text)", "Your notes (spreadsheet)", "Every action (spreadsheet)", "Scores per Propaganda round (spreadsheet)"].map((name) => record.getByRole("link", {name, exact: true}).getAttribute("href")));
   const bodies = await Promise.all(links.map(async (href) => (await fetch(`${base}${href}`)).text()));
   check(links.every((h) => h !== null) && bodies[1].includes("# Playtest export") && bodies[2].startsWith("annotation_id") && bodies[3].startsWith("action_id") && bodies[4].length > 0, "Saved games exports JSON, Markdown and the three CSV files");
   await page.getByRole("button", {name: "New game", exact: true}).click();
@@ -288,7 +288,7 @@ try {
   check(head.state.turn.propagandaRound === 5, "The full campaign completes five rounds through the session API");
   await page.reload();
   await page.getByRole("button", {name: "Saved games", exact: true}).click();
-  await page.getByRole("button", {name: /full-campaign-seed7/}).click();
+  await page.getByRole("button", {name: "Full campaign (1984-1999), seed 7"}).click();
   await page.getByRole("button", {name: "View game", exact: true}).click();
   await page.getByLabel("Status", { exact: true }).getByText(/^Game over:/).waitFor();
   check(true, "Full campaign result renders in the UI");
